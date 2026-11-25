@@ -18,7 +18,6 @@ ScreenBase {
     property int modalTargetWindowId: -1
     property string ipcErrorNotice: ""
     readonly property var _devices: ["keyboard", "xbox", "playstation"]
-    readonly property var _themeModes: ["hybrid", "dark", "light"]
 
     readonly property url previewImageUrl: {
         const dev = root.inputManager?.activeDevice ?? "keyboard"
@@ -36,12 +35,6 @@ ScreenBase {
         root.inputManager.activeDevice = _devices[(idx + 1) % _devices.length]
     }
 
-    function cycleThemeMode() {
-        if (!root.styleTokens)
-            return
-        const idx = _themeModes.indexOf(root.styleTokens.themeMode)
-        root.styleTokens.themeMode = _themeModes[(idx + 1) % _themeModes.length]
-    }
 
     Column {
         id: layoutCol
@@ -92,36 +85,6 @@ ScreenBase {
                     }
                 }
 
-                // Zona 2: Botón para rotar theme.mode (hybrid -> dark -> light)
-                FocusZone {
-                    id: zoneTheme
-                    zoneId: "zone-theme"
-                    layerName: "dashboard"
-                    layerManager: root.layerManager
-                    navigationManager: root.navigationManager
-                    actionHints: [
-                        { action: "I.Accept", labelKey: "hints.accept", fallback: "Accept" }
-                    ]
-                    width: btnTheme.width
-                    height: btnTheme.height
-                    ringRadius: Theme.cornerRadius
-
-                    onActivated: root.cycleThemeMode()
-
-                    ActionButton {
-                        id: btnTheme
-                        focused: zoneTheme.active
-                        styleTokens: root.styleTokens
-                        motionTokens: root.motionTokens
-                        iconsPadManager: root.iconsPadManager
-                        action: "I.Accept"
-                        label: {
-                            const mode = root.styleTokens?.themeMode ?? "hybrid"
-                            return root.tr("demo.theme_label", "Theme mode")
-                                   + " (" + root.tr("demo.theme_modes." + mode, mode) + ")"
-                        }
-                    }
-                }
             }
 
             Column {

@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import "../../core/interaction"
 import "../primitives/surfaces"
 
@@ -66,9 +67,9 @@ SlantedSurface {
             fillMode: Image.PreserveAspectCrop
             visible: status === Image.Ready && mediaCard.hasPlayer
             opacity: 0.30
-            layer.enabled: true
+            layer.enabled: mediaCard.styleTokens?.blurEnabled ?? true
             layer.effect: MultiEffect {
-                blurEnabled: true
+                blurEnabled: mediaCard.styleTokens?.blurEnabled ?? true
                 blur: 0.72
                 blurMax: 32
             }
@@ -110,6 +111,7 @@ SlantedSurface {
             spacing: Theme.spacingM
 
             SlantedImage {
+                id: artThumb
                 anchors.verticalCenter: parent.verticalCenter
                 width: Math.max(48, parent.height)
                 height: width
@@ -118,8 +120,15 @@ SlantedSurface {
                 source: mediaCard.mediaService?.artUrl ?? ""
                 fillMode: Image.PreserveAspectCrop
                 showGradientOverlay: false
-                fallbackIconName: mediaCard.iconsPadManager && typeof mediaCard.iconsPadManager.resolveUiName === "function" ? mediaCard.iconsPadManager.resolveUiName("music_note") : ""
                 focused: false
+
+                DCommon.DIcon {
+                    anchors.centerIn: parent
+                    visible: !artThumb.hasImage
+                    name: mediaCard.iconsPadManager && typeof mediaCard.iconsPadManager.resolveUiName === "function" ? mediaCard.iconsPadManager.resolveUiName("music_note") : ""
+                    size: Math.round(Theme.fontSizeXXLarge)
+                    color: mediaCard.styleTokens ? mediaCard.styleTokens.onSurfaceColor("card") : (Theme.surfaceVariantText ?? "#9CA3AF")
+                }
             }
 
             Column {

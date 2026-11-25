@@ -6,7 +6,6 @@ Item {
     id: tokens
     visible: false
 
-    property string themeMode: "hybrid"          // "hybrid" | "dark" | "light"
     property string accentSource: "primary"      // "primary" | "secondary" | "tertiary" | "custom"
     property color customAccent: "#A855F7"
     property real skewAngle: -8
@@ -41,10 +40,6 @@ Item {
         if (iconColorMode === "dms")
             return accentColor
         return "#14161D"
-    }
-
-    function _isLightRole(role) {
-        return themeMode === "light" || (themeMode === "hybrid" && role === "chrome")
     }
 
     // Existing components keep their role names; the colors now come from the
@@ -112,8 +107,6 @@ Item {
                 if (cfg?.theme) {
                     if (typeof cfg.theme.cardOpacity === "number")
                         tokens.cardOpacity = Math.max(0.55, Math.min(1.0, cfg.theme.cardOpacity))
-                    if (typeof cfg.theme.mode === "string")
-                        tokens.themeMode = cfg.theme.mode
                     if (typeof cfg.theme.accentSource === "string")
                         tokens.accentSource = cfg.theme.accentSource
                     if (typeof cfg.theme.customAccent === "string")

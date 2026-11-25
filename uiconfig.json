@@ -41,7 +41,6 @@
   },
   "theme": {
     "knobStrokeWidth": 8,
-    "mode": "hybrid",
     "accentSource": "primary",
     "customAccent": "#A855F7",
     "skewAngle": 0,

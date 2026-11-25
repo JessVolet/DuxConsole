@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import "../../../core/interaction"
 import "../../primitives/surfaces"
 
@@ -88,9 +89,16 @@ SlantedSurface {
             source: card.mediaService?.artUrl ?? ""
             fillMode: Image.PreserveAspectCrop
             showGradientOverlay: false
-            fallbackIconName: card.iconsPadManager && typeof card.iconsPadManager.resolveUiName === "function" ? card.iconsPadManager.resolveUiName("music_note") : ""
             styleTokens: card.styleTokens
             motionTokens: card.motionTokens
+
+            DCommon.DIcon {
+                anchors.centerIn: parent
+                visible: !art.hasImage
+                name: card.iconsPadManager && typeof card.iconsPadManager.resolveUiName === "function" ? card.iconsPadManager.resolveUiName("music_note") : ""
+                size: Math.round(Theme.fontSizeXXLarge)
+                color: card.styleTokens ? card.styleTokens.onSurfaceColor("card") : (Theme.surfaceVariantText ?? "#9CA3AF")
+            }
         }
 
         Column {

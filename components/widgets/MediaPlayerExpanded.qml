@@ -6,6 +6,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import "../../core/interaction"
 import "../primitives/buttons"
 import "../primitives/glyphs"
@@ -103,9 +104,9 @@ SlantedSurface {
             fillMode: Image.PreserveAspectCrop
             visible: status === Image.Ready
             opacity: 0.45
-            layer.enabled: true
+            layer.enabled: playerRoot.styleTokens?.blurEnabled ?? true
             layer.effect: MultiEffect {
-                blurEnabled: true
+                blurEnabled: playerRoot.styleTokens?.blurEnabled ?? true
                 blur: 0.85
                 blurMax: 48
             }
@@ -259,6 +260,7 @@ SlantedSurface {
                 }
 
                 SlantedImage {
+                    id: coverArt
                     anchors.centerIn: parent
                     visible: !playerRoot.hasValidLyrics || !playerRoot.showLyrics
                     width: Math.min(parent.width * 0.85, parent.height * 0.85, 320)
@@ -269,8 +271,15 @@ SlantedSurface {
                     source: playerRoot.mediaService?.artUrl ?? ""
                     fillMode: Image.PreserveAspectCrop
                     showGradientOverlay: false
-                    fallbackIconName: playerRoot.iconsPadManager && typeof playerRoot.iconsPadManager.resolveUiName === "function" ? playerRoot.iconsPadManager.resolveUiName("music_note") : ""
                     focused: false
+
+                    DCommon.DIcon {
+                        anchors.centerIn: parent
+                        visible: !coverArt.hasImage
+                        name: playerRoot.iconsPadManager && typeof playerRoot.iconsPadManager.resolveUiName === "function" ? playerRoot.iconsPadManager.resolveUiName("music_note") : ""
+                        size: Math.round(Theme.fontSizeXXLarge)
+                        color: playerRoot.styleTokens ? playerRoot.styleTokens.onSurfaceColor("card") : (Theme.surfaceVariantText ?? "#9CA3AF")
+                    }
                 }
             }
 

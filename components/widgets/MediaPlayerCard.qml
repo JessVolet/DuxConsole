@@ -4,15 +4,14 @@ import QtQuick
 import QtQuick.Effects
 import qs.Common
 import qs.Widgets
-import qs.Services
 import "../../core/interaction"
-import "../../core/media/LyricsMatch.js" as LyricsMatch
 import "../primitives/surfaces"
 
 SlantedSurface {
     id: mediaCard
 
     property var mediaService: null
+    property var lyricsAdapter: null
     property var layerManager: null
     property var navigationManager: null
     property var i18n: null
@@ -28,19 +27,8 @@ SlantedSurface {
 
     signal expandRequested()
 
-    readonly property var lyricsCtrl: LyricsService.controller
-    readonly property bool hasValidLyrics: LyricsMatch.hasValidLyrics(mediaService, lyricsCtrl)
-    readonly property string currentLyricLine: {
-        if (!hasValidLyrics)
-            return ""
-        if (lyricsCtrl.synced) {
-            const idx = lyricsCtrl.activeIndex ?? -1
-            if (idx < 0 || !lyricsCtrl.lines || idx >= lyricsCtrl.lines.length)
-                return ""
-            return String(lyricsCtrl.lines[idx]?.x ?? "").trim()
-        }
-        return String(lyricsCtrl.plainLines?.[0] ?? "").trim()
-    }
+    readonly property bool hasValidLyrics: Boolean(lyricsAdapter?.hasLyrics)
+    readonly property string currentLyricLine: lyricsAdapter?.currentLine ?? ""
 
     readonly property bool hasPlayer: Boolean(mediaService?.hasPlayer)
     readonly property bool isPlaying: Boolean(mediaService?.isPlaying)
@@ -61,10 +49,6 @@ SlantedSurface {
 
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
-    }
-
-    LyricsSubscription {
-        active: mediaCard.screenActive && mediaCard.hasPlayer
     }
 
     role: "card"

@@ -200,6 +200,7 @@ ScreenBase {
             hiddenVisual: mediaPlayerModal.transformActive
             defaultFocus: true
             mediaService: root.mediaService
+            lyricsAdapter: root.lyricsAdapter
             layerManager: root.layerManager
             navigationManager: root.navigationManager
             styleTokens: root.styleTokens
@@ -228,6 +229,7 @@ ScreenBase {
         ownerActive: root.screenActive
         sourceItem: mediaCard
         mediaService: root.mediaService
+        lyricsAdapter: root.lyricsAdapter
         layerManager: root.layerManager
         navigationManager: root.navigationManager
         iconsPadManager: root.iconsPadManager

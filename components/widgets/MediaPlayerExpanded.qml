@@ -6,9 +6,7 @@ import QtQuick.Layouts
 import Quickshell.Services.Mpris
 import qs.Common
 import qs.Widgets
-import qs.Services
 import "../../core/interaction"
-import "../../core/media/LyricsMatch.js" as LyricsMatch
 import "../primitives/buttons"
 import "../primitives/glyphs"
 import "../primitives/meters"
@@ -20,6 +18,7 @@ SlantedSurface {
     id: playerRoot
 
     property var mediaService: null
+    property var lyricsAdapter: null
     property var layerManager: null
     property var navigationManager: null
     property var iconsPadManager: null
@@ -36,11 +35,10 @@ SlantedSurface {
 
     readonly property bool compactLayout: width < 720 || height < 440
     readonly property real baseSkew: styleTokens ? styleTokens.skewAngle * 0.625 : -5
-    readonly property var lyricsCtrl: LyricsService.controller
     readonly property bool hasPlayer: Boolean(mediaService?.hasPlayer)
     readonly property bool isPlaying: Boolean(mediaService?.isPlaying)
     readonly property bool canSeek: Boolean(mediaService?.canSeek)
-    readonly property bool hasValidLyrics: LyricsMatch.hasValidLyrics(mediaService, lyricsCtrl)
+    readonly property bool hasValidLyrics: Boolean(lyricsAdapter?.hasLyrics)
 
     readonly property color accentColor: styleTokens ? styleTokens.accentColor : Theme.primary
     readonly property color fgColor: styleTokens ? styleTokens.onSurfaceColor("card") : (Theme.surfaceText ?? "#F2F4F8")
@@ -255,6 +253,7 @@ SlantedSurface {
                     anchors.fill: parent
                     visible: playerRoot.hasValidLyrics && playerRoot.showLyrics
                     lyricsActive: visible
+                    lyricsAdapter: playerRoot.lyricsAdapter
                     styleTokens: playerRoot.styleTokens
                     motionTokens: playerRoot.motionTokens
                 }

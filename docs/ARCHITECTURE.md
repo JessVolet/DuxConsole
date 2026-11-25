@@ -143,6 +143,10 @@ flowchart TD
 - **Problema**: `MediaPlayerCard` y `MediaPlayerExpanded` repetían la validación de letras y `MediaService.matchesTrack()` aceptaba títulos sin metadatos.
 - **Solución**: Funciones puras `trackMatches()` y `hasValidLyrics()`; exigen título y comparan artista, álbum y duración cuando ambos lados los tienen. Los widgets de reproductor comparten la misma decisión.
 
+### `services/LyricsAdapter.qml`
+- **Problema**: Cada widget abría `LyricsService.controller` por su cuenta y solo la tarjeta creaba la suscripción, así que el estado dependía de quién estuviera montado.
+- **Solución**: Un único adaptador inyectado desde `ConsoleOverlay` a través de `SlideManager`. Mantiene la `LyricsSubscription`, expone `hasLyrics`, líneas, índice y línea actual; `MediaPlayerCard`, `MediaPlayerExpanded` y `MediaLyricsPanel` solo consumen el adaptador.
+
 ### `services/DconsoleBridge.qml`
 - **Problema**: Quickshell necesita recibir eventos de gamepad del daemon Go `dconsole` y notificarle si el overlay está abierto para activar el fail-safe.
 - **Solución**: Cliente `Quickshell.Io.Socket` conectado a `$XDG_RUNTIME_DIR/dconsole.sock` con reconexión cada `2000 ms`, `SplitParser` NDJSON hacia `InputManager` y envío de `{ type: "overlay", active }`. Enruta `{ type: "axis", stick, x, y }` por `inputconfig.analog` (nunca códigos físicos) y reinicia `InputManager` ante `status` con `connected:false` o `grabbed:false`, de modo que soltar, desconectar o fallar la captura exige una posición neutra antes de rearmar.

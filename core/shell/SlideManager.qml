@@ -18,6 +18,7 @@ Item {
     property var windowIconProvider: null
     property var mediaService: null
     property var audioService: null
+    property var lyricsAdapter: null
     property bool overlayActive: false
     property int currentIndex: 0
 
@@ -140,6 +141,8 @@ Item {
             item.mediaService = manager.mediaService
         if ("audioService" in item)
             item.audioService = manager.audioService
+        if ("lyricsAdapter" in item)
+            item.lyricsAdapter = manager.lyricsAdapter
         if ("registry" in item)
             item.registry = manager.registry
         if ("currentSlideIndex" in item)

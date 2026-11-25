@@ -10,6 +10,7 @@ Item {
 
     property Item sourceItem: null
     property var mediaService: null
+    property var lyricsAdapter: null
     property var layerManager: null
     property var navigationManager: null
     property var iconsPadManager: null
@@ -74,6 +75,7 @@ Item {
             contentReady: modal.isOpen && transition.contentReady
             contentOpacity: transition.contentOpacity
             mediaService: modal.mediaService
+            lyricsAdapter: modal.lyricsAdapter
             cavaBars: cavaService.bars
             layerManager: modal.layerManager
             navigationManager: modal.navigationManager

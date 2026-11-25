@@ -29,6 +29,7 @@ ScreenBase {
         ownerActive: screen.screenActive
         sourceItem: audioControls.mediaCard
         mediaService: screen.mediaService
+        lyricsAdapter: screen.lyricsAdapter
         layerManager: screen.layerManager
         navigationManager: screen.navigationManager
         iconsPadManager: screen.iconsPadManager

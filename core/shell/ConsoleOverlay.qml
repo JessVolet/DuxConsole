@@ -101,6 +101,12 @@ PanelWindow {
     MediaService {
         id: mediaService
     }
+    LyricsAdapter {
+        id: lyricsAdapter
+        mediaService: mediaService
+        active: overlay.active
+            && (slideManager.currentScreenMeta?.id === "home" || slideManager.currentScreenMeta?.id === "test2")
+    }
     AudioControlService {
         id: audioService
         backend: DmsServices.AudioService
@@ -192,6 +198,7 @@ PanelWindow {
                 windowIconProvider: windowIconProvider
                 mediaService: mediaService
                 audioService: audioService
+                lyricsAdapter: lyricsAdapter
                 onCloseOverlayRequested: overlay.closeRequested()
             }
 

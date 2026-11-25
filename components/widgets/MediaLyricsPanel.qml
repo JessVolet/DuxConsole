@@ -2,16 +2,15 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
-import qs.Services
 import "../primitives/surfaces"
 
 SlantedSurface {
     id: panel
     property bool lyricsActive: false
-    readonly property var lyricsCtrl: LyricsService.controller
-    readonly property bool isSynced: Boolean(lyricsCtrl?.synced)
-    readonly property var lineModel: isSynced ? (lyricsCtrl?.lines ?? []) : (lyricsCtrl?.plainLines ?? [])
-    readonly property int activeLineIndex: isSynced ? (lyricsCtrl?.activeIndex ?? -1) : -1
+    property var lyricsAdapter: null
+    readonly property bool isSynced: Boolean(lyricsAdapter?.hasLyrics && lyricsAdapter?.synced)
+    readonly property var lineModel: isSynced ? (lyricsAdapter?.lines ?? []) : (lyricsAdapter?.plainLines ?? [])
+    readonly property int activeLineIndex: isSynced ? (lyricsAdapter?.activeIndex ?? -1) : -1
     readonly property color foreground: styleTokens ? styleTokens.onSurfaceColor("card") : Theme.surfaceText
     contained: true
     skewAngle: 0

@@ -17,6 +17,7 @@ Item {
     property var windowIconProvider: null
     property var mediaService: null
     property var audioService: null
+    property var lyricsAdapter: null
     property var registry: null
     property bool screenActive: false
     property int currentSlideIndex: 0

@@ -16,18 +16,16 @@ PanelWindow {
     property int requestedScreenRequest: 0
     property var pluginService: null
     property int _appliedScreenRequest: -1
+    property var _openScreen: null
+    readonly property var focusedScreen: DmsServices.CompositorService.getFocusedScreen() ?? Quickshell.screens[0] ?? null
+    screen: active ? (_openScreen ?? focusedScreen) : focusedScreen
     signal closeRequested()
 
-    visible: active
-    // A subtle scale and lift read as a pop without compositing the whole
-    // scene every frame (group opacity and a fading vignette stuttered).
-    property real entranceProgress: active ? 1 : 0
-    Behavior on entranceProgress {
-        NumberAnimation {
-            duration: motionTokens.sheetEntranceDuration
-            easing.type: motionTokens.easingSnappy
-        }
-    }
+    // Keep the Wayland surface mapped while closed so reopening does not pay
+    // for surface creation. Content stays hidden and input passes through.
+    visible: true
+    mask: active ? null : emptyRegion
+    Region { id: emptyRegion }
 
     function _applyRequestedScreen() {
         if (!active || requestedScreen === "" || requestedScreenRequest === _appliedScreenRequest)
@@ -41,9 +39,11 @@ PanelWindow {
 
     onActiveChanged: {
         if (active) {
+            _openScreen = focusedScreen
             _applyRequestedScreen()
             navigationManager.ensureFocus(layerManager.topLayer)
         } else {
+            _openScreen = null
             inputManager.resetState()
             layerManager.reset()
         }
@@ -136,6 +136,7 @@ PanelWindow {
     Item {
         id: overlayContent
         anchors.fill: parent
+        visible: overlay.active
         focus: overlay.active
 
         Keys.onPressed: event => inputManager.processKeyEvent(event, true)
@@ -148,11 +149,6 @@ PanelWindow {
         Item {
             id: uiLayer
             anchors.fill: parent
-            scale: 0.985 + 0.015 * overlay.entranceProgress
-            transformOrigin: Item.Center
-            transform: Translate {
-                y: 10 * (1 - overlay.entranceProgress)
-            }
 
             // Chrome persistente del dashboard (no se destruye al cambiar de slide)
             TopBar {

@@ -24,6 +24,7 @@ Item {
     readonly property real slideOffsetRatio: 0.06
     property int _slideDirection: 1
     property int _slideTargetIndex: -1
+    property int _entranceToken: 0
 
     signal closeOverlayRequested()
 
@@ -40,11 +41,21 @@ Item {
     onCurrentIndexChanged: _ensureFocus()
 
     onOverlayActiveChanged: {
-        if (overlayActive)
+        if (overlayActive) {
+            Qt.callLater(_startEntrance)
             return
+        }
         _slideTargetIndex = -1
         if (currentScreenMeta?.hidden)
             select(visibleScreens[0]?.id ?? "")
+    }
+
+    function _startEntrance() {
+        if (!overlayActive)
+            return
+        _slideDirection = 1
+        _slideTargetIndex = -1
+        _entranceToken += 1
     }
 
     function _ensureFocus() {
@@ -151,6 +162,18 @@ Item {
             property string loadError: ""
             property string failedSource: ""
             property real slideX: 0
+            property int entranceToken: manager._entranceToken
+
+            function _startSlide(direction, durationMs) {
+                slideAnimation.stop()
+                slideAnimation.duration = durationMs !== undefined
+                    ? durationMs
+                    : (manager.motionTokens ? manager.motionTokens.durationMorph : 280)
+                slideX = direction * manager.width * manager.slideOffsetRatio
+                slideAnimation.from = slideX
+                slideAnimation.to = 0
+                slideAnimation.start()
+            }
 
             anchors.fill: parent
             active: manager.overlayActive ? (index === manager.currentIndex || keep) : (index === manager.currentIndex)
@@ -167,12 +190,14 @@ Item {
                 keep = true
                 if (index === manager._slideTargetIndex) {
                     manager._slideTargetIndex = -1
-                    slideX = manager._slideDirection * manager.width * manager.slideOffsetRatio
-                    slideAnimation.from = slideX
-                    slideAnimation.to = 0
-                    slideAnimation.start()
+                    _startSlide(manager._slideDirection)
                 }
                 manager._ensureFocus()
+            }
+
+            onEntranceTokenChanged: {
+                if (index === manager.currentIndex)
+                    _startSlide(manager._slideDirection, manager.motionTokens ? manager.motionTokens.sheetEntranceDuration : 300)
             }
 
             NumberAnimation {

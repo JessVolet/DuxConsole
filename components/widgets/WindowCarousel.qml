@@ -145,7 +145,9 @@ Item {
     }
 
     onWindowsChanged: {
-        if (!wc.screenActive)
+        // Populate the model once while hidden so the first open does not pay
+        // for the whole window list; ignore later events until reactivation.
+        if (!wc.screenActive && windowModel.count > 0)
             return
         _syncSelectionFromList()
     }

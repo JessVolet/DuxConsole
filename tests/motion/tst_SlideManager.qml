@@ -37,6 +37,14 @@ TestCase {
         tryVerify(() => manager.activeScreen !== null)
     }
 
+    function test_openingPlaysEntranceSlide() {
+        manager.overlayActive = false
+        const token = manager._entranceToken
+        manager.overlayActive = true
+        tryVerify(() => manager._entranceToken === token + 1)
+        tryVerify(() => manager.currentLoader.slideX > 0)
+    }
+
     function test_slideDirectionFollowsNavigation() {
         manager.next()
         compare(manager._slideDirection, 1)

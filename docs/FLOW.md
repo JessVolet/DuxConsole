@@ -24,7 +24,7 @@ sequenceDiagram
     CO->>NM: ensureFocus(layerManager.topLayer)
     NM->>LM: setActiveZone(defaultFocus || topLeft visible)
     SM->>TS: loader de la pantalla actual (cache por slide) muestra la escena
-    Note over CO,TS: Render: Bg + uiLayer (pop) -> TopBar + pantalla + ActionHints -> FocusRing
+    Note over CO,TS: Render: Bg + TopBar/FooterBar estáticos + slide de la pantalla -> FocusRing
 ```
 
 ### Qué dibuja cada capa visual (de atrás hacia adelante)

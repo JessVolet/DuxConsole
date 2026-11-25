@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 Item {
@@ -95,5 +96,16 @@ Item {
             return ""
         const relPath = iconsConfig?.media?.[name] ?? ""
         return relPath ? Qt.resolvedUrl("../../" + relPath).toString() : ""
+    }
+
+    function resolveUiIcon(name) {
+        if (!name)
+            return ""
+        const value = iconsConfig?.ui?.[name] ?? ""
+        if (value === "")
+            return ""
+        if (value.indexOf("assets/") === 0)
+            return Qt.resolvedUrl("../../" + value).toString()
+        return Quickshell.iconPath(value, true) ?? ""
     }
 }

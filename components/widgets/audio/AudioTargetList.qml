@@ -78,8 +78,10 @@ Item {
         if (widget.iconKind === "app")
             return data.appId ? Quickshell.iconPath(data.appId, true) : ""
         if (widget.iconKind === "output")
-            return Quickshell.iconPath("audio-speakers-symbolic", true)
-        return Quickshell.iconPath("audio-input-microphone-symbolic", true)
+            return widget.iconsPadManager?.resolveUiIcon("audio_output")
+                || Quickshell.iconPath("audio-speakers-symbolic", true)
+        return widget.iconsPadManager?.resolveUiIcon("audio_input")
+            || Quickshell.iconPath("audio-input-microphone-symbolic", true)
     }
 
     function trailingFor(data) {

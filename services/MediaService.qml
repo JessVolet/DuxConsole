@@ -1,6 +1,5 @@
 import QtQuick
 import Quickshell.Services.Mpris
-import "../core/media/LyricsMatch.js" as LyricsMatch
 
 Item {
     id: service
@@ -126,10 +125,6 @@ Item {
         activePlayer.seek(delta)
     }
 
-    function matchesTrack(lyricsTrack) {
-        return LyricsMatch.trackMatches(service, lyricsTrack)
-    }
-
     function toggleShuffle() {
         if (activePlayer && shuffleSupported)
             activePlayer.shuffle = !activePlayer.shuffle
@@ -146,18 +141,4 @@ Item {
             activePlayer.loopState = MprisLoopState.None
     }
 
-    function adjustVolume(delta) {
-        if (!activePlayer || !volumeSupported)
-            return
-        activePlayer.volume = Math.max(0, Math.min(1, activePlayer.volume + delta))
-    }
-
-    function cyclePlayer() {
-        if (players.length < 2)
-            return
-        const idx = players.indexOf(activePlayer)
-        const nextPlayer = players[(idx + 1) % players.length]
-        if (nextPlayer)
-            selectPlayer(nextPlayer)
-    }
 }

@@ -29,8 +29,6 @@ Item {
     readonly property int selectedIndex: model.findIndex(target => target.key === selectedKey)
     readonly property Item selectedItem: selectedIndex >= 0 ? rows.itemAt(selectedIndex) : null
 
-    signal volumeRequested(string key, real value)
-    signal muteRequested(string key, bool muted)
     signal activationRequested(string key)
     signal optionsRequested(string key, Item source)
 

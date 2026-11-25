@@ -45,8 +45,6 @@ Item {
     }
     function connectWidget(widget) {
         widget.activationRequested.connect(key => audioService?.activate(key));
-        widget.volumeRequested.connect((key, value) => audioService?.setVolume(key, value));
-        widget.muteRequested.connect((key, muted) => audioService?.setMuted(key, muted));
         widget.optionsRequested.connect((key, source) => options.open(key, source));
     }
     function browse(delta) {

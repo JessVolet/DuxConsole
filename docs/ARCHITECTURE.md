@@ -223,7 +223,7 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 
 ### `components/chrome/TopBar.qml`
 - **Problema**: Una barra continua horizontal tapa innecesariamente la parte superior y no coincide con la estética modular de cápsulas separadas.
-- **Solución**: `Item` contenedor transparente (sin fondo común) montado una sola vez en `ConsoleOverlay.qml` que **dibuja** tres cápsulas sólidas y opacas físicamente separadas (`radius: height / 2`): **Brand** izquierda (círculo oscuro + `CircularProgressGlyph` Guide + `assets/dux-logo.svg` + `DUXSHELL`/`CONSOLE`), **Navigation** centrada (`InputGlyph` LB/RB fuera de la cápsula + píldora de acento interior sobre `ScreenRegistry` + `I18n`), y **Status** derecha (baterías de mando y portátil, reloj con `SettingsData.getEffectiveTimeFormat()` y precisión de segundos según preferencia, avatar de `PortalService.profileImageUrl` como centro del anillo Start y pill de perfil con roles `secondaryContainer`/`onSecondaryContainer`).
+- **Solución**: `Item` contenedor transparente (sin fondo común) montado una sola vez en `ConsoleOverlay.qml` que **dibuja** tres cápsulas sólidas y opacas físicamente separadas (`radius: height / 2`): **Brand** izquierda (círculo oscuro + `CircularProgressGlyph` Guide + `assets/dux-logo.svg` + `DUXSHELL`/`CONSOLE`), **Navigation** centrada (`InputGlyph` LB/RB fuera de la cápsula + píldora de acento interior sobre `ScreenRegistry` + `I18n`), y **Status** derecha (baterías de mando y portátil, reloj con `SettingsData.getEffectiveTimeFormat()` y precisión de segundos según preferencia, avatar circular de 64 px de `PortalService.profileImageUrl` como centro del anillo Start, sobresaliendo del pill).
 
 ### `components/chrome/FooterBar.qml` y `components/chrome/ActionHints.qml`
 - **Problema**: Agrupar todos los hints en una sola barra o dentro de cada slide provoca reconstrucciones y falta de contraste sobre fondos claros.
@@ -264,6 +264,21 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 ### `screens/slides/TestScreen.qml` y `TestScreen2.qml`
 - **Problema**: Validar la arquitectura visual y los 3 niveles ControlFriendly sin hardcodear UI en pantallas.
 - **Solución**: `TestScreen.qml` ensambla `SectionTitle`, `ActionButton`, `SlantedImage`, `CarouselView` y `ActionHints`; `TestScreen2.qml` valida el cambio de slide (`LB`/`RB`). El antiguo `ItemOptionsModal` se retiró por no tener consumidores.
+
+## Contratos de rendimiento y tema
+
+- Solo la pantalla actual queda cargada al cerrar el overlay; `screenActive`
+  pausa el trabajo de las pantallas ocultas.
+- La surface del overlay permanece mapeada entre aperturas; la entrada anima
+  solo la pantalla y el chrome queda estático.
+- Los modales ocultos se limitan con `ownerActive`; `AudioControlService` solo
+  construye snapshots con `live: true`; las listas largas se virtualizan.
+- Clave pública, índice visual y destino de selección se mantienen sincronizados.
+- El contraste usa pares M3 (`onSurface`, `onSurfaceVariant`, `onPrimary`,
+  `secondaryContainer`/`onSecondaryContainer`, `outlineVariant`); no se usa el
+  acento como texto sobre sí mismo.
+- Los iconos de UI vienen de `iconsconfig.ui`; las primitivas no importan
+  `qs.DCommon`.
 
 ## Módulos no conectados al flujo activo
 

@@ -1,4 +1,7 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
+import QtQuick.Effects
 import qs.Common
 
 Item {
@@ -12,6 +15,7 @@ Item {
     property string action: ""
     property url centerIcon: ""
     property real centerIconSize: 18
+    property bool circularImage: false
     property real ringSize: 34
 
     readonly property real clampedProgress: {
@@ -78,17 +82,42 @@ Item {
         }
     }
 
-    Image {
-        id: centerImage
+    Item {
+        id: centerImageMask
         anchors.centerIn: parent
         width: indicator.centerIconSize
         height: indicator.centerIconSize
-        sourceSize.width: indicator.centerIconSize
-        sourceSize.height: indicator.centerIconSize
-        visible: indicator.centerIcon.toString() !== "" && status === Image.Ready
-        source: indicator.centerIcon
-        fillMode: Image.PreserveAspectFit
-        smooth: true
+        visible: false
+        layer.enabled: indicator.circularImage
+
+        Rectangle {
+            anchors.fill: parent
+            radius: width / 2
+        }
+    }
+
+    Item {
+        id: centerImageLayer
+        anchors.centerIn: parent
+        width: indicator.centerIconSize
+        height: indicator.centerIconSize
+        visible: indicator.centerIcon.toString() !== "" && centerImage.status === Image.Ready
+
+        layer.enabled: indicator.circularImage
+        layer.effect: MultiEffect {
+            maskEnabled: true
+            maskSource: centerImageMask
+        }
+
+        Image {
+            id: centerImage
+            anchors.fill: parent
+            sourceSize.width: indicator.centerIconSize
+            sourceSize.height: indicator.centerIconSize
+            source: indicator.centerIcon
+            fillMode: indicator.circularImage ? Image.PreserveAspectCrop : Image.PreserveAspectFit
+            smooth: true
+        }
     }
 
     InputGlyph {

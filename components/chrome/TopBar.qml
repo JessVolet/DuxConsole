@@ -32,7 +32,6 @@ Item {
     // Datos opcionales de mando / perfil (sin inventar porcentajes)
     property bool gamepadConnected: false
     property real gamepadBattery: -1
-    property string profileName: ""
 
     readonly property int animDuration: motionTokens ? motionTokens.durationFast : 120
     readonly property int animEasing: motionTokens ? motionTokens.easingSnappy : Easing.OutCubic
@@ -50,9 +49,7 @@ Item {
     readonly property color accentColor: styleTokens ? styleTokens.accentColor : Theme.primary
     readonly property url profileImage: typeof DmsServices.PortalService !== "undefined" ? DmsServices.PortalService.profileImageUrl : ""
     readonly property string clockFormat: typeof SettingsData !== "undefined" ? SettingsData.getEffectiveTimeFormat() : "HH:mm"
-    readonly property color profileBg: styleTokens ? styleTokens.m3SecondaryContainer : (Theme.secondaryContainer ?? Theme.surfaceContainerHigh)
-    readonly property color profileText: styleTokens ? styleTokens.m3OnSecondaryContainer : (Theme.onSecondaryContainer ?? Theme.onPrimary ?? fgColor)
-    readonly property color profileBorder: styleTokens ? styleTokens.m3OutlineVariant : (Theme.outlineVariant ?? Theme.outline ?? pillBorder)
+    readonly property real avatarSize: 64
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -69,9 +66,6 @@ Item {
         return Math.round(gamepadBattery * 100) + "%"
     }
 
-    readonly property string resolvedProfile: profileName !== ""
-        ? profileName
-        : (i18n ? i18n.t("topbar.profile_fallback", "Console") : "Console")
 
     implicitHeight: 58
 
@@ -301,37 +295,29 @@ Item {
                 color: bar.fgColor
             }
 
-            CircularProgressGlyph {
-                Layout.alignment: Qt.AlignVCenter
-                ringSize: 36
-                centerIcon: bar.profileImage
-                centerIconSize: 26
-                progressState: bar.startState
-                progress: bar.startProgress
-                styleTokens: bar.styleTokens
-                motionTokens: bar.motionTokens
-                iconsPadManager: bar.iconsPadManager
-                action: "I.Start"
+            Item {
+                Layout.preferredWidth: bar.avatarSize
+                Layout.preferredHeight: 1
             }
+        }
 
-            Rectangle {
-                Layout.alignment: Qt.AlignVCenter
-                implicitWidth: profileLabel.implicitWidth + Theme.spacingL * 1.4
-                Layout.preferredHeight: 32
-                radius: height / 2
-                color: bar.profileBg
-                border.width: 1
-                border.color: bar.profileBorder
-
-                StyledText {
-                    id: profileLabel
-                    anchors.centerIn: parent
-                    text: bar.resolvedProfile
-                    font.pixelSize: Theme.fontSizeSmall + 1
-                    font.weight: Font.DemiBold
-                    color: bar.profileText
-                }
-            }
+        CircularProgressGlyph {
+            id: profileAvatar
+            width: bar.avatarSize
+            height: bar.avatarSize
+            anchors.right: parent.right
+            anchors.verticalCenter: statusPill.verticalCenter
+            z: 2
+            ringSize: bar.avatarSize
+            centerIcon: bar.profileImage
+            centerIconSize: bar.avatarSize - 12
+            circularImage: true
+            progressState: bar.startState
+            progress: bar.startProgress
+            styleTokens: bar.styleTokens
+            motionTokens: bar.motionTokens
+            iconsPadManager: bar.iconsPadManager
+            action: "I.Start"
         }
     }
 }

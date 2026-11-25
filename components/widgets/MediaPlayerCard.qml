@@ -6,6 +6,7 @@ import qs.Common
 import qs.Widgets
 import qs.Services
 import "../../core/interaction"
+import "../../core/media/LyricsMatch.js" as LyricsMatch
 import "../primitives/surfaces"
 
 SlantedSurface {
@@ -28,19 +29,7 @@ SlantedSurface {
     signal expandRequested()
 
     readonly property var lyricsCtrl: LyricsService.controller
-    readonly property bool hasValidLyrics: {
-        if (!hasPlayer || !mediaService?.title)
-            return false
-        if (!lyricsCtrl || !lyricsCtrl.available || lyricsCtrl.pending)
-            return false
-        if (lyricsCtrl.state !== "ready")
-            return false
-        if (!mediaService.matchesTrack(lyricsCtrl.track))
-            return false
-        const hasSynced = Boolean(lyricsCtrl.synced && lyricsCtrl.lines && lyricsCtrl.lines.length > 0)
-        const hasPlain = Boolean(!lyricsCtrl.synced && lyricsCtrl.plainLines && lyricsCtrl.plainLines.length > 0)
-        return hasSynced || hasPlain
-    }
+    readonly property bool hasValidLyrics: LyricsMatch.hasValidLyrics(mediaService, lyricsCtrl)
     readonly property string currentLyricLine: {
         if (!hasValidLyrics)
             return ""

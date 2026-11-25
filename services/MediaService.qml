@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell.Services.Mpris
+import "../core/media/LyricsMatch.js" as LyricsMatch
 
 Item {
     id: service
@@ -126,11 +127,7 @@ Item {
     }
 
     function matchesTrack(lyricsTrack) {
-        if (!hasPlayer || title === "")
-            return false
-        if (!lyricsTrack || !lyricsTrack.title)
-            return true
-        return String(lyricsTrack.title).trim().toLowerCase() === title.trim().toLowerCase()
+        return LyricsMatch.trackMatches(service, lyricsTrack)
     }
 
     function toggleShuffle() {

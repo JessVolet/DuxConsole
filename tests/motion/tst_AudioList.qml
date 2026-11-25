@@ -54,6 +54,17 @@ TestCase {
         compare(activation.signalArguments[0][0], "b")
     }
 
+    function test_longListRevealsExternalSelection() {
+        const rows = []
+        for (let i = 0; i < 50; i++)
+            rows.push(entry("k" + i, "app"))
+        list.height = 220
+        list.model = rows
+        list.selectedKey = "k49"
+        tryVerify(() => list.selectedItem?.title === "k49")
+        compare(list.focusZone.currentSubIndex, 49)
+    }
+
     function test_appsDoNotActivate() {
         list.model = [entry("app1", "app")]
         list.selectedKey = "app1"

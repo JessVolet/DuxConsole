@@ -27,7 +27,7 @@ Item {
     readonly property var selectedTarget: model.find(target => target.key === selectedKey) ?? null
     readonly property alias focusZone: zone
     readonly property int selectedIndex: model.findIndex(target => target.key === selectedKey)
-    readonly property Item selectedItem: selectedIndex >= 0 ? rows.itemAt(selectedIndex) : null
+    readonly property Item selectedItem: viewport.currentItem
 
     signal activationRequested(string key)
     signal optionsRequested(string key, Item source)
@@ -60,14 +60,7 @@ Item {
     function reveal(index) {
         if (index < 0 || viewport.height <= 0)
             return
-        const row = rows.itemAt(index)
-        if (!row)
-            return
-        if (row.y < viewport.contentY)
-            viewport.contentY = Math.max(0, row.y)
-        else if (row.y + row.height > viewport.contentY + viewport.height)
-            viewport.contentY = Math.min(Math.max(0, content.implicitHeight - viewport.height),
-                row.y + row.height - viewport.height)
+        viewport.positionViewAtIndex(index, ListView.Contain)
     }
 
     function iconFor(data) {
@@ -139,46 +132,36 @@ Item {
         onActivated: { if (widget.selectedTarget?.kind !== "app" && widget.selectedTarget) widget.activationRequested(widget.selectedKey) }
         onOptionsTriggered: { if (widget.selectedTarget?.hasOptions) widget.optionsRequested(widget.selectedKey, widget.selectedItem) }
 
-        Flickable {
+        ListView {
             id: viewport
             anchors.fill: parent
-            contentWidth: width
-            contentHeight: content.implicitHeight
             clip: true
             interactive: false
+            spacing: 6
             boundsBehavior: Flickable.StopAtBounds
+            model: stable
+            currentIndex: widget.selectedIndex >= 0 ? widget.selectedIndex : -1
             onHeightChanged: widget.reveal(widget.selectedIndex)
 
-            Column {
-                id: content
+            delegate: AudioListItem {
+                required property int index
+
+                readonly property var itemData: stable.get(index)
+
                 width: viewport.width
-                spacing: 6
-
-                Repeater {
-                    id: rows
-                    model: stable
-
-                    delegate: AudioListItem {
-                        required property int index
-
-                        readonly property var itemData: stable.get(index)
-
-                        width: content.width
-                        title: itemData?.title ?? widget.tr("audio.unavailable", "Unavailable")
-                        subtitle: itemData?.kind === "app" ? (itemData?.subtitle ?? "") : ""
-                        trailing: widget.trailingFor(itemData)
-                        iconSource: widget.iconFor(itemData)
-                        iconTinted: widget.iconKind !== "app"
-                        fallbackText: (itemData?.title ?? "?").charAt(0).toUpperCase()
-                        selected: widget.selectedKey === (itemData?.key ?? "")
-                        focused: zone.active
-                        onChosen: {
-                            if (!zone.requestZoneFocus())
-                                return
-                            widget.selectedKey = itemData?.key ?? ""
-                            zone.currentSubIndex = index
-                        }
-                    }
+                title: itemData?.title ?? widget.tr("audio.unavailable", "Unavailable")
+                subtitle: itemData?.kind === "app" ? (itemData?.subtitle ?? "") : ""
+                trailing: widget.trailingFor(itemData)
+                iconSource: widget.iconFor(itemData)
+                iconTinted: widget.iconKind !== "app"
+                fallbackText: (itemData?.title ?? "?").charAt(0).toUpperCase()
+                selected: widget.selectedKey === (itemData?.key ?? "")
+                focused: zone.active
+                onChosen: {
+                    if (!zone.requestZoneFocus())
+                        return
+                    widget.selectedKey = itemData?.key ?? ""
+                    zone.currentSubIndex = index
                 }
             }
         }

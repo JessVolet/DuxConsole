@@ -251,7 +251,7 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 
 ### `components/primitives/glyphs/InputGlyph.qml`
 - **Problema**: Los SVGs de Kenney monocromáticos son blancos con recorte transparente y se volvían invisibles sobre fondos claros u oscuros sin badge.
-- **Solución**: **Dibuja** un badge blanco (`#FFFFFF`) con SVG tintado por `MultiEffect` en modo `"dms"`/`"custom"` o SVG nativo en `"colored"`, y `<kbd>` como fallback.
+- **Solución**: **Dibuja** un badge con `surfaceContainerHighest` y texto `onSurface` para el fallback `<kbd>`; el SVG se tinta con `primary` en modo `"dms"` o con el color custom. El modo `"colored"` conserva un badge blanco para no alterar logos nativos.
 
 ### `components/primitives/text/SectionTitle.qml` y `TestText.qml`
 - **Problema**: Estandarizar encabezados de sección y tarjetas de texto de prueba.

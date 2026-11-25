@@ -51,6 +51,16 @@ StyledRect {
             return styleTokens ? styleTokens.accentColor : Theme.primary
         return "#14161D"
     }
+    readonly property color badgeColor: styleTokens
+        ? (styleTokens.m3SurfaceHighest ?? Theme.surfaceContainerHighest)
+        : (Theme.surfaceContainerHighest ?? Theme.surfaceContainerHigh ?? "#FFFFFF")
+    readonly property color badgeBorderColor: styleTokens
+        ? styleTokens.m3OutlineVariant
+        : (Theme.outlineVariant ?? Theme.outline ?? "#303030")
+    readonly property color keyTextColor: styleTokens
+        ? styleTokens.m3OnSurface
+        : (Theme.onSurface ?? "#F2F4F8")
+    readonly property bool coloredBadge: useSvg && showBadge && resolved.colorMode === "colored"
 
     implicitWidth: useSvg
         ? (showBadge ? 28 : 22)
@@ -58,10 +68,10 @@ StyledRect {
     implicitHeight: useSvg ? (showBadge ? 28 : 22) : 24
     radius: useSvg ? (showBadge ? height / 2 : 0) : 6
     color: useSvg
-        ? (showBadge ? "#FFFFFF" : "transparent")
-        : "#FFFFFF"
+        ? (showBadge ? (coloredBadge ? "#FFFFFF" : badgeColor) : "transparent")
+        : badgeColor
     border.width: useSvg ? (showBadge ? 1 : 0) : 1
-    border.color: Qt.rgba(0, 0, 0, 0.14)
+    border.color: badgeBorderColor
 
     Image {
         id: svgIcon
@@ -91,6 +101,6 @@ StyledRect {
         text: glyphRoot.resolved.label
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.DemiBold
-        color: "#14161D"
+        color: glyphRoot.keyTextColor
     }
 }

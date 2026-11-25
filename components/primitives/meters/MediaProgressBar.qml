@@ -35,6 +35,9 @@ Item {
     readonly property color fillColor: hasPlayer
         ? (canSeek ? accentColor : Qt.alpha(accentColor, 0.65))
         : (styleTokens ? styleTokens.disabledOnSurfaceColor("card") : "#64748B")
+    readonly property color thumbColor: styleTokens
+        ? (styleTokens.m3OnPrimary ?? Theme.onPrimary)
+        : (Theme.onPrimary ?? "#FFFFFF")
     readonly property real _shearPad: Math.min(width * 0.08, SlantedGeometry.horizontalShearOffset(trackHeight, skewAngle))
     readonly property int animDuration: motionTokens ? motionTokens.durationFast : 120
     readonly property int animEasing: motionTokens ? motionTokens.easingSnappy : Easing.OutCubic
@@ -108,7 +111,7 @@ Item {
                     trackSurface.x + trackSurface.width * bar.clampedProgress - width / 2
                 )
             )
-            color: bar.canSeek ? "#FFFFFF" : Qt.alpha("#FFFFFF", 0.7)
+            color: bar.canSeek ? bar.thumbColor : Qt.alpha(bar.thumbColor, 0.7)
             border.width: 2
             border.color: bar.fillColor
 

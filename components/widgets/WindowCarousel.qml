@@ -153,6 +153,13 @@ Item {
             return
         _syncSelectionFromList()
     }
+    onSelectedWindowIdChanged: {
+        if (windows.length === 0)
+            return
+        const index = windows.findIndex(w => w.id === selectedWindowId)
+        if (index >= 0 && zone.currentSubIndex !== index)
+            zone.currentSubIndex = index
+    }
     onVisibleChanged: {
         if (visible && wc.screenActive)
             _syncToFocusedWindow()

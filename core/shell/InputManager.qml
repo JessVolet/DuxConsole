@@ -18,6 +18,9 @@ Item {
     property bool _guideHeld: false
     property bool _chordConsumed: false
     property string _heldRepeatable: ""
+    property string _repeatKey: ""
+    property string _guideKey: ""
+    property var _heldByKey: ({})
 
     FileView {
         id: configFile
@@ -28,6 +31,8 @@ Item {
         onLoaded: {
             try {
                 input.config = JSON.parse(text())
+                input.resetState()
+                input._validateKeyboardMap()
             } catch (e) {
                 console.warn("DuxConsole [InputManager]: Error en inputconfig.json ->", e)
             }
@@ -80,6 +85,7 @@ Item {
 
     function _stopRepeat() {
         _heldRepeatable = ""
+        _repeatKey = ""
         repeatDelayTimer.stop()
         repeatTickTimer.stop()
     }
@@ -87,6 +93,29 @@ Item {
     function _isRepeatable(action) {
         const list = config?.gestures?.repeatable ?? []
         return list.indexOf(action) !== -1
+    }
+
+    function _keyId(source, code) {
+        return source + ":" + code
+    }
+
+    readonly property var _supportedKeyNames: {
+        const names = ["Return", "Escape", "Tab", "Space", "Up", "Down", "Left", "Right"]
+        for (let c = Qt.Key_A; c <= Qt.Key_Z; ++c)
+            names.push(String.fromCharCode(c))
+        for (let c = Qt.Key_0; c <= Qt.Key_9; ++c)
+            names.push(String.fromCharCode(c))
+        for (let i = 1; i <= 12; ++i)
+            names.push("F" + i)
+        return names
+    }
+
+    function _validateKeyboardMap() {
+        const keyboard = config?.keyboard ?? ({})
+        for (const name of Object.keys(keyboard)) {
+            if (_supportedKeyNames.indexOf(name) === -1)
+                console.warn("DuxConsole [InputManager]: unsupported keyboard key", name)
+        }
     }
 
     // --- Puerta de entrada unificada (Teclado hoy / dconsole mañana) ---
@@ -97,8 +126,12 @@ Item {
         const semantic = config?.[source]?.[code]
         if (!semantic) return
 
+        const keyId = _keyId(source, code)
+        _heldByKey[keyId] = semantic
+
         if (semantic === "I.Guide") {
             _guideHeld = true
+            _guideKey = keyId
             _chordConsumed = false
             guideHoldTimer.restart()
             return
@@ -119,25 +152,31 @@ Item {
 
         if (_isRepeatable(semantic)) {
             _heldRepeatable = semantic
+            _repeatKey = keyId
             repeatTickTimer.stop()
             repeatDelayTimer.restart()
         }
     }
 
     function handleRawRelease(source, code) {
-        const semantic = config?.[source]?.[code]
+        const keyId = _keyId(source, code)
+        const semantic = _heldByKey[keyId]
+        delete _heldByKey[keyId]
         if (!semantic) return
 
         if (semantic === "I.Guide") {
+            if (keyId !== _guideKey)
+                return
             guideHoldTimer.stop()
             if (_guideHeld && !_chordConsumed)
                 _emit("I.Guide", null)
             _guideHeld = false
+            _guideKey = ""
             _chordConsumed = false
             return
         }
 
-        if (semantic === _heldRepeatable)
+        if (keyId === _repeatKey)
             _stopRepeat()
     }
 
@@ -152,6 +191,8 @@ Item {
         analogReset()
         _guideHeld = false
         _chordConsumed = false
+        _guideKey = ""
+        _heldByKey = ({})
         guideHoldTimer.stop()
         _stopRepeat()
     }
@@ -163,7 +204,7 @@ Item {
             event.accepted = true
             return
         }
-        const keyName = _qtKeyToName(event.key)
+        const keyName = _qtKeyToName(event)
         if (!keyName) return
 
         if (isPress) handleRawPress("keyboard", keyName, "keyboard")
@@ -171,13 +212,18 @@ Item {
         event.accepted = true
     }
 
-    function _qtKeyToName(key) {
+    function _qtKeyToName(event) {
+        const key = event.key
+        if (key >= Qt.Key_A && key <= Qt.Key_Z)
+            return String.fromCharCode(key)
+        if (key >= Qt.Key_0 && key <= Qt.Key_9)
+            return String.fromCharCode(key)
+        if (key >= Qt.Key_F1 && key <= Qt.Key_F12)
+            return "F" + (key - Qt.Key_F1 + 1)
         const map = {
             [Qt.Key_Return]: "Return", [Qt.Key_Enter]: "Return",
             [Qt.Key_Escape]: "Escape", [Qt.Key_Tab]: "Tab", [Qt.Key_Space]: "Space",
-            [Qt.Key_Up]: "Up", [Qt.Key_Down]: "Down", [Qt.Key_Left]: "Left", [Qt.Key_Right]: "Right",
-            [Qt.Key_E]: "E", [Qt.Key_Q]: "Q", [Qt.Key_1]: "1", [Qt.Key_3]: "3",
-            [Qt.Key_P]: "P", [Qt.Key_O]: "O", [Qt.Key_G]: "G", [Qt.Key_R]: "R", [Qt.Key_L]: "L"
+            [Qt.Key_Up]: "Up", [Qt.Key_Down]: "Down", [Qt.Key_Left]: "Left", [Qt.Key_Right]: "Right"
         }
         return map[key] ?? ""
     }

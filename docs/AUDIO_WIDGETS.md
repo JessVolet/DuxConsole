@@ -37,6 +37,9 @@ The composition follows the reference layout without new behavior:
   mixer, now-playing card, outputs and inputs read as separate cards. Surfaces
   and text colors come from the host Material 3 roles (`surfaceContainerLow`,
   `secondaryContainer`, `onSurfaceVariant`, `primary`), not a second palette.
+- Fixed heights are authored at the 1600×860 design size; `ScreenBase` applies
+  a uniform viewport scale, so smaller outputs shrink the whole composition
+  instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.
 - Left stage: the absolute-angle knob with the selected target name inside the
   circle, the target title with the knob hint, and Mute/Previous/Next pills.
   Previous/Next are the mouse twin of LT/RT and call the focused carousel's

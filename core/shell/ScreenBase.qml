@@ -20,7 +20,14 @@ Item {
     property var registry: null
     property int currentSlideIndex: 0
     property var screenActionHints: []
-    default property alias content: body.data
+
+    // Design reference: the layouts are authored at this size and scaled down
+    // uniformly for smaller outputs. theme.scale can fine-tune the result.
+    readonly property real designWidth: 1600
+    readonly property real designHeight: 860
+    readonly property real viewportScale: Math.min(1, Math.min(width / designWidth, height / designHeight))
+    readonly property real contentScale: Math.max(0.5, Math.min(1.25, viewportScale * (styleTokens?.uiScale ?? 1)))
+    default property alias content: contentArea.data
 
     signal closeOverlayRequested()
 
@@ -37,6 +44,19 @@ Item {
     Item {
         id: body
         anchors.fill: parent
-        anchors.margins: Theme.spacingXL
+
+        Item {
+            id: scaledContent
+            width: body.width / screen.contentScale
+            height: body.height / screen.contentScale
+            scale: screen.contentScale
+            transformOrigin: Item.TopLeft
+
+            Item {
+                id: contentArea
+                anchors.fill: parent
+                anchors.margins: Theme.spacingXL
+            }
+        }
     }
 }

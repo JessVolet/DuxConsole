@@ -112,8 +112,8 @@ flowchart TD
 - **Solución**: Usa un `Loader` enlazado a `ScreenRegistry.screens[currentIndex]`, inyecta `inputManager`, `layerManager`, `navigationManager`, `iconsPadManager`, `i18n`, `styleTokens`, `motionTokens`, `windowManager`, `windowIconProvider`, `registry` y `currentSlideIndex`. Si `status === Loader.Error`, captura `errorString()` vía `Qt.createComponent()` para `ErrorBanner`.
 
 ### `core/shell/ScreenBase.qml`
-- **Problema**: Evitar que cada slide repita márgenes, propiedades de servicios inyectados y helpers de traducción.
-- **Solución**: `Item` base (`anchors.fill: parent`) con contenedor interior con márgenes `Theme.spacingXL`, propiedades inyectadas (incluye los adaptadores de ventana) y helper `tr(key, fallback)`.
+- **Problema**: Evitar que cada slide repita márgenes, propiedades de servicios inyectados y helpers de traducción; además, las alturas fijas de los widgets no deben amontonarse en salidas pequeñas.
+- **Solución**: `Item` base (`anchors.fill: parent`) con un contenedor de diseño de 1600×860 escalado de forma uniforme: `contentScale = min(1, ancho/1600, alto/860) * theme.scale` (límites 0.5–1.25, origen superior izquierdo). Los hijos se componen a la resolución de diseño y se reducen juntos (geometría, fuentes y espaciados), así 720p encaja en vez de desbordar. Las propiedades inyectadas y `tr()` se mantienen; el chrome del overlay queda fuera de esta escala.
 
 ---
 

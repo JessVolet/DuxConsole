@@ -72,7 +72,7 @@ flowchart TD
 
 ### `uiconfig.json`
 - **Problema**: Ajustar idioma, animaciones, opacidad o modo visual sin recompilar ni editar QML.
-- **Solución**: Centraliza `language`, `animations` (`enabled`, `speed`, `fadeInMs`, `fadeOutMs`), `theme` (`mode`, `accentSource`, `customAccent`, `skewAngle`, `scrimOpacity`) e `icons` (`colorMode`, `style`, `customColor`, `showBackdrop`). Las superficies de componentes son sólidas; solo `Bg.qml` controla transparencia global.
+- **Solución**: Centraliza `language`, `animations` (`enabled`, `speed`, `fadeInMs`, `fadeOutMs`), `theme` (`accentSource`, `customAccent`, `skewAngle`, `blurEnabled`, `scrimOpacity`, `cardOpacity`, `scale`) e `icons` (`colorMode`, `style`, `customColor`, `showBackdrop`). Las superficies de componentes son sólidas; solo `Bg.qml` controla transparencia global. `blurEnabled` gobierna los fondos difuminados del reproductor.
 
 ### `locales/es.json` y `locales/en.json`
 - **Problema**: Textos literales en QML impiden cambiar de idioma en caliente.
@@ -100,8 +100,8 @@ flowchart TD
 - **Solución**: Lee `language` de `uiconfig.json` (soporta `"auto"`), carga `locales/<lang>.json` con `FileView` (`watchChanges: true`) y expone `t(key, fallback)`.
 
 ### `core/shell/StyleTokens.qml`
-- **Problema**: Los temas claros de DMS lavan el fondo si se usa `Theme.surface` sin control, y los componentes necesitan roles semánticos consistentes para `hybrid`, `dark` y `light`.
-- **Solución**: Carga `uiconfig.json`, resuelve `accentColor` (Matugen o `customAccent`), `scrimColor(mult)`, `surfaceColor(role)`, `onSurfaceColor(role)` y `borderColor(role)` para `"chrome"` y `"card"`.
+- **Problema**: Los componentes necesitan roles semánticos consistentes con el tema de DMS sin duplicar una paleta propia.
+- **Solución**: Carga `uiconfig.json`, resuelve `accentColor` (Matugen o `customAccent`), `scrimColor(mult)`, `surfaceColor(role)`, `onSurfaceColor(role)` y `borderColor(role)` para `"chrome"` y `"card"`. Las superficies siguen los roles Material 3 del host; `themeMode` y `_isLightRole` se retiraron por no tener efecto real.
 
 ### `core/shell/ScreenRegistry.qml`
 - **Problema**: `SlideManager` y `TopBar` necesitan conocer las pantallas disponibles sin acoplar rutas ni títulos hardcodeados.
@@ -264,3 +264,20 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 ### `screens/slides/TestScreen.qml` y `TestScreen2.qml`
 - **Problema**: Validar la arquitectura visual y los 3 niveles ControlFriendly sin hardcodear UI en pantallas.
 - **Solución**: `TestScreen.qml` ensambla `SectionTitle`, `ActionButton`, `SlantedImage`, `CarouselView` y `ActionHints`; `TestScreen2.qml` valida el cambio de slide (`LB`/`RB`). El antiguo `ItemOptionsModal` se retiró por no tener consumidores.
+
+## Módulos no conectados al flujo activo
+
+Estos QML se conservan como prototipos o capacidades futuras; no se alcanzan
+desde `ConsoleDaemon` ni desde las pantallas registradas. No se consideran
+código muerto y no deben presentarse como parte del flujo vigente:
+
+- **Laboratorio/chrome**: `TestScreen2`, `ModalPanel`, `Toast`, `FocusCard`,
+  `TestText`.
+- **Ventanas**: `WindowInfoCards` y sus tarjetas de detalle.
+- **Capturas y logros**: `Capture*`, `Achievement*`, `Collection*`,
+  `LibraryHero`, `SocialStatusCard`, `DeviceStrip`, `CommandPreview`.
+- **Otros**: `OrbitWheel`.
+
+`ItemOptionsModal` se retiró por no tener consumidores. Cualquier módulo de esta
+lista que pase a producción debe retirarse de aquí y documentarse en su sección
+correspondiente.

@@ -91,7 +91,7 @@ Item {
     function scrimColor(alphaMultiplier) {
         const mult = alphaMultiplier ?? 1.0
         const alpha = Math.max(0, Math.min(0.92, scrimOpacity * mult))
-        // Scrim global siempre oscuro incluso en theme.mode = "light"
+        // Scrim global siempre oscuro
         return Qt.rgba(0.04, 0.05, 0.08, alpha)
     }
 

@@ -33,7 +33,7 @@ sequenceDiagram
 3. **`SlideManager.qml` → pantalla actual** *(anclado entre `topBar.bottom` y `footerBar.top`)*: conserva cargadas las escenas ya visitadas mientras el overlay está abierto y anima la entrante con un desplazamiento lateral según la dirección de la pestaña. Las pestañas visibles son Inicio, Sonido, Capturas, Logros y Configuración. `TestScreen.qml` queda oculta del ciclo y se abre con `dms ipc call duxConsole screen lab`; `screen home`, `screen sound` y `screen test1` también funcionan.
    - **`SectionTitle.qml` + `ActionButton.qml`**: Encabezados y botones inclinados con `InputGlyph`.
    - **`SlantedImage.qml`**: Vista previa con imagen recta recortada en paralelogramo redondeado y gradiente inferior.
-   - **`CarouselView.qml` + `FocusCard.qml`**: Carrusel horizontal circular con tarjeta central expandida y vecinas compactas.
+   - **`CarouselView.qml`**: Carrusel horizontal circular con tarjeta central expandida y vecinas compactas. `FocusCard` es un prototipo no conectado.
 4. **`FooterBar.qml` → `ActionHints.qml`** *(chrome persistente inferior derecho)*: Tarjetas individuales por hint (`Flow` `RightToLeft`) alimentadas por `NavigationManager.activeHints`.
 5. **Modales específicos** (`WindowOptionsModal.qml`, `MediaPlayerModal.qml`, `MediaPlayerPicker.qml`): cada uno se muestra solo cuando su capa está activa y restaura el foco al cerrar.
 6. **`FocusRing.qml`**: Anillo animado global con `StyleTokens.accentColor` sobre el rectángulo mapeado de `layerManager.activeZone`.

@@ -15,7 +15,7 @@ Guía operativa estricta para cualquier agente de código o desarrollador que tr
 ## 2. Regla de Cero Hardcodeo (Data-Driven)
 
 - **Teclas y botones** → `inputconfig.json` vía `core/shell/InputManager.qml`.
-- **Iconos y glifos** → `iconsconfig.json` + `assets/InputIcons/` vía `core/shell/IconsPadManager.qml` y `components/primitives/glyphs/InputGlyph.qml`.
+- **Iconos y glifos** → `iconsconfig.json` + `assets/InputIcons/` vía `core/shell/IconsPadManager.qml` y `components/primitives/glyphs/InputGlyph.qml`. Los iconos de interfaz (no de entrada) viven en `iconsconfig.ui` y se resuelven con `resolveUiName()`/`resolveUiIcon()`; no se admiten glifos literales como `♪` o `⛶` en producción.
 - **Textos visibles** → `locales/<lang>.json` vía `core/shell/I18n.qml` (`tr(key, fallback)` en `ScreenBase`).
 - **Tiempos y curvas de animación** → `uiconfig.json` vía `core/motion/MotionTokens.qml` / `MotionManager` (respetando siempre `animations.enabled` y `animations.speed`).
 
@@ -46,7 +46,8 @@ core/                  ──▶ (NUNCA importa components/, screens/ ni service
 
 - Antes de cerrar cualquier tarea:
   1. Validar sintaxis de todos los `.json` (`inputconfig.json`, `iconsconfig.json`, `uiconfig.json`, `plugin.json`, `locales/*.json`).
-  2. Revisar diagnósticos con `qmlls` (`0` errores de sintaxis y `0` warnings locales).
+  2. Ejecutar `scripts/qmllint.sh`: genera el árbol `qs.*` desde el repo y exige `0` warnings. No se acepta “warnings externos” como excusa.
+  3. Ejecutar la suite QML (baseline actual: 107 tests).
 - Mantener `docs/ROADMAP.md` y `docs/ARCHITECTURE.md` actualizados cuando se complete o agregue un módulo.
 - Al terminar cada modificación, realizar un commit convencional en git a nombre de `JoseV. <contact@jessvega.me>`.
 
@@ -88,9 +89,45 @@ core/                  ──▶ (NUNCA importa components/, screens/ ni service
 - Test rapid reversal, model changes and focus return for transition changes.
   Passing offscreen tests does not prove live responsiveness or performance;
   report measured evidence separately from manual acceptance and hypotheses.
-- Distinguish local qmlls diagnostics from unavailable external `qs.*` imports.
+- Use `scripts/qmllint.sh` to resolve the real `qs.*` modules from the repo.
   Fix local unused imports and fixture warnings; do not claim zero diagnostics
   when they remain. Report sandbox restrictions separately from test failures.
 - Keep documentation internally consistent, including configured deadzones and
   completed versus pending modules. Hardware checks must state what was tested;
   synthetic tests do not establish physical hotplug acceptance.
+
+## 7. Overlay lifecycle, performance and theme contracts
+
+These contracts come from the measured performance review and must be kept:
+
+- Keep only the **current screen** loaded across overlay close; unload the rest.
+  Inject `screenActive` and pause hidden reactive work (window carousel, lyric
+  subscription, marquee, audio snapshots).
+- Keep the overlay Wayland surface **mapped** while closed: content visible only
+  when `active`, empty input mask when inactive, keyboard focus gated. `screen`
+  follows `CompositorService.getFocusedScreen()` and locks while open.
+- Do not animate full-screen group opacity or scale. The entrance slides only
+  `SlideManager` content; `TopBar`/`FooterBar` stay static. Respect clipping and
+  `MotionTokens`.
+- Hidden modals must be owner-gated (`ownerActive`); never let a cached screen
+  run Cava or another service behind the active one.
+- `AudioControlService` builds snapshots only when `live`; long option lists use
+  `ListView`/virtualization instead of an unbounded `Repeater`.
+- One selection authority for public key, visual index and action target.
+  External selection must sync all three with guarded updates; cover model
+  updates and removal.
+- Theme contrast uses Material 3 semantic pairs: `onSurface` for primary,
+  `onSurfaceVariant` for muted, `primary`/`onPrimary` for accent-filled controls,
+  `secondaryContainer`/`onSecondaryContainer` for the profile chip and
+  `outlineVariant` for borders/tracks. Never put `accentColor` text on an
+  `accentColor` fill; do not hardcode white on accent. Verify dark and light.
+- Primitive imports stay within `qs.Common`/`qs.Widgets`; UI-only icons
+  (`DCommon`) are composed in widgets, not in `components/primitives/`.
+- Input holds/repeats bind to `source + code`, not to the current mapping; a
+  config reload cancels pending gestures. Keyboard normalization covers A-Z,
+  0-9 and F1-F12.
+- `LyricsAdapter` is the only owner of `LyricsSubscription`; widgets consume the
+  adapter instead of `LyricsService.controller`.
+- Files not wired into `ConsoleDaemon` or a registered screen are classified in
+  `docs/ARCHITECTURE.md` as prototypes/future work; do not silently treat them
+  as current flow.

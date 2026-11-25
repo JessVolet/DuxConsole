@@ -42,7 +42,7 @@ Item {
         onTriggered: {
             if (input._guideHeld && !input._chordConsumed) {
                 input._chordConsumed = true
-                const emitAction = input.config?.gestures?.holds?.["I.Guide"]?.emit ?? "I.SystemWheel"
+                const emitAction = input.config?.gestures?.holds?.["I.Guide"]?.emit ?? "I.Guide.Hold"
                 input._emit(emitAction, null)
             }
         }

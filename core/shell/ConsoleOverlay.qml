@@ -16,6 +16,14 @@ PanelWindow {
     signal closeRequested()
 
     visible: active
+    property real entranceProgress: active ? 1 : 0
+    Behavior on entranceProgress {
+        NumberAnimation {
+            duration: motionTokens.sheetEntranceDuration
+            easing.type: motionTokens.easingSpring
+        }
+    }
+
     onActiveChanged: {
         if (active) {
             navigationManager.ensureFocus(layerManager.topLayer)
@@ -89,6 +97,10 @@ PanelWindow {
         onTriggered: (action, payload) => {
             if (!overlay.active)
                 return
+            if (action === "I.Guide" || action === "I.Guide.Hold") {
+                overlay.closeRequested()
+                return
+            }
             if (action === "I.Refuse") {
                 if (!layerManager.pop())
                     overlay.closeRequested()
@@ -115,76 +127,85 @@ PanelWindow {
 
         Bg {
             styleTokens: styleTokens
+            opacity: Math.min(1, 0.25 + 0.75 * overlay.entranceProgress)
         }
 
-        // Chrome persistente del dashboard (no se destruye al cambiar de slide)
-        TopBar {
-            id: topBar
-            anchors.top: parent.top
-            anchors.left: parent.left
-            anchors.right: parent.right
-            anchors.margins: DmsCommon.Theme.spacingXL
-            styleTokens: styleTokens
-            motionTokens: motionTokens
-            i18n: i18n
-            iconsPadManager: iconsPadManager
-            screens: screenRegistry.screens
-            currentIndex: slideManager.currentIndex
-            tabControlsEnabled: layerManager.topLayer === "dashboard"
-            gamepadConnected: dconsoleBridge.connected && inputManager.activeDevice !== "keyboard"
-            onSlideRequested: slideId => {
-                if (layerManager.topLayer === "dashboard")
-                    slideManager.select(slideId)
+        Item {
+            id: uiLayer
+            anchors.fill: parent
+            scale: 0.96 + 0.04 * overlay.entranceProgress
+            opacity: Math.min(1, overlay.entranceProgress)
+            transformOrigin: Item.Center
+
+            // Chrome persistente del dashboard (no se destruye al cambiar de slide)
+            TopBar {
+                id: topBar
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                anchors.margins: DmsCommon.Theme.spacingXL
+                styleTokens: styleTokens
+                motionTokens: motionTokens
+                i18n: i18n
+                iconsPadManager: iconsPadManager
+                screens: screenRegistry.screens
+                currentIndex: slideManager.currentIndex
+                tabControlsEnabled: layerManager.topLayer === "dashboard"
+                gamepadConnected: dconsoleBridge.connected && inputManager.activeDevice !== "keyboard"
+                onSlideRequested: slideId => {
+                    if (layerManager.topLayer === "dashboard")
+                        slideManager.select(slideId)
+                }
             }
-        }
 
-        SlideManager {
-            id: slideManager
-            anchors.top: topBar.bottom
-            anchors.topMargin: DmsCommon.Theme.spacingM
-            anchors.bottom: footerBar.top
-            anchors.bottomMargin: DmsCommon.Theme.spacingM
-            anchors.left: parent.left
-            anchors.right: parent.right
-            registry: screenRegistry
-            inputManager: inputManager
-            layerManager: layerManager
-            navigationManager: navigationManager
-            iconsPadManager: iconsPadManager
-            i18n: i18n
-            styleTokens: styleTokens
-            motionTokens: motionTokens
-            windowManager: windowManager
-            windowIconProvider: windowIconProvider
-            mediaService: mediaService
-            audioService: audioService
-            onCloseOverlayRequested: overlay.closeRequested()
-        }
+            SlideManager {
+                id: slideManager
+                anchors.top: topBar.bottom
+                anchors.topMargin: DmsCommon.Theme.spacingM
+                anchors.bottom: footerBar.top
+                anchors.bottomMargin: DmsCommon.Theme.spacingM
+                anchors.left: parent.left
+                anchors.right: parent.right
+                registry: screenRegistry
+                inputManager: inputManager
+                layerManager: layerManager
+                navigationManager: navigationManager
+                iconsPadManager: iconsPadManager
+                i18n: i18n
+                styleTokens: styleTokens
+                motionTokens: motionTokens
+                windowManager: windowManager
+                windowIconProvider: windowIconProvider
+                mediaService: mediaService
+                audioService: audioService
+                onCloseOverlayRequested: overlay.closeRequested()
+            }
 
-        FooterBar {
-            id: footerBar
-            anchors.bottom: parent.bottom
-            anchors.right: parent.right
-            anchors.margins: DmsCommon.Theme.spacingXL
-            iconsPadManager: iconsPadManager
-            styleTokens: styleTokens
-            motionTokens: motionTokens
-            i18n: i18n
-            hints: navigationManager.activeHints
-        }
+            FooterBar {
+                id: footerBar
+                anchors.bottom: parent.bottom
+                anchors.right: parent.right
+                anchors.margins: DmsCommon.Theme.spacingXL
+                iconsPadManager: iconsPadManager
+                styleTokens: styleTokens
+                motionTokens: motionTokens
+                i18n: i18n
+                hints: navigationManager.activeHints
+            }
 
-        FocusRing {
-            id: focusRing
-            targetZone: layerManager.activeZone
-            coordinateSpace: overlayContent
-            motionTokens: motionTokens
-            styleTokens: styleTokens
-        }
+            FocusRing {
+                id: focusRing
+                targetZone: layerManager.activeZone
+                coordinateSpace: uiLayer
+                motionTokens: motionTokens
+                styleTokens: styleTokens
+            }
 
-        ErrorBanner {
-            i18n: i18n
-            sourcePath: slideManager.failedSource
-            errorMessage: slideManager.loadError
+            ErrorBanner {
+                i18n: i18n
+                sourcePath: slideManager.failedSource
+                errorMessage: slideManager.loadError
+            }
         }
     }
 }

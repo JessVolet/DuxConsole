@@ -59,7 +59,7 @@
       "I.ActionOption.L"
     ],
     "holds": {
-      "I.Guide": { "ms": 300, "emit": "I.SystemWheel" }
+      "I.Guide": { "ms": 300, "emit": "I.Guide.Hold" }
     },
     "chords": {
       "I.Guide+I.ActionSlide.R": "I.QuickWheel",

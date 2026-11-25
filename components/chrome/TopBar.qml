@@ -50,8 +50,8 @@ Item {
     readonly property url profileImage: typeof DmsServices.PortalService !== "undefined" ? DmsServices.PortalService.profileImageUrl : ""
     readonly property string clockFormat: typeof SettingsData !== "undefined" ? SettingsData.getEffectiveTimeFormat() : "HH:mm"
     readonly property real avatarSize: 76
-    readonly property real brandBadgeSize: 76
-    readonly property real brandIconSize: 56
+    readonly property real brandBadgeSize: 54
+    readonly property real brandIconSize: 40
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -296,6 +296,7 @@ Item {
                 font.pixelSize: Theme.fontSizeLarge
                 font.weight: Font.Bold
                 color: bar.fgColor
+                rightPadding: -20
             }
 
             Item {

@@ -3,7 +3,8 @@
 ## FASE 0 — Fundamentos y Estructura Base
 - [x] Estructura modular definitiva (`core/{shell,interaction,motion}`, `components/{chrome,primitives,widgets}`, `screens/{slides,overlays,modals}`, `services/`, `locales/`, `assets/InputIcons/`).
 - [x] `ConsoleDaemon.qml`, `plugin.json` y `core/shell/ConsoleOverlay.qml` (`wlr-layer-shell` fullscreen + `WlrKeyboardFocus.Exclusive`).
-- [x] `core/shell/ScreenRegistry.qml`, `core/shell/SlideManager.qml`, `core/shell/ScreenBase.qml`.
+- [x] `core/shell/ScreenRegistry.qml`, `core/shell/SlideManager.qml`, `core/shell/ScreenBase.qml` (cache por pantalla mientras el overlay está abierto, descarga al cerrar y selección de pantallas ocultas por IPC).
+- [x] Pop-in suave del overlay y cierre con `I.Guide` (tap) o `I.Guide.Hold` (mantener).
 - [x] Créditos de Kenney Input Prompts (`CREDITS.md`) y arquitectura base (`docs/ARCHITECTURE.md`).
 - [x] `AGENTS.md`, `docs/SPECS.md` y `docs/ROADMAP.md`.
 

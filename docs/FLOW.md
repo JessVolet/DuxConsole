@@ -16,20 +16,21 @@ sequenceDiagram
     participant SM as SlideManager
     participant TS as TestScreen
 
-    U->>CD: duxConsole.open() / toggle()
-    CD->>CO: active = true
+    U->>CD: duxConsole.open() / toggle() / screen(id)
+    CD->>CO: active = true (+ requestedScreen)
+    CO->>SM: select(requestedScreen)
     CO->>DB: overlayActive = true -> NDJSON {"type":"overlay","active":true}
     CO->>CO: WlrKeyboardFocus.Exclusive + overlayContent.focus = true
     CO->>NM: ensureFocus(layerManager.topLayer)
-    NM->>LM: setActiveZone(defaultFocus || topLeft)
-    SM->>TS: Loader carga TestScreen.qml e inyecta managers
-    Note over CO,TS: Render: Bg -> TopBar + Contenido + CarouselView + ActionHints -> FocusRing
+    NM->>LM: setActiveZone(defaultFocus || topLeft visible)
+    SM->>TS: loader de la pantalla actual (cache por slide) muestra la escena
+    Note over CO,TS: Render: Bg + uiLayer (pop) -> TopBar + pantalla + ActionHints -> FocusRing
 ```
 
 ### Qué dibuja cada capa visual (de atrás hacia adelante)
 1. **`Bg.qml`**: Scrim oscuro único en gradiente horizontal (mantiene visible el juego/escritorio en el lado derecho).
-2. **`TopBar.qml`** *(chrome persistente)*: Barra superior fija fuera de `SlideManager` (izquierda: `CircularProgressGlyph` Guide + logo + `DuxShell/Console`; centro: `ScreenRegistry` + `LB/RB`; derecha: `CircularProgressGlyph` Start + baterías + `SystemClock` + perfil).
-3. **`SlideManager.qml` → `TestScreen.qml`** *(anclado entre `topBar.bottom` y `footerBar.top`)*:
+2. **`TopBar.qml`** *(chrome persistente)*: Barra superior fija fuera de los loaders de `SlideManager` (izquierda: `CircularProgressGlyph` Guide + logo + `DuxShell/Console`; centro: `ScreenRegistry.visibleScreens` + `LB/RB`; derecha: `CircularProgressGlyph` Start + baterías + `SystemClock` + perfil).
+3. **`SlideManager.qml` → pantalla actual** *(anclado entre `topBar.bottom` y `footerBar.top`)*: conserva cargadas las escenas ya visitadas mientras el overlay está abierto. `TestScreen.qml` queda oculta del ciclo y se abre con `dms ipc call duxConsole screen lab`; `screen home`, `screen sound` y `screen test1` también funcionan.
    - **`SectionTitle.qml` + `ActionButton.qml`**: Encabezados y botones inclinados con `InputGlyph`.
    - **`SlantedImage.qml`**: Vista previa con imagen recta recortada en paralelogramo redondeado y gradiente inferior.
    - **`CarouselView.qml` + `FocusCard.qml`**: Carrusel horizontal circular con tarjeta central expandida y vecinas compactas.

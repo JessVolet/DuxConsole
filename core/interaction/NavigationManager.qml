@@ -272,7 +272,21 @@ QtObject {
         return Math.max(a1 - b2, b1 - a2)
     }
 
+    function _isVisibleInTree(item) {
+        let node = item
+        while (node) {
+            if (!node.visible)
+                return false
+            node = node.parent
+        }
+        return true
+    }
+
+    function isFocusable(zone) {
+        return Boolean(zone && zone.enabled && _isVisibleInTree(zone))
+    }
+
     function _isFocusable(zone) {
-        return Boolean(zone && zone.enabled && zone.visible)
+        return isFocusable(zone)
     }
 }

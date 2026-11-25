@@ -59,6 +59,8 @@ QtObject {
         }
         if (!zone.enabled || !zone.visible || !isLayerActive(zone.layerName))
             return false
+        if (navigationManager && !navigationManager.isFocusable(zone))
+            return false
         activeZone = zone
         return true
     }

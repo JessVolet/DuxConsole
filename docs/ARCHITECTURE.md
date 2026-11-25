@@ -60,7 +60,7 @@ flowchart TD
 
 ### `ConsoleDaemon.qml`
 - **Problema**: El overlay debe permanecer disponible en segundo plano y abrirse/cerrarse mediante atajos de teclado o comandos externos.
-- **Solución**: Instancia `PluginComponent`, expone un `IpcHandler` (`target: "duxConsole"`) con `toggle()`, `open()`, `close()`, y monta `ConsoleOverlay` enlazado a `overlayOpen`. No dibuja UI propia.
+- **Solución**: Instancia `PluginComponent`, expone un `IpcHandler` (`target: "duxConsole"`) con `toggle()`, `open()`, `close()` y `screen(id)` (abre el overlay en una pantalla concreta, incluidas las ocultas del menú), y monta `ConsoleOverlay` enlazado a `overlayOpen` y `requestedScreen`. No dibuja UI propia.
 
 ### `inputconfig.json`
 - **Problema**: Hardcodear teclas o códigos de mando (`BTN_SOUTH`, `Return`) rompe la portabilidad entre teclado, Xbox, PlayStation y distintos usuarios.
@@ -84,7 +84,7 @@ flowchart TD
 
 ### `core/shell/ConsoleOverlay.qml`
 - **Problema**: Se necesita una ventana Wayland fullscreen que capture teclado de forma exclusiva al abrirse, coordine entrada, capas, foco, estilos y reporte errores si una pantalla falla.
-- **Solución**: Actúa como *Composition Root* (`PanelWindow` en `WlrLayer.Overlay`). Instancia `ScreenRegistry`, `LayerManager`, `NavigationManager`, `I18n`, `StyleTokens`, `MotionTokens`, `IconsPadManager`, `DconsoleBridge`, `WindowManager`, `WindowIconProvider` e `InputManager`. Inyecta los servicios de ventana a través de `SlideManager`; en `onActiveChanged` asegura foco al abrir (`ensureFocus`) y limpia estado al cerrar (`resetState`, `reset`). El chrome y las pantallas viven en `uiLayer`, que entra con un pop (`sheetEntranceDuration` + `easingSpring`) mientras el `Bg` hace fade; `I.Guide` (tap) e `I.Guide.Hold` (mantener) cierran el overlay. El daemon suprime su toggle mientras el cliente está capturado.
+- **Solución**: Actúa como *Composition Root* (`PanelWindow` en `WlrLayer.Overlay`). Instancia `ScreenRegistry`, `LayerManager`, `NavigationManager`, `I18n`, `StyleTokens`, `MotionTokens`, `IconsPadManager`, `DconsoleBridge`, `WindowManager`, `WindowIconProvider` e `InputManager`. Inyecta los servicios de ventana a través de `SlideManager`; en `onActiveChanged` asegura foco al abrir (`ensureFocus`) y limpia estado al cerrar (`resetState`, `reset`). El chrome y las pantallas viven en `uiLayer`, que entra con un pop suave de escala y desplazamiento (`sheetEntranceDuration` + `easingSnappy`, sin animar la opacidad del grupo ni la viñeta de `Bg`); `I.Guide` (tap) e `I.Guide.Hold` (mantener) cierran el overlay. `requestedScreen` permite abrir una pantalla concreta desde IPC. El daemon suprime su toggle mientras el cliente está capturado.
 - **Qué dibuja**: Monta `Bg`, el contenido de `SlideManager`, `FocusRing` y `ErrorBanner`.
 
 ### `core/shell/InputManager.qml`
@@ -105,11 +105,11 @@ flowchart TD
 
 ### `core/shell/ScreenRegistry.qml`
 - **Problema**: `SlideManager` y `TopBar` necesitan conocer las pantallas disponibles sin acoplar rutas ni títulos hardcodeados.
-- **Solución**: Expone el arreglo `screens` con `{ id, labelKey, icon, source }` apuntando a `../../screens/slides/...`.
+- **Solución**: Expone el arreglo `screens` con `{ id, labelKey, icon, source, aliases?, hidden? }` apuntando a `../../screens/slides/...`, y `visibleScreens` (sin las ocultas) para `TopBar`. Las entradas con `hidden: true` no entran en el ciclo LB/RB ni en las pestañas, pero siguen disponibles por `screen(id)`; `aliases` acepta nombres estables como `sound` o `lab`.
 
 ### `core/shell/SlideManager.qml`
-- **Problema**: Cargar slides dinámicamente, inyectarles los gestores compartidos y capturar fallos de carga QML sin dejar pantalla en blanco.
-- **Solución**: Usa un `Loader` enlazado a `ScreenRegistry.screens[currentIndex]`, inyecta `inputManager`, `layerManager`, `navigationManager`, `iconsPadManager`, `i18n`, `styleTokens`, `motionTokens`, `windowManager`, `windowIconProvider`, `registry` y `currentSlideIndex`. Si `status === Loader.Error`, captura `errorString()` vía `Qt.createComponent()` para `ErrorBanner`.
+- **Problema**: Cargar slides dinámicamente, inyectarles los gestores compartidos, capturar fallos de carga QML y evitar que cada cambio de escena reconstruya la pantalla completa.
+- **Solución**: Un `Repeater` mantiene un `Loader` por entrada de `ScreenRegistry.screens`; solo el `currentIndex` es visible y las pantallas ya visitadas siguen cargadas mientras el overlay está abierto, así volver a una escena no reconstruye su árbol QML. Al cerrar el overlay se descargan todas para no dejar animaciones ni bindings en segundo plano. Inyecta `inputManager`, `layerManager`, `navigationManager`, `iconsPadManager`, `i18n`, `styleTokens`, `motionTokens`, `windowManager`, `windowIconProvider`, `mediaService`, `audioService`, `registry` y `currentSlideIndex`. `next`/`prev` saltan entradas `hidden`; `select(id)` las acepta y devuelve si encontró la pantalla. Al cambiar de slide llama `ensureFocus` porque la pantalla anterior sigue registrada pero oculta. Si `status === Loader.Error`, captura `errorString()` vía `Qt.createComponent()` para `ErrorBanner` (solo de la pantalla actual).
 
 ### `core/shell/ScreenBase.qml`
 - **Problema**: Evitar que cada slide repita márgenes, propiedades de servicios inyectados y helpers de traducción; además, las alturas fijas de los widgets no deben amontonarse en salidas pequeñas.
@@ -121,11 +121,11 @@ flowchart TD
 
 ### `core/interaction/LayerManager.qml`
 - **Problema**: Al abrir un modal o wheel sobre el dashboard, el foco de la pantalla inferior no debe perderse ni responder a eventos.
-- **Solución**: Mantiene la pila de capas (`stack`, `topLayer`), guarda el identificador de la `FocusZone` activa en `focusMemory` al hacer `push()` y expone `setActiveZone()`, `focusZone()` y `rememberedZoneRef()`.
+- **Solución**: Mantiene la pila de capas (`stack`, `topLayer`), guarda el identificador de la `FocusZone` activa en `focusMemory` al hacer `push()` y expone `setActiveZone()`, `focusZone()` y `rememberedZoneRef()`. Rechaza zonas que `NavigationManager` considera no enfocables por visibilidad efectiva, no solo por su `visible` local.
 
 ### `core/interaction/NavigationManager.qml`
 - **Problema**: Si múltiples gestores seleccionan foco en paralelo, se producen carreras entre `defaultFocus` y el orden de registro; además las pantallas no deberían cablear manualmente cada `navUp`/`navDown` ni duplicar lógica de hints.
-- **Solución**: Es la **autoridad única** de registro (`registerZone`/`unregisterZone`), selección inicial (`ensureFocus`: memoria → `defaultFocus` → arriba-izquierda), navegación espacial por cono direccional e `_intervalGap` (`move`), validación de capacidades (`subItemCount > 0` para LT/RT, `expandable` para `I.Select`) y cálculo de `activeHints`.
+- **Solución**: Es la **autoridad única** de registro (`registerZone`/`unregisterZone`), selección inicial (`ensureFocus`: memoria → `defaultFocus` → arriba-izquierda), navegación espacial por cono direccional e `_intervalGap` (`move`), validación de capacidades (`subItemCount > 0` para LT/RT, `expandable` para `I.Select`) y cálculo de `activeHints`. `isFocusable()` recorre la cadena de ancestros: una zona de una pantalla cacheada pero oculta no puede recibir foco.
 
 ### `core/interaction/FocusZone.qml`
 - **Problema**: Las secciones interactivas necesitan declarar sus capacidades y bloquearse automáticamente cuando están debajo de un modal.

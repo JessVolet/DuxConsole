@@ -1,3 +1,5 @@
+pragma ComponentBehavior: Bound
+
 import QtQuick
 
 Item {
@@ -15,85 +17,154 @@ Item {
     property var windowIconProvider: null
     property var mediaService: null
     property var audioService: null
+    property bool overlayActive: false
     property int currentIndex: 0
 
     signal closeOverlayRequested()
 
     readonly property var currentScreenMeta: registry.screens[currentIndex] ?? null
-    readonly property var activeScreen: slideLoader.item
-    property string loadError: ""
-    property string failedSource: ""
+    readonly property var visibleScreens: registry.visibleScreens ?? registry.screens
+    readonly property int currentVisibleIndex: visibleScreens.findIndex(entry => entry.id === currentScreenMeta?.id)
+    readonly property var currentLoader: screenRepeater.count > currentIndex
+        ? screenRepeater.itemAt(currentIndex)
+        : null
+    readonly property var activeScreen: currentLoader ? currentLoader.item : null
+    readonly property string loadError: currentLoader ? currentLoader.loadError : ""
+    readonly property string failedSource: currentLoader ? currentLoader.failedSource : ""
+
+    onCurrentIndexChanged: _ensureFocus()
+
+    onOverlayActiveChanged: {
+        if (!overlayActive && currentScreenMeta?.hidden)
+            select(visibleScreens[0]?.id ?? "")
+    }
+
+    function _ensureFocus() {
+        // The previous screen stays loaded (hidden), so move focus off its
+        // zones explicitly instead of relying on their destruction.
+        if (overlayActive && navigationManager)
+            navigationManager.ensureFocus(layerManager?.topLayer)
+    }
 
     function select(slideId) {
-        const index = registry.screens.findIndex(entry => entry.id === slideId)
-        if (index >= 0)
-            currentIndex = index
+        const index = registry.screens.findIndex(entry =>
+            entry.id === slideId || (entry.aliases ?? []).includes(slideId))
+        if (index < 0)
+            return false
+        currentIndex = index
+        return true
+    }
+
+    function _step(delta) {
+        const screens = registry.screens
+        if (!screens.length)
+            return
+        let index = currentIndex
+        for (let i = 0; i < screens.length; ++i) {
+            index = (index + delta + screens.length) % screens.length
+            if (!screens[index].hidden) {
+                currentIndex = index
+                return
+            }
+        }
     }
 
     function next() {
-        if (!registry.screens.length) return
-        currentIndex = (currentIndex + 1) % registry.screens.length
+        _step(1)
     }
 
     function prev() {
-        if (!registry.screens.length) return
-        currentIndex = (currentIndex - 1 + registry.screens.length) % registry.screens.length
+        _step(-1)
     }
 
-    Loader {
-        id: slideLoader
-        anchors.fill: parent
-        source: manager.currentScreenMeta ? Qt.resolvedUrl(manager.currentScreenMeta.source) : ""
+    function _inject(loader, index) {
+        const item = loader.item
+        if (!item) return
+        if ("inputManager" in item)
+            item.inputManager = manager.inputManager
+        if ("layerManager" in item)
+            item.layerManager = manager.layerManager
+        if ("navigationManager" in item)
+            item.navigationManager = manager.navigationManager
+        if ("iconsPadManager" in item)
+            item.iconsPadManager = manager.iconsPadManager
+        if ("i18n" in item)
+            item.i18n = manager.i18n
+        if ("styleTokens" in item)
+            item.styleTokens = manager.styleTokens
+        if ("motionTokens" in item)
+            item.motionTokens = manager.motionTokens
+        if ("windowManager" in item)
+            item.windowManager = manager.windowManager
+        if ("windowIconProvider" in item)
+            item.windowIconProvider = manager.windowIconProvider
+        if ("mediaService" in item)
+            item.mediaService = manager.mediaService
+        if ("audioService" in item)
+            item.audioService = manager.audioService
+        if ("registry" in item)
+            item.registry = manager.registry
+        if ("currentSlideIndex" in item)
+            item.currentSlideIndex = index
+    }
 
-        onStatusChanged: {
-            if (status === Loader.Ready) {
-                manager.loadError = ""
-                manager.failedSource = ""
-            } else if (status === Loader.Error) {
-                manager.failedSource = source.toString()
-                const probe = Qt.createComponent(source)
-                manager.loadError = probe.status === Component.Error
-                    ? probe.errorString()
-                    : "Error al cargar la pantalla (Loader.Error)"
-                probe.destroy()
+    // One loader per screen stays loaded while the overlay is open, so a slide
+    // switch only changes visibility instead of rebuilding the whole scene.
+    // Closing the overlay unloads everything to keep the shell idle.
+    Repeater {
+        id: screenRepeater
+        model: manager.registry.screens
+        delegate: Loader {
+            id: slideLoader
+            required property int index
+            required property var modelData
+
+            property bool keep: false
+            property string loadError: ""
+            property string failedSource: ""
+
+            anchors.fill: parent
+            active: manager.overlayActive && (index === manager.currentIndex || keep)
+            visible: manager.overlayActive && index === manager.currentIndex
+            source: active ? Qt.resolvedUrl(modelData.source) : ""
+
+            onVisibleChanged: {
+                if (!visible)
+                    return
+                keep = true
+                manager._ensureFocus()
             }
-        }
 
-        onLoaded: {
-            if (!item) return
-            if ("inputManager" in item)
-                item.inputManager = manager.inputManager
-            if ("layerManager" in item)
-                item.layerManager = manager.layerManager
-            if ("navigationManager" in item)
-                item.navigationManager = manager.navigationManager
-            if ("iconsPadManager" in item)
-                item.iconsPadManager = manager.iconsPadManager
-            if ("i18n" in item)
-                item.i18n = manager.i18n
-            if ("styleTokens" in item)
-                item.styleTokens = manager.styleTokens
-            if ("motionTokens" in item)
-                item.motionTokens = manager.motionTokens
-            if ("windowManager" in item)
-                item.windowManager = manager.windowManager
-            if ("windowIconProvider" in item)
-                item.windowIconProvider = manager.windowIconProvider
-            if ("mediaService" in item)
-                item.mediaService = manager.mediaService
-            if ("audioService" in item)
-                item.audioService = manager.audioService
-            if ("registry" in item)
-                item.registry = manager.registry
-            if ("currentSlideIndex" in item)
-                item.currentSlideIndex = Qt.binding(() => manager.currentIndex)
-        }
-    }
+            onActiveChanged: {
+                if (active)
+                    return
+                keep = false
+                loadError = ""
+                failedSource = ""
+            }
 
-    Connections {
-        target: slideLoader.item ?? null
-        function onCloseOverlayRequested() {
-            manager.closeOverlayRequested()
+            onStatusChanged: {
+                if (status === Loader.Ready) {
+                    loadError = ""
+                    failedSource = ""
+                } else if (status === Loader.Error) {
+                    failedSource = source.toString()
+                    const probe = Qt.createComponent(source)
+                    loadError = probe.status === Component.Error
+                        ? probe.errorString()
+                        : "Error al cargar la pantalla (Loader.Error)"
+                    probe.destroy()
+                }
+            }
+
+            onLoaded: manager._inject(slideLoader, index)
+
+            Connections {
+                target: slideLoader.item ?? null
+                function onCloseOverlayRequested() {
+                    manager.closeOverlayRequested()
+                }
+            }
         }
     }
 }

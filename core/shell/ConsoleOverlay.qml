@@ -12,20 +12,36 @@ PanelWindow {
     id: overlay
 
     property bool active: false
+    property string requestedScreen: ""
+    property int requestedScreenRequest: 0
     property var pluginService: null
+    property int _appliedScreenRequest: -1
     signal closeRequested()
 
     visible: active
+    // A subtle scale and lift read as a pop without compositing the whole
+    // scene every frame (group opacity and a fading vignette stuttered).
     property real entranceProgress: active ? 1 : 0
     Behavior on entranceProgress {
         NumberAnimation {
             duration: motionTokens.sheetEntranceDuration
-            easing.type: motionTokens.easingSpring
+            easing.type: motionTokens.easingSnappy
         }
     }
 
+    function _applyRequestedScreen() {
+        if (!active || requestedScreen === "" || requestedScreenRequest === _appliedScreenRequest)
+            return
+        _appliedScreenRequest = requestedScreenRequest
+        if (!slideManager.select(requestedScreen))
+            console.warn("DuxConsole [ConsoleOverlay]: unknown screen", requestedScreen)
+    }
+
+    onRequestedScreenRequestChanged: _applyRequestedScreen()
+
     onActiveChanged: {
         if (active) {
+            _applyRequestedScreen()
             navigationManager.ensureFocus(layerManager.topLayer)
         } else {
             inputManager.resetState()
@@ -127,15 +143,16 @@ PanelWindow {
 
         Bg {
             styleTokens: styleTokens
-            opacity: Math.min(1, 0.25 + 0.75 * overlay.entranceProgress)
         }
 
         Item {
             id: uiLayer
             anchors.fill: parent
-            scale: 0.96 + 0.04 * overlay.entranceProgress
-            opacity: Math.min(1, overlay.entranceProgress)
+            scale: 0.985 + 0.015 * overlay.entranceProgress
             transformOrigin: Item.Center
+            transform: Translate {
+                y: 10 * (1 - overlay.entranceProgress)
+            }
 
             // Chrome persistente del dashboard (no se destruye al cambiar de slide)
             TopBar {
@@ -148,8 +165,8 @@ PanelWindow {
                 motionTokens: motionTokens
                 i18n: i18n
                 iconsPadManager: iconsPadManager
-                screens: screenRegistry.screens
-                currentIndex: slideManager.currentIndex
+                screens: screenRegistry.visibleScreens
+                currentIndex: slideManager.currentVisibleIndex
                 tabControlsEnabled: layerManager.topLayer === "dashboard"
                 gamepadConnected: dconsoleBridge.connected && inputManager.activeDevice !== "keyboard"
                 onSlideRequested: slideId => {
@@ -168,6 +185,7 @@ PanelWindow {
                 anchors.right: parent.right
                 registry: screenRegistry
                 inputManager: inputManager
+                overlayActive: overlay.active
                 layerManager: layerManager
                 navigationManager: navigationManager
                 iconsPadManager: iconsPadManager

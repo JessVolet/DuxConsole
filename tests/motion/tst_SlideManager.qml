@@ -1,0 +1,86 @@
+pragma ComponentBehavior: Bound
+import QtQuick
+import QtTest
+import "../../core/shell"
+
+TestCase {
+    id: test
+    name: "SlideManager"
+    width: 400
+    height: 300
+    visible: true
+    when: windowShown
+
+    QtObject {
+        id: registry
+        property var screens: [
+            { id: "home", source: Qt.resolvedUrl("../support/SlideStub.qml") },
+            { id: "sound", source: Qt.resolvedUrl("../support/SlideStub.qml"), aliases: ["audio"] },
+            { id: "lab", source: Qt.resolvedUrl("../support/SlideStub.qml"), hidden: true, aliases: ["test"] }
+        ]
+        property var visibleScreens: screens.filter(entry => !entry.hidden)
+    }
+
+    QtObject { id: input }
+
+    SlideManager {
+        id: manager
+        anchors.fill: parent
+        registry: registry
+        inputManager: input
+        overlayActive: true
+    }
+
+    function init() {
+        manager.overlayActive = true
+        manager.select("home")
+        tryVerify(() => manager.activeScreen !== null)
+    }
+
+    function test_navigationSkipsHiddenScreens() {
+        tryVerify(() => manager.activeScreen !== null)
+        manager.next()
+        compare(manager.currentIndex, 1)
+        manager.next()
+        compare(manager.currentIndex, 0)
+        manager.prev()
+        compare(manager.currentIndex, 1)
+    }
+
+    function test_visitedScreensStayLoaded() {
+        manager.select("home")
+        tryVerify(() => manager.activeScreen !== null)
+        const home = manager.activeScreen
+
+        manager.select("sound")
+        tryVerify(() => manager.activeScreen !== null && manager.activeScreen !== home)
+        const sound = manager.activeScreen
+
+        manager.select("home")
+        compare(manager.activeScreen, home)
+        compare(home.visible, true)
+        compare(sound.visible, false)
+    }
+
+    function test_hiddenScreenOnlyBySelection() {
+        manager.select("test")
+        compare(manager.currentIndex, 2)
+        compare(manager.currentVisibleIndex, -1)
+        tryVerify(() => manager.activeScreen !== null)
+
+        manager.next()
+        compare(manager.currentIndex, 0)
+    }
+
+    function test_closingUnloadsScreens() {
+        manager.select("lab")
+        tryVerify(() => manager.activeScreen !== null)
+
+        manager.overlayActive = false
+        compare(manager.currentIndex, 0)
+        tryVerify(() => manager.activeScreen === null)
+
+        manager.overlayActive = true
+        tryVerify(() => manager.activeScreen !== null)
+    }
+}

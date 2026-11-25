@@ -183,6 +183,7 @@ ScreenBase {
                 styleTokens: root.styleTokens
                 motionTokens: root.motionTokens
                 i18n: root.i18n
+                screenActive: root.screenActive
 
                 onActivateWindowRequested: winId => root.focusAndClose(winId)
                 onWindowOptionsRequested: winId => root.openWindowOptions(winId)
@@ -204,6 +205,7 @@ ScreenBase {
             styleTokens: root.styleTokens
             motionTokens: root.motionTokens
             i18n: root.i18n
+            screenActive: root.screenActive
             onExpandRequested: root.layerManager?.push("media-player")
         }
 

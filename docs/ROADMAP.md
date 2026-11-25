@@ -3,7 +3,7 @@
 ## FASE 0 — Fundamentos y Estructura Base
 - [x] Estructura modular definitiva (`core/{shell,interaction,motion}`, `components/{chrome,primitives,widgets}`, `screens/{slides,overlays,modals}`, `services/`, `locales/`, `assets/InputIcons/`).
 - [x] `ConsoleDaemon.qml`, `plugin.json` y `core/shell/ConsoleOverlay.qml` (`wlr-layer-shell` fullscreen + `WlrKeyboardFocus.Exclusive`).
-- [x] `core/shell/ScreenRegistry.qml`, `core/shell/SlideManager.qml`, `core/shell/ScreenBase.qml` (cache por pantalla mientras el overlay está abierto, descarga al cerrar y selección de pantallas ocultas por IPC).
+- [x] `core/shell/ScreenRegistry.qml`, `core/shell/SlideManager.qml`, `core/shell/ScreenBase.qml` (cache por pantalla mientras el overlay está abierto, solo la pantalla actual se conserva al cerrar y selección de pantallas ocultas por IPC).
 - [x] Pop-in suave del overlay y cierre con `I.Guide` (tap) o `I.Guide.Hold` (mantener).
 - [x] Créditos de Kenney Input Prompts (`CREDITS.md`) y arquitectura base (`docs/ARCHITECTURE.md`).
 - [x] `AGENTS.md`, `docs/SPECS.md` y `docs/ROADMAP.md`.
@@ -30,6 +30,7 @@
 - [x] Rectangular lyrics panel with native synchronized lines and no shader mask or text shear.
 - [x] Symmetric expanded media controls: top Y selector, centered Lyrics/Repeat/Shuffle row and bottom-right volume icon.
 - [x] Transición slide entre pantallas en `SlideManager.qml` (desplazamiento direccional ±6% con `durationMorph` + `easingSnappy` y contenedor recortado; no necesita un archivo `SlideTransition.qml` separado).
+- [x] Reapertura barata del overlay: `SlideManager` conserva solo la pantalla actual al cerrar e inyecta `screenActive` para pausar trabajo reactivo en pantallas ocultas; `WindowCarousel` omite reconstrucciones de modelo idénticas y usa `Image` simple en tarjetas `iconOnly`; `MediaPlayerCard` pausa la suscripción de letras y la marquesina fuera de pantalla.
 
 ## FASE 3 — Sistema de Diseño: Primitives y Chrome (`components/`)
 - [x] `components/chrome/Bg.qml` y `components/chrome/FocusRing.qml`.

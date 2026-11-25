@@ -18,6 +18,7 @@ Item {
     property var mediaService: null
     property var audioService: null
     property var registry: null
+    property bool screenActive: false
     property int currentSlideIndex: 0
     property var screenActionHints: []
 

@@ -137,7 +137,8 @@ Item {
 
     // One loader per screen stays loaded while the overlay is open, so a slide
     // switch only changes visibility instead of rebuilding the whole scene.
-    // Closing the overlay unloads everything to keep the shell idle.
+    // Closing keeps the current screen loaded but paused, so reopening it is
+    // cheap; every other screen unloads to keep the shell idle.
     Repeater {
         id: screenRepeater
         model: manager.registry.screens
@@ -152,7 +153,7 @@ Item {
             property real slideX: 0
 
             anchors.fill: parent
-            active: manager.overlayActive && (index === manager.currentIndex || keep)
+            active: manager.overlayActive ? (index === manager.currentIndex || keep) : (index === manager.currentIndex)
             visible: manager.overlayActive && index === manager.currentIndex
             source: active ? Qt.resolvedUrl(modelData.source) : ""
             transform: Translate { x: slideLoader.slideX }
@@ -211,6 +212,14 @@ Item {
                 function onCloseOverlayRequested() {
                     manager.closeOverlayRequested()
                 }
+            }
+
+            // Screens use this to pause reactive work while cached but hidden.
+            Binding {
+                target: slideLoader.item
+                property: "screenActive"
+                value: manager.overlayActive && slideLoader.index === manager.currentIndex
+                when: slideLoader.item !== null && ("screenActive" in slideLoader.item)
             }
         }
     }

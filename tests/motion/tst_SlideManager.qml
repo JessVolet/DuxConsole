@@ -81,15 +81,31 @@ TestCase {
         compare(manager.currentIndex, 0)
     }
 
-    function test_closingUnloadsScreens() {
-        manager.select("lab")
+    function test_currentScreenSurvivesClose() {
+        manager.select("home")
         tryVerify(() => manager.activeScreen !== null)
+        const home = manager.activeScreen
 
         manager.overlayActive = false
-        compare(manager.currentIndex, 0)
-        tryVerify(() => manager.activeScreen === null)
+        tryVerify(() => manager.activeScreen === home && manager.activeScreen.screenActive === false)
 
         manager.overlayActive = true
+        tryVerify(() => manager.activeScreen === home && manager.activeScreen.screenActive === true)
+    }
+
+    function test_nonCurrentUnloadsOnClose() {
+        manager.select("home")
         tryVerify(() => manager.activeScreen !== null)
+
+        manager.select("sound")
+        tryVerify(() => manager.activeScreen !== null)
+        const sound = manager.activeScreen
+
+        manager.overlayActive = false
+        tryVerify(() => manager.activeScreen === sound)
+
+        manager.select("home")
+        compare(manager.currentIndex, 0)
+        tryVerify(() => manager.activeScreen !== null && manager.activeScreen !== sound)
     }
 }

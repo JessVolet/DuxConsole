@@ -17,6 +17,7 @@ Item {
     property var motionTokens: null
     property var i18n: null
     property bool iconOnly: false
+    property bool screenActive: true
     property bool defaultFocus: false
     property bool focusable: true
     property int leftCount: -1
@@ -68,7 +69,31 @@ Item {
         }
     }
 
+    function _sameEntry(entry, next) {
+        return entry.id === next.id
+            && entry.title === next.title
+            && entry.appId === next.appId
+            && entry.appName === next.appName
+            && entry.workspaceIndex === next.workspaceIndex
+            && entry.output === next.output
+            && entry.isFocused === next.isFocused
+            && entry.isFullscreen === next.isFullscreen
+    }
+
     function _syncModelInPlace() {
+        // Niri emits windowsChanged for unrelated events; skip model writes when
+        // the visible content did not change.
+        if (windowModel.count === windows.length) {
+            let sameContent = true
+            for (let i = 0; i < windows.length; i++) {
+                if (!_sameEntry(windowModel.get(i), _toModelEntry(windows[i]))) {
+                    sameContent = false
+                    break
+                }
+            }
+            if (sameContent)
+                return
+        }
         let sameOrder = windowModel.count === windows.length
         if (sameOrder) {
             for (let i = 0; i < windows.length; i++) {
@@ -119,10 +144,18 @@ Item {
         }
     }
 
-    onWindowsChanged: _syncSelectionFromList()
+    onWindowsChanged: {
+        if (!wc.screenActive)
+            return
+        _syncSelectionFromList()
+    }
     onVisibleChanged: {
-        if (visible)
+        if (visible && wc.screenActive)
             _syncToFocusedWindow()
+    }
+    onScreenActiveChanged: {
+        if (wc.screenActive)
+            _syncSelectionFromList()
     }
     Component.onCompleted: _syncSelectionFromList()
 
@@ -224,7 +257,7 @@ Item {
                 styleTokens: wc.styleTokens
                 motionTokens: wc.motionTokens
 
-                SlantedImage {
+                Image {
                     visible: wc.iconOnly
                     anchors.centerIn: parent
                     width: Math.min(
@@ -232,14 +265,20 @@ Item {
                         (winCard.selected ? 144 : 72) * carousel.layoutScale
                     )
                     height: width
-                    styleTokens: wc.styleTokens
-                    motionTokens: wc.motionTokens
                     source: winCard.iconInfo.source
                     fillMode: Image.PreserveAspectFit
-                    showGradientOverlay: false
-                    fallbackText: (winCard.win?.appName || winCard.win?.title || wc.tr("windows.unknown_app", "Application"))
-                                  .slice(0, 2).toUpperCase()
-                    focused: false
+                    asynchronous: true
+                    smooth: true
+                }
+
+                StyledText {
+                    visible: wc.iconOnly && winCard.iconInfo.source === ""
+                    anchors.centerIn: parent
+                    text: (winCard.win?.appName || winCard.win?.title || wc.tr("windows.unknown_app", "Application"))
+                          .slice(0, 2).toUpperCase()
+                    font.pixelSize: Theme.fontSizeMedium
+                    font.weight: Font.Bold
+                    color: wc.styleTokens ? wc.styleTokens.onSurfaceColor("card") : (Theme.surfaceText ?? "#F2F4F8")
                 }
 
                 Column {

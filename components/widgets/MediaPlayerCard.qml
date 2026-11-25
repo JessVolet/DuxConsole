@@ -22,6 +22,7 @@ SlantedSurface {
     property bool defaultFocus: false
     property bool compact: false
     property bool hiddenVisual: false
+    property bool screenActive: true
     readonly property alias focusZone: mediaZone
 
     signal expandRequested()
@@ -74,7 +75,7 @@ SlantedSurface {
     }
 
     LyricsSubscription {
-        active: mediaCard.visible && mediaCard.hasPlayer
+        active: mediaCard.screenActive && mediaCard.hasPlayer
     }
 
     role: "card"
@@ -192,7 +193,7 @@ SlantedSurface {
                         onTextChanged: x = 0
 
                         SequentialAnimation on x {
-                            running: lyricSlot.visible && lyricText.overflow > 4 && (mediaCard.motionTokens?.animationsEnabled ?? true)
+                            running: mediaCard.screenActive && lyricSlot.visible && lyricText.overflow > 4 && (mediaCard.motionTokens?.animationsEnabled ?? true)
                             loops: Animation.Infinite
                             PauseAnimation { duration: mediaCard.motionTokens?.marqueePauseStartDuration ?? 0 }
                             NumberAnimation {

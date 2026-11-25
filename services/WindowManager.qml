@@ -140,11 +140,17 @@ Item {
         } else if (ev.WorkspaceActivated) {
             const aid = ev.WorkspaceActivated.id
             const afoc = Boolean(ev.WorkspaceActivated.focused)
+            const target = _rawWorkspaces.find(ws => ws && ws.id === aid)
+            const output = target?.output ?? ""
             _rawWorkspaces = _rawWorkspaces.map(ws => {
                 if (!ws) return ws
                 if (ws.id === aid)
                     return Object.assign({}, ws, { is_active: true, is_focused: afoc })
-                return Object.assign({}, ws, { is_focused: afoc ? false : ws.is_focused })
+                if (output !== "" && ws.output === output && ws.is_active)
+                    return Object.assign({}, ws, { is_active: false, is_focused: afoc ? false : ws.is_focused })
+                if (afoc && ws.is_focused)
+                    return Object.assign({}, ws, { is_focused: false })
+                return ws
             })
             _rebuildState()
         }

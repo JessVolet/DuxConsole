@@ -50,8 +50,14 @@ Item {
     readonly property url profileImage: typeof DmsServices.PortalService !== "undefined" ? DmsServices.PortalService.profileImageUrl : ""
     readonly property string clockFormat: typeof SettingsData !== "undefined" ? SettingsData.getEffectiveTimeFormat() : "HH:mm"
     readonly property real avatarSize: 76
-    readonly property real brandBadgeSize: 54
-    readonly property real brandIconSize: 40
+    readonly property real brandBadgeSize: 76
+    readonly property real brandIconSize: 56
+    readonly property color brandBadgeColor: Theme.isLightMode
+        ? (styleTokens ? styleTokens.m3SurfaceHighest : Theme.surfaceContainerHighest)
+        : (styleTokens ? styleTokens.m3SurfaceLow : Theme.surfaceContainerLow)
+    readonly property url brandIcon: Theme.isLightMode
+        ? Qt.resolvedUrl("../../assets/dux-logo-dark.svg")
+        : Qt.resolvedUrl("../../assets/dux-logo-light.svg")
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -83,7 +89,7 @@ Item {
         id: brandPill
         anchors.left: parent.left
         anchors.verticalCenter: parent.verticalCenter
-        width: brandRow.implicitWidth + Theme.spacingL * 2.2
+        width: brandRow.implicitWidth + Theme.spacingL * 1.4
         height: 44
         radius: height / 2
         color: bar.pillBg
@@ -92,7 +98,8 @@ Item {
 
         RowLayout {
             id: brandRow
-            anchors.centerIn: parent
+            anchors.left: parent.left
+            anchors.verticalCenter: parent.verticalCenter
             spacing: Theme.spacingM
 
             // Círculo oscuro con logo + anillo circular de progreso Guide
@@ -101,7 +108,7 @@ Item {
                 implicitWidth: bar.brandBadgeSize
                 implicitHeight: bar.brandBadgeSize
                 radius: height / 2
-                color: "#14161D"
+                color: bar.brandBadgeColor
 
                 CircularProgressGlyph {
                     anchors.centerIn: parent
@@ -111,7 +118,7 @@ Item {
                     progress: bar.guideProgress
                     styleTokens: bar.styleTokens
                     motionTokens: bar.motionTokens
-                    centerIcon: Qt.resolvedUrl("../../assets/dux-logo.svg")
+                    centerIcon: bar.brandIcon
                 }
             }
 

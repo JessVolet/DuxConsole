@@ -212,8 +212,8 @@ Item {
                                   ? bar.i18n.t(tab.modelData.labelKey ?? "", tab.modelData.id ?? "")
                                   : (tab.modelData.id ?? "")
                             font.pixelSize: Theme.fontSizeMedium + 1
-                            font.weight: isCurrent ? Font.Bold : Font.Medium
-                            color: isCurrent ? "#FFFFFF" : bar.fgColor
+                            font.weight: tab.isCurrent ? Font.Bold : Font.Medium
+                            color: tab.isCurrent ? "#FFFFFF" : bar.fgColor
                         }
                     }
                 }
@@ -307,7 +307,7 @@ Item {
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
                 implicitWidth: profileLabel.implicitWidth + Theme.spacingL * 1.4
-                height: 32
+                Layout.preferredHeight: 32
                 radius: height / 2
                 color: Qt.alpha(bar.accentColor, 0.22)
                 border.width: 1

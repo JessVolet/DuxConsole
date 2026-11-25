@@ -8,6 +8,7 @@ import "../../services"
 import "../interaction"
 import "../motion"
 
+// qmllint disable uncreatable-type
 PanelWindow {
     id: overlay
 

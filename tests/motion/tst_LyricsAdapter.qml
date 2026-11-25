@@ -24,7 +24,9 @@ TestCase {
 
     function init() {
         LyricsService.controller.track = ({ title: "Song", artist: "Artist", album: "Album", length: 200 })
+        // qmllint disable read-only-property
         LyricsService.controller.available = true
+        // qmllint disable read-only-property
         LyricsService.controller.pending = false
         LyricsService.controller.state = "ready"
         LyricsService.controller.synced = true
@@ -35,7 +37,9 @@ TestCase {
 
     function cleanup() {
         LyricsService.controller.track = null
+        // qmllint disable read-only-property
         LyricsService.controller.available = false
+        // qmllint disable read-only-property
         LyricsService.controller.pending = false
         LyricsService.controller.state = "none"
         LyricsService.controller.synced = false

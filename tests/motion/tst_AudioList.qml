@@ -37,6 +37,7 @@ TestCase {
         compare(list.selectedTarget?.key ?? "", "c")
         compare(list.selectedIndex, 2)
         compare(list.focusZone.currentSubIndex, 2)
+        // qmllint disable missing-property
         compare(list.selectedItem?.title ?? "", "c")
     }
 

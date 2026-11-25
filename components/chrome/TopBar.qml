@@ -6,6 +6,7 @@ import Quickshell
 import Quickshell.Services.UPower
 import qs.Common
 import qs.Widgets
+import qs.Services as DmsServices
 import qs.DCommon.Widgets as DCommon
 import "../primitives/glyphs"
 
@@ -44,9 +45,14 @@ Item {
     readonly property color pillBorder: styleTokens ? styleTokens.borderColor("chrome") : Theme.outlineVariant
     readonly property color fgColor: styleTokens ? styleTokens.onSurfaceColor("chrome") : (Theme.surfaceText ?? "#F2F4F8")
     readonly property color mutedFg: styleTokens
-        ? Qt.alpha(styleTokens.onSurfaceColor("chrome"), 0.65)
-        : (Theme.surfaceVariantText ?? "#9CA3AF")
+        ? (styleTokens.m3OnSurfaceVariant ?? styleTokens.onSurfaceColor("chrome"))
+        : (Theme.onSurfaceVariant ?? Theme.surfaceVariantText ?? "#9CA3AF")
     readonly property color accentColor: styleTokens ? styleTokens.accentColor : Theme.primary
+    readonly property url profileImage: typeof DmsServices.PortalService !== "undefined" ? DmsServices.PortalService.profileImageUrl : ""
+    readonly property string clockFormat: typeof SettingsData !== "undefined" ? SettingsData.getEffectiveTimeFormat() : "HH:mm"
+    readonly property color profileBg: styleTokens ? styleTokens.m3SecondaryContainer : (Theme.secondaryContainer ?? Theme.surfaceContainerHigh)
+    readonly property color profileText: styleTokens ? styleTokens.m3OnSecondaryContainer : (Theme.onSecondaryContainer ?? Theme.onPrimary ?? fgColor)
+    readonly property color profileBorder: styleTokens ? styleTokens.m3OutlineVariant : (Theme.outlineVariant ?? Theme.outline ?? pillBorder)
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -71,7 +77,9 @@ Item {
 
     SystemClock {
         id: sysClock
-        precision: SystemClock.Minutes
+        precision: (typeof SettingsData !== "undefined" && SettingsData.showSeconds)
+            ? SystemClock.Seconds
+            : SystemClock.Minutes
     }
 
     // Bloque 1: Brand (izquierda) — cápsula independiente ajustada al contenido
@@ -213,7 +221,7 @@ Item {
                                   : (tab.modelData.id ?? "")
                             font.pixelSize: Theme.fontSizeMedium + 1
                             font.weight: tab.isCurrent ? Font.Bold : Font.Medium
-                            color: tab.isCurrent ? "#FFFFFF" : bar.fgColor
+                            color: tab.isCurrent ? (bar.styleTokens ? bar.styleTokens.m3OnPrimary : Theme.onPrimary) : bar.fgColor
                         }
                     }
                 }
@@ -287,7 +295,7 @@ Item {
 
             StyledText {
                 Layout.alignment: Qt.AlignVCenter
-                text: Qt.formatTime(sysClock.date, "HH:mm")
+                text: Qt.formatTime(sysClock.date, bar.clockFormat)
                 font.pixelSize: Theme.fontSizeLarge
                 font.weight: Font.Bold
                 color: bar.fgColor
@@ -296,6 +304,8 @@ Item {
             CircularProgressGlyph {
                 Layout.alignment: Qt.AlignVCenter
                 ringSize: 36
+                centerIcon: bar.profileImage
+                centerIconSize: 26
                 progressState: bar.startState
                 progress: bar.startProgress
                 styleTokens: bar.styleTokens
@@ -309,9 +319,9 @@ Item {
                 implicitWidth: profileLabel.implicitWidth + Theme.spacingL * 1.4
                 Layout.preferredHeight: 32
                 radius: height / 2
-                color: Qt.alpha(bar.accentColor, 0.22)
+                color: bar.profileBg
                 border.width: 1
-                border.color: Qt.alpha(bar.accentColor, 0.5)
+                border.color: bar.profileBorder
 
                 StyledText {
                     id: profileLabel
@@ -319,7 +329,7 @@ Item {
                     text: bar.resolvedProfile
                     font.pixelSize: Theme.fontSizeSmall + 1
                     font.weight: Font.DemiBold
-                    color: bar.fgColor
+                    color: bar.profileText
                 }
             }
         }

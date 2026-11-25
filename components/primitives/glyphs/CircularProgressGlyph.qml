@@ -11,6 +11,7 @@ Item {
     property var iconsPadManager: null
     property string action: ""
     property url centerIcon: ""
+    property real centerIconSize: 18
     property real ringSize: 34
 
     readonly property real clampedProgress: {
@@ -25,6 +26,9 @@ Item {
     readonly property int animDuration: motionTokens ? motionTokens.durationFast : 120
     readonly property int animEasing: motionTokens ? motionTokens.easingSnappy : Easing.OutCubic
     readonly property color ringColor: styleTokens ? styleTokens.accentColor : Theme.primary
+    readonly property color trackColor: styleTokens
+        ? Qt.alpha(styleTokens.m3OutlineVariant ?? styleTokens.onSurfaceColor("chrome"), 0.35)
+        : (Theme.outlineVariant ? Qt.alpha(Theme.outlineVariant, 0.35) : Qt.rgba(1, 1, 1, 0.20))
 
     Behavior on animatedProgress {
         NumberAnimation {
@@ -36,6 +40,7 @@ Item {
     onAnimatedProgressChanged: ringCanvas.requestPaint()
     onProgressStateChanged: ringCanvas.requestPaint()
     onRingColorChanged: ringCanvas.requestPaint()
+    onTrackColorChanged: ringCanvas.requestPaint()
 
     implicitWidth: ringSize
     implicitHeight: ringSize
@@ -56,7 +61,7 @@ Item {
             ctx.beginPath()
             ctx.arc(cx, cy, r, 0, Math.PI * 2)
             ctx.lineWidth = 2.5
-            ctx.strokeStyle = Qt.rgba(1, 1, 1, 0.20)
+            ctx.strokeStyle = indicator.trackColor
             ctx.stroke()
 
             // Arco de progreso
@@ -74,12 +79,13 @@ Item {
     }
 
     Image {
+        id: centerImage
         anchors.centerIn: parent
-        width: 18
-        height: 18
-        sourceSize.width: 18
-        sourceSize.height: 18
-        visible: indicator.centerIcon.toString() !== ""
+        width: indicator.centerIconSize
+        height: indicator.centerIconSize
+        sourceSize.width: indicator.centerIconSize
+        sourceSize.height: indicator.centerIconSize
+        visible: indicator.centerIcon.toString() !== "" && status === Image.Ready
         source: indicator.centerIcon
         fillMode: Image.PreserveAspectFit
         smooth: true
@@ -87,7 +93,7 @@ Item {
 
     InputGlyph {
         anchors.centerIn: parent
-        visible: indicator.centerIcon.toString() === "" && indicator.action !== ""
+        visible: indicator.action !== "" && (indicator.centerIcon.toString() === "" || centerImage.status !== Image.Ready)
         iconsPadManager: indicator.iconsPadManager
         styleTokens: indicator.styleTokens
         action: indicator.action

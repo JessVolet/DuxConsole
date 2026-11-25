@@ -4,6 +4,7 @@ import QtQuick
 
 Item {
     id: manager
+    clip: true
 
     required property var registry
     required property var inputManager
@@ -20,6 +21,10 @@ Item {
     property bool overlayActive: false
     property int currentIndex: 0
 
+    readonly property real slideOffsetRatio: 0.06
+    property int _slideDirection: 1
+    property int _slideTargetIndex: -1
+
     signal closeOverlayRequested()
 
     readonly property var currentScreenMeta: registry.screens[currentIndex] ?? null
@@ -35,7 +40,10 @@ Item {
     onCurrentIndexChanged: _ensureFocus()
 
     onOverlayActiveChanged: {
-        if (!overlayActive && currentScreenMeta?.hidden)
+        if (overlayActive)
+            return
+        _slideTargetIndex = -1
+        if (currentScreenMeta?.hidden)
             select(visibleScreens[0]?.id ?? "")
     }
 
@@ -51,8 +59,26 @@ Item {
             entry.id === slideId || (entry.aliases ?? []).includes(slideId))
         if (index < 0)
             return false
-        currentIndex = index
+        _selectIndex(index)
         return true
+    }
+
+    function _selectIndex(index) {
+        if (index === currentIndex)
+            return
+        const target = visibleScreens.findIndex(entry => entry.id === registry.screens[index].id)
+        if (currentVisibleIndex >= 0 && target >= 0)
+            _beginSlide(target > currentVisibleIndex ? 1 : -1, index)
+        else
+            _beginSlide(index > currentIndex ? 1 : -1, index)
+        currentIndex = index
+    }
+
+    function _beginSlide(direction, index) {
+        if (!overlayActive)
+            return
+        _slideDirection = direction
+        _slideTargetIndex = index
     }
 
     function _step(delta) {
@@ -63,6 +89,7 @@ Item {
         for (let i = 0; i < screens.length; ++i) {
             index = (index + delta + screens.length) % screens.length
             if (!screens[index].hidden) {
+                _beginSlide(delta, index)
                 currentIndex = index
                 return
             }
@@ -122,17 +149,37 @@ Item {
             property bool keep: false
             property string loadError: ""
             property string failedSource: ""
+            property real slideX: 0
 
             anchors.fill: parent
             active: manager.overlayActive && (index === manager.currentIndex || keep)
             visible: manager.overlayActive && index === manager.currentIndex
             source: active ? Qt.resolvedUrl(modelData.source) : ""
+            transform: Translate { x: slideLoader.slideX }
 
             onVisibleChanged: {
-                if (!visible)
+                if (!visible) {
+                    slideAnimation.stop()
+                    slideX = 0
                     return
+                }
                 keep = true
+                if (index === manager._slideTargetIndex) {
+                    manager._slideTargetIndex = -1
+                    slideX = manager._slideDirection * manager.width * manager.slideOffsetRatio
+                    slideAnimation.from = slideX
+                    slideAnimation.to = 0
+                    slideAnimation.start()
+                }
                 manager._ensureFocus()
+            }
+
+            NumberAnimation {
+                id: slideAnimation
+                target: slideLoader
+                property: "slideX"
+                duration: manager.motionTokens ? manager.motionTokens.durationMorph : 280
+                easing.type: manager.motionTokens ? manager.motionTokens.easingSnappy : Easing.OutCubic
             }
 
             onActiveChanged: {

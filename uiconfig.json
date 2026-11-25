@@ -11,7 +11,7 @@
     "wheelWaveMs": 420,
     "wheelCloseMs": 180,
     "wheelOvershoot": 0.8,
-    "sheetEntranceMs": 250,
+    "sheetEntranceMs": 300,
     "noticeMs": 2600,
     "marqueePauseStartMs": 700,
     "marqueePauseEndMs": 900,

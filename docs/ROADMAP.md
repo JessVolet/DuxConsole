@@ -29,7 +29,7 @@
 - [x] Expanded media player: Y opens a `TransformSurface` player picker, with manual/automatic selection, session pinning, inert background and focus return.
 - [x] Rectangular lyrics panel with native synchronized lines and no shader mask or text shear.
 - [x] Symmetric expanded media controls: top Y selector, centered Lyrics/Repeat/Shuffle row and bottom-right volume icon.
-- [ ] `core/motion/SlideTransition.qml` (transición direccional izquierda/derecha en `SlideManager.qml`).
+- [x] Transición slide entre pantallas en `SlideManager.qml` (desplazamiento direccional ±6% con `durationMorph` + `easingSnappy` y contenedor recortado; no necesita un archivo `SlideTransition.qml` separado).
 
 ## FASE 3 — Sistema de Diseño: Primitives y Chrome (`components/`)
 - [x] `components/chrome/Bg.qml` y `components/chrome/FocusRing.qml`.
@@ -61,6 +61,7 @@
 - [ ] Ruedas Orbitales (`screens/overlays/`): `OrbitalMenu.qml` (`SystemWheel` con acorde `I.Guide + I.ActionSlide.L`, `QuickWheel` con `I.Guide + I.ActionSlide.R`; el hold de Guía cierra el overlay).
 - [ ] Slides (`screens/slides/`):
   - [x] `HomeScreen.qml` (título/descripción de ventana seleccionada, carrusel `iconOnly` centrado abajo y `MediaPlayerCard` abajo a la derecha).
+  - [x] `CapturesScreen.qml`, `AchievementsScreen.qml` y `SettingsScreen.qml` (placeholders con el título de cada sección).
   - [x] `AudioScreen.qml` (dispositivos salida/entrada independientes con LT/RT y activación con A, mezclador vertical por app y perilla reutilizable).
   - [ ] `CaptureScreen.qml` (captura de pantalla, grabación, replay 30s).
   - [ ] `LauncherScreen.qml` (biblioteca Steam + ROMs + estado ProtonDB/SteamDB).

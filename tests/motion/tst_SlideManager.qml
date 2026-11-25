@@ -37,6 +37,15 @@ TestCase {
         tryVerify(() => manager.activeScreen !== null)
     }
 
+    function test_slideDirectionFollowsNavigation() {
+        manager.next()
+        compare(manager._slideDirection, 1)
+        verify(manager.currentLoader.slideX > 0)
+        manager.prev()
+        compare(manager._slideDirection, -1)
+        verify(manager.currentLoader.slideX < 0)
+    }
+
     function test_navigationSkipsHiddenScreens() {
         tryVerify(() => manager.activeScreen !== null)
         manager.next()

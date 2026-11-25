@@ -2,7 +2,10 @@
   "nav": {
     "home": "Home",
     "lab": "Lab",
-    "sound": "Sound"
+    "sound": "Sound",
+    "captures": "Captures",
+    "achievements": "Achievements",
+    "settings": "Settings"
   },
   "demo": {
     "title": "DuxConsole — ControlFriendly Demo",

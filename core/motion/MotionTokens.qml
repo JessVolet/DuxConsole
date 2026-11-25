@@ -15,7 +15,7 @@ Item {
     property int wheelWaveMs: 420
     property int wheelCloseMs: 180
     property real wheelOvershoot: 0.8
-    property int sheetEntranceMs: 250
+    property int sheetEntranceMs: 300
     property int marqueePauseStartMs: 700
     property int marqueePauseEndMs: 900
     property int marqueeMsPerPx: 28

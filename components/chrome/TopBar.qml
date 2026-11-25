@@ -55,9 +55,8 @@ Item {
     readonly property color brandBadgeColor: Theme.isLightMode
         ? (styleTokens ? styleTokens.m3SurfaceHighest : Theme.surfaceContainerHighest)
         : (styleTokens ? styleTokens.m3SurfaceLow : Theme.surfaceContainerLow)
-    readonly property url brandIcon: Theme.isLightMode
-        ? Qt.resolvedUrl("../../assets/dux-logo-dark.svg")
-        : Qt.resolvedUrl("../../assets/dux-logo-light.svg")
+    // The brand mark stays purple; only its tone follows the surface mode.
+    readonly property color brandLogoColor: Theme.isLightMode ? "#5B3FA8" : "#D0BCFF"
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -118,7 +117,8 @@ Item {
                     progress: bar.guideProgress
                     styleTokens: bar.styleTokens
                     motionTokens: bar.motionTokens
-                    centerIcon: bar.brandIcon
+                    centerIcon: Qt.resolvedUrl("../../assets/dux-logo.svg")
+                    centerIconTintColor: bar.brandLogoColor
                 }
             }
 

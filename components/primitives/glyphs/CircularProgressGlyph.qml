@@ -16,6 +16,7 @@ Item {
     property url centerIcon: ""
     property real centerIconSize: 18
     property bool circularImage: false
+    property color centerIconTintColor: "transparent"
     property real ringSize: 34
 
     readonly property real clampedProgress: {
@@ -103,9 +104,11 @@ Item {
         height: indicator.centerIconSize
         visible: indicator.centerIcon.toString() !== "" && centerImage.status === Image.Ready
 
-        layer.enabled: indicator.circularImage
+        layer.enabled: indicator.circularImage || indicator.centerIconTintColor.a > 0
         layer.effect: MultiEffect {
-            maskEnabled: true
+            colorization: indicator.centerIconTintColor.a > 0 ? 1.0 : 0.0
+            colorizationColor: indicator.centerIconTintColor
+            maskEnabled: indicator.circularImage
             maskSource: centerImageMask
         }
 

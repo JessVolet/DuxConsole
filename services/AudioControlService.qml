@@ -8,9 +8,10 @@ Item {
     property var _heldBackend: null
     property string error: ""
     readonly property var nodes: backend?.allNodes ?? []
-    readonly property var applications: buildApps()
-    readonly property var outputs: preferences.sorted(buildDevices("output"), "output")
-    readonly property var inputs: preferences.sorted(buildDevices("input"), "input")
+    // Snapshot construction only matters while the Sound screen is live.
+    readonly property var applications: live ? buildApps() : []
+    readonly property var outputs: live ? preferences.sorted(buildDevices("output"), "output") : []
+    readonly property var inputs: live ? preferences.sorted(buildDevices("input"), "input") : []
     readonly property bool available: nodes.length > 0
     AudioDevicePreferences { id: preferences; store: service.stateStore }
     function syncReference() {

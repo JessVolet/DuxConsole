@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import "../../core/interaction"
 import "../primitives/surfaces"
 
@@ -11,6 +12,7 @@ Item {
 
     property var windowManager: null
     property var windowIconProvider: null
+    property var iconsPadManager: null
     property var layerManager: null
     property var navigationManager: null
     property var styleTokens: null
@@ -326,10 +328,10 @@ Item {
                                     elide: Text.ElideRight
                                 }
 
-                                StyledText {
+                                DCommon.DIcon {
                                     visible: Boolean(winCard.win?.isFullscreen)
-                                    text: "⛶"
-                                    font.pixelSize: Theme.fontSizeSmall
+                                    name: wc.iconsPadManager && typeof wc.iconsPadManager.resolveUiName === "function" ? wc.iconsPadManager.resolveUiName("fullscreen") : "fullscreen"
+                                    size: Theme.fontSizeSmall
                                     color: wc.styleTokens ? wc.styleTokens.accentColor : Theme.primary
                                 }
                             }

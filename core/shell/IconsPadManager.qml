@@ -98,6 +98,10 @@ Item {
         return relPath ? Qt.resolvedUrl("../../" + relPath).toString() : ""
     }
 
+    function resolveUiName(name) {
+        return iconsConfig?.ui?.[name] ?? ""
+    }
+
     function resolveUiIcon(name) {
         if (!name)
             return ""

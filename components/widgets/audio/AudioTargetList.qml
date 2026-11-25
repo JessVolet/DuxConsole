@@ -78,9 +78,9 @@ Item {
         if (widget.iconKind === "app")
             return data.appId ? Quickshell.iconPath(data.appId, true) : ""
         if (widget.iconKind === "output")
-            return widget.iconsPadManager?.resolveUiIcon("audio_output")
+            return widget.iconsPadManager && typeof widget.iconsPadManager.resolveUiIcon === "function" ? widget.iconsPadManager.resolveUiIcon("audio_output") : ""
                 || Quickshell.iconPath("audio-speakers-symbolic", true)
-        return widget.iconsPadManager?.resolveUiIcon("audio_input")
+        return widget.iconsPadManager && typeof widget.iconsPadManager.resolveUiIcon === "function" ? widget.iconsPadManager.resolveUiIcon("audio_input") : ""
             || Quickshell.iconPath("audio-input-microphone-symbolic", true)
     }
 

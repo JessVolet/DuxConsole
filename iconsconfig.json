@@ -622,6 +622,8 @@
   },
   "ui": {
     "audio_output": "audio-speakers-symbolic",
-    "audio_input": "audio-input-microphone-symbolic"
+    "audio_input": "audio-input-microphone-symbolic",
+    "fullscreen": "fullscreen",
+    "music_note": "music_note"
   }
 }

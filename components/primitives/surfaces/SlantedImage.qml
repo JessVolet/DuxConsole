@@ -4,6 +4,7 @@ import QtQuick
 import QtQuick.Effects
 import qs.Common
 import qs.Widgets
+import qs.DCommon.Widgets as DCommon
 import "SlantedGeometry.js" as SlantedGeometry
 
 Item {
@@ -20,6 +21,7 @@ Item {
     property bool disabled: !enabled
     property bool showGradientOverlay: true
     property string fallbackText: ""
+    property string fallbackIconName: ""
     default property alias overlayContent: overlayContainer.data
 
     readonly property bool supportsLayerMask: GraphicsInfo.api !== GraphicsInfo.Software
@@ -119,9 +121,17 @@ Item {
     }
 
     // Fallback cuando no hay imagen o está cargando
+    DCommon.DIcon {
+        anchors.centerIn: parent
+        visible: !slantedImg.hasImage && slantedImg.fallbackIconName !== ""
+        name: slantedImg.fallbackIconName
+        size: Math.round(Theme.fontSizeXXLarge)
+        color: slantedImg.styleTokens ? slantedImg.styleTokens.onSurfaceColor("card") : (Theme.surfaceVariantText ?? "#9CA3AF")
+    }
+
     StyledText {
         anchors.centerIn: parent
-        visible: !slantedImg.hasImage && slantedImg.fallbackText !== ""
+        visible: !slantedImg.hasImage && slantedImg.fallbackIconName === "" && slantedImg.fallbackText !== ""
         text: slantedImg.isLoading ? "..." : slantedImg.fallbackText
         font.pixelSize: Theme.fontSizeSmall
         font.weight: Font.Medium

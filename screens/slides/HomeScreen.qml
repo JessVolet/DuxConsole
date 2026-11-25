@@ -178,6 +178,7 @@ ScreenBase {
                 alignLeft: true
                 windowManager: root.windowManager
                 windowIconProvider: root.windowIconProvider
+                iconsPadManager: root.iconsPadManager
                 layerManager: root.layerManager
                 navigationManager: root.navigationManager
                 styleTokens: root.styleTokens
@@ -201,6 +202,7 @@ ScreenBase {
             defaultFocus: true
             mediaService: root.mediaService
             lyricsAdapter: root.lyricsAdapter
+            iconsPadManager: root.iconsPadManager
             layerManager: root.layerManager
             navigationManager: root.navigationManager
             styleTokens: root.styleTokens

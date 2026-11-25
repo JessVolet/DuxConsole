@@ -269,7 +269,7 @@ SlantedSurface {
                     source: playerRoot.mediaService?.artUrl ?? ""
                     fillMode: Image.PreserveAspectCrop
                     showGradientOverlay: false
-                    fallbackText: "♪"
+                    fallbackIconName: playerRoot.iconsPadManager && typeof playerRoot.iconsPadManager.resolveUiName === "function" ? playerRoot.iconsPadManager.resolveUiName("music_note") : ""
                     focused: false
                 }
             }

@@ -201,6 +201,7 @@ Item {
             zoneId: "sound-media"
             layerName: controls.layerName
             mediaService: controls.mediaService
+            iconsPadManager: controls.iconsPadManager
             layerManager: controls.layerManager
             navigationManager: controls.navigationManager
             styleTokens: controls.styleTokens

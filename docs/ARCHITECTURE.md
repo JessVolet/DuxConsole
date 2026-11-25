@@ -93,7 +93,7 @@ flowchart TD
 
 ### `core/shell/IconsPadManager.qml`
 - **Problema**: La UI pide glifos por acción semántica (`"I.Accept"`), no por tecla o botón físico, y debe adaptarse al dispositivo activo y modo de color.
-- **Solución**: Lee `../../iconsconfig.json` con `FileView`, cruza `inputManager.config` con `StyleTokens` (`dms`/`colored`/`custom`, `filled`/`outline`, migración `"native"` → `"colored"`) y expone `resolve(action)`, `resolveMediaIcon(name)` y `resolveUiIcon(name)` para iconos de interfaz declarados en la sección `ui`.
+- **Solución**: Lee `../../iconsconfig.json` con `FileView`, cruza `inputManager.config` con `StyleTokens` (`dms`/`colored`/`custom`, `filled`/`outline`, migración `"native"` → `"colored"`) y expone `resolve(action)`, `resolveMediaIcon(name)`, `resolveUiName(name)` y `resolveUiIcon(name)` para iconos de interfaz declarados en la sección `ui`.
 
 ### `core/shell/I18n.qml`
 - **Problema**: Las pantallas necesitan textos traducidos con recarga en caliente al editar `uiconfig.json` o `locales/*.json`.

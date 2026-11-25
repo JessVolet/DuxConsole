@@ -12,6 +12,7 @@ SlantedSurface {
 
     property var mediaService: null
     property var lyricsAdapter: null
+    property var iconsPadManager: null
     property var layerManager: null
     property var navigationManager: null
     property var i18n: null
@@ -117,7 +118,7 @@ SlantedSurface {
                 source: mediaCard.mediaService?.artUrl ?? ""
                 fillMode: Image.PreserveAspectCrop
                 showGradientOverlay: false
-                fallbackText: "♪"
+                fallbackIconName: mediaCard.iconsPadManager && typeof mediaCard.iconsPadManager.resolveUiName === "function" ? mediaCard.iconsPadManager.resolveUiName("music_note") : ""
                 focused: false
             }
 

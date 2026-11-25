@@ -89,7 +89,7 @@ flowchart TD
 
 ### `core/shell/InputManager.qml`
 - **Problema**: Los eventos llegan desde fuentes distintas (teclado Qt hoy, socket `dconsole` mañana) y requieren repetición controlada, holds (`I.Guide`) y acordes (`I.Guide + ...`).
-- **Solución**: Carga `../../inputconfig.json` con `FileView` (`watchChanges: true`), normaliza pulsaciones/liberaciones en `handleRawPress`/`handleRawRelease`, actualiza `activeDevice` y emite la señal única `triggered(action, payload)`.
+- **Solución**: Carga `../../inputconfig.json` con `FileView` (`watchChanges: true`), normaliza pulsaciones/liberaciones en `handleRawPress`/`handleRawRelease`, actualiza `activeDevice` y emite la señal única `triggered(action, payload)`. Cada pulsación se recuerda por `source + code` para liberar exactamente la acción que empezó, incluso si la config cambia; recargar cancela holds/repeats pendientes. El adaptador de teclado cubre A-Z, 0-9 y F1-F12, y avisa de nombres no soportados.
 
 ### `core/shell/IconsPadManager.qml`
 - **Problema**: La UI pide glifos por acción semántica (`"I.Accept"`), no por tecla o botón físico, y debe adaptarse al dispositivo activo y modo de color.
@@ -137,7 +137,11 @@ flowchart TD
 
 ### `core/motion/MotionTokens.qml`
 - **Problema**: Duraciones hardcodeadas impiden desactivar animaciones o ajustar su velocidad globalmente.
-- **Solución**: Lee `uiconfig.json` con `FileView` y expone `durationFast`, `durationNormal`, `durationMorph`, `fadeInDuration`, `fadeOutDuration` (en `0` si `animations.enabled === false`) y curvas estándar.
+- **Solución**: Lee `uiconfig.json` con `FileView` y expone `durationFast`, `durationNormal`, `durationMorph`, `fadeInDuration`, `fadeOutDuration` (en `0` si `animations.enabled === false`) y curvas estándar. Las duraciones base (`durationFastMs`, `durationNormalMs`, `durationMorphMs`) y las curvas (`easingSnappy`, `easingSmooth`, `easingSpring`, `fadeInEasing`, `fadeOutEasing`) se pueden sobrescribir desde `animations`.
+
+### `core/media/LyricsMatch.js`
+- **Problema**: `MediaPlayerCard` y `MediaPlayerExpanded` repetían la validación de letras y `MediaService.matchesTrack()` aceptaba títulos sin metadatos.
+- **Solución**: Funciones puras `trackMatches()` y `hasValidLyrics()`; exigen título y comparan artista, álbum y duración cuando ambos lados los tienen. Los widgets de reproductor comparten la misma decisión.
 
 ### `services/DconsoleBridge.qml`
 - **Problema**: Quickshell necesita recibir eventos de gamepad del daemon Go `dconsole` y notificarle si el overlay está abierto para activar el fail-safe.

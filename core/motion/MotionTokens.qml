@@ -8,6 +8,9 @@ Item {
     property bool animationsEnabled: true
     property bool suppressAnimations: false
     property real speedScale: 1.0
+    property int durationFastMs: 120
+    property int durationNormalMs: 220
+    property int durationMorphMs: 280
     property int fadeInMs: 180
     property int fadeOutMs: 140
     property int noticeMs: 2600
@@ -23,6 +26,11 @@ Item {
     property int visualizerBarMs: 60
     property int containerTransformMs: 240
     property string containerTransformCurve: "OutCubic"
+    property string easingSnappyName: "OutCubic"
+    property string easingSmoothName: "InOutCubic"
+    property string easingSpringName: "OutBack"
+    property string fadeInEasingName: "OutCubic"
+    property string fadeOutEasingName: "InCubic"
     property var containerTransform: ({})
     readonly property int containerTransformDuration: scaled(containerTransformMs)
     readonly property int containerTransformEasing: containerTransformCurve === "InOutCubic"
@@ -38,9 +46,9 @@ Item {
         return scaled(Math.max(1200, Math.round(Math.max(0, overflowPx) * marqueeMsPerPx)))
     }
 
-    readonly property int durationFast: scaled(120)
-    readonly property int durationNormal: scaled(220)
-    readonly property int durationMorph: scaled(280)
+    readonly property int durationFast: scaled(durationFastMs)
+    readonly property int durationNormal: scaled(durationNormalMs)
+    readonly property int durationMorph: scaled(durationMorphMs)
     readonly property int homeCarouselDuration: scaled(homeCarouselMs)
     readonly property int wheelWaveDuration: scaled(wheelWaveMs)
     readonly property int wheelCloseDuration: scaled(wheelCloseMs)
@@ -52,13 +60,26 @@ Item {
     readonly property int marqueeReturnDuration: scaled(marqueeReturnMs)
     readonly property int visualizerBarDuration: scaled(visualizerBarMs)
 
-    readonly property int easingSnappy: Easing.OutCubic
-    readonly property int easingSmooth: Easing.InOutCubic
-    readonly property int easingSpring: Easing.OutBack
-    readonly property int fadeInEasing: Easing.OutCubic
-    readonly property int fadeOutEasing: Easing.InCubic
+    readonly property int easingSnappy: _resolveEasing(easingSnappyName, Easing.OutCubic)
+    readonly property int easingSmooth: _resolveEasing(easingSmoothName, Easing.InOutCubic)
+    readonly property int easingSpring: _resolveEasing(easingSpringName, Easing.OutBack)
+    readonly property int fadeInEasing: _resolveEasing(fadeInEasingName, Easing.OutCubic)
+    readonly property int fadeOutEasing: _resolveEasing(fadeOutEasingName, Easing.InCubic)
     readonly property int marqueeEasing: Easing.InOutSine
     readonly property int visualizerEasing: Easing.OutQuad
+
+    function _resolveEasing(name, fallback) {
+        switch (name) {
+        case "Linear": return Easing.Linear
+        case "InCubic": return Easing.InCubic
+        case "OutCubic": return Easing.OutCubic
+        case "InOutCubic": return Easing.InOutCubic
+        case "OutBack": return Easing.OutBack
+        case "InOutSine": return Easing.InOutSine
+        case "OutQuad": return Easing.OutQuad
+        default: return fallback
+        }
+    }
 
     FileView {
         id: uiConfigFile
@@ -79,6 +100,22 @@ Item {
                         motion.animationsEnabled = cfg.animations.enabled
                     if (typeof cfg.animations.speed === "number")
                         motion.speedScale = cfg.animations.speed
+                    if (typeof cfg.animations.durationFastMs === "number")
+                        motion.durationFastMs = Math.max(0, cfg.animations.durationFastMs)
+                    if (typeof cfg.animations.durationNormalMs === "number")
+                        motion.durationNormalMs = Math.max(0, cfg.animations.durationNormalMs)
+                    if (typeof cfg.animations.durationMorphMs === "number")
+                        motion.durationMorphMs = Math.max(0, cfg.animations.durationMorphMs)
+                    if (typeof cfg.animations.easingSnappy === "string")
+                        motion.easingSnappyName = cfg.animations.easingSnappy
+                    if (typeof cfg.animations.easingSmooth === "string")
+                        motion.easingSmoothName = cfg.animations.easingSmooth
+                    if (typeof cfg.animations.easingSpring === "string")
+                        motion.easingSpringName = cfg.animations.easingSpring
+                    if (typeof cfg.animations.fadeInEasing === "string")
+                        motion.fadeInEasingName = cfg.animations.fadeInEasing
+                    if (typeof cfg.animations.fadeOutEasing === "string")
+                        motion.fadeOutEasingName = cfg.animations.fadeOutEasing
                     if (typeof cfg.animations.homeCarouselMs === "number")
                         motion.homeCarouselMs = Math.max(0, cfg.animations.homeCarouselMs)
                     if (typeof cfg.animations.wheelWaveMs === "number")

@@ -17,7 +17,15 @@
     "marqueePauseEndMs": 900,
     "marqueeMsPerPx": 28,
     "marqueeReturnMs": 600,
-    "visualizerBarMs": 60
+    "visualizerBarMs": 60,
+    "durationFastMs": 120,
+    "durationNormalMs": 220,
+    "durationMorphMs": 280,
+    "easingSnappy": "OutCubic",
+    "easingSmooth": "InOutCubic",
+    "easingSpring": "OutBack",
+    "fadeInEasing": "OutCubic",
+    "fadeOutEasing": "InCubic"
   },
   "containerTransform": {
     "horizontalDirection": "auto",

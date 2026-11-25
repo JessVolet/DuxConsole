@@ -225,6 +225,7 @@ ScreenBase {
 
     MediaPlayerModal {
         id: mediaPlayerModal
+        ownerActive: root.screenActive
         sourceItem: mediaCard
         mediaService: root.mediaService
         layerManager: root.layerManager

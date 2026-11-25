@@ -17,9 +17,10 @@ Item {
     property var motionTokens: null
     property var i18n: null
     property string layerName: "media-player"
+    property bool ownerActive: true
 
-    readonly property bool isOpen: layerManager ? layerManager.isLayerActive(layerName) : false
-    readonly property bool isPresent: layerManager ? layerManager.stack.indexOf(layerName) >= 0 : false
+    readonly property bool isOpen: ownerActive && layerManager ? layerManager.isLayerActive(layerName) : false
+    readonly property bool isPresent: ownerActive && layerManager ? layerManager.stack.indexOf(layerName) >= 0 : false
     readonly property bool transformActive: isPresent || transition.progress > 0
 
     function ensurePlayerFocus() {

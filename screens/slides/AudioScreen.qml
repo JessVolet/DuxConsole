@@ -26,6 +26,7 @@ ScreenBase {
 
     MediaPlayerModal {
         id: mediaModal
+        ownerActive: screen.screenActive
         sourceItem: audioControls.mediaCard
         mediaService: screen.mediaService
         layerManager: screen.layerManager

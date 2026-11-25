@@ -57,7 +57,7 @@
 - [x] Right-stick axis production in the separate dconsole daemon (ABS_X/Y/RX/RY normalized, sent only while grabbed, released on disconnect/failure).
 - [x] Verify real stick control with a physical pad: axes reach the daemon only while grabbed, a second reader of the device receives nothing, app volume follows the stick and R3 mutes without changing volume. Physical hotplug/reconnect remains covered only by unit tests.
 - [x] Widgets (`components/widgets/`): `CarouselView.qml`, `WindowCarousel.qml`, `CarouselActionAnchor.qml`, `WindowActionsPanel.qml`, `WindowInfoCard.qml`, `WindowInfoCards.qml`, `MediaPlayerCard.qml`, `MediaPlayerExpanded.qml`, `MediaLyricsPanel.qml`, `audio/AppVolumeMixer.qml`, `audio/AudioOutputSelector.qml`, `audio/AudioInputSelector.qml`; [ ] `CaptureControls.qml`, `DiscordStatusCard.qml`, `AchievementCard.qml`.
-- [ ] Modales (`screens/modals/`): `WindowGridModal.qml`, `DeviceGridModal.qml`, `ConfirmDialog.qml`; [x] `ItemOptionsModal.qml`, `WindowOptionsModal.qml`, `MediaPlayerModal.qml`, `MediaPlayerPicker.qml`.
+- [ ] Modales (`screens/modals/`): `WindowGridModal.qml`, `DeviceGridModal.qml`, `ConfirmDialog.qml`; [x] `WindowOptionsModal.qml`, `MediaPlayerModal.qml`, `MediaPlayerPicker.qml`; `ItemOptionsModal.qml` retirado por no tener consumidores.
 - [ ] Perilla de volumen multimedia controlada con stick derecho en `MediaPlayerExpanded.qml` (icono reservado).
 - [ ] Ruedas Orbitales (`screens/overlays/`): `OrbitalMenu.qml` (`SystemWheel` con acorde `I.Guide + I.ActionSlide.L`, `QuickWheel` con `I.Guide + I.ActionSlide.R`; el hold de Guía cierra el overlay).
 - [ ] Slides (`screens/slides/`):

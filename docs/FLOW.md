@@ -35,7 +35,7 @@ sequenceDiagram
    - **`SlantedImage.qml`**: Vista previa con imagen recta recortada en paralelogramo redondeado y gradiente inferior.
    - **`CarouselView.qml` + `FocusCard.qml`**: Carrusel horizontal circular con tarjeta central expandida y vecinas compactas.
 4. **`FooterBar.qml` → `ActionHints.qml`** *(chrome persistente inferior derecho)*: Tarjetas individuales por hint (`Flow` `RightToLeft`) alimentadas por `NavigationManager.activeHints`.
-5. **`ItemOptionsModal.qml`**: Solo visible cuando `layerManager.topLayer === "modal"`; dibuja backdrop y lista vertical de `ActionButton`s con `FocusZone`s en capa `"modal"`.
+5. **Modales específicos** (`WindowOptionsModal.qml`, `MediaPlayerModal.qml`, `MediaPlayerPicker.qml`): cada uno se muestra solo cuando su capa está activa y restaura el foco al cerrar.
 6. **`FocusRing.qml`**: Anillo animado global con `StyleTokens.accentColor` sobre el rectángulo mapeado de `layerManager.activeZone`.
 7. **`ErrorBanner.qml`** (`z: 999`): Solo visible si `SlideManager.loadError !== ""`; muestra ruta y detalle del fallo con salida por `Esc`/`B`.
 

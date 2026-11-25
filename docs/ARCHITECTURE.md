@@ -257,6 +257,6 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 - **Problema**: Un carrusel infinito con ítem central expandido, vecinos compactos y escalado responsivo sin duplicar lógica de foco.
 - **Solución**: **Dibuja** un `PathView` circular controlado por `FocusZone.currentSubIndex`, con `MotionTokens` y `Binding` de `index`, `selected`, `focused` e `itemData` hacia el `delegate`.
 
-### `screens/slides/TestScreen.qml`, `TestScreen2.qml` y `screens/modals/ItemOptionsModal.qml`
+### `screens/slides/TestScreen.qml` y `TestScreen2.qml`
 - **Problema**: Validar la arquitectura visual y los 3 niveles ControlFriendly sin hardcodear UI en pantallas.
-- **Solución**: `TestScreen.qml` ensambla `TopBar`, `SectionTitle`, `ActionButton`s, `SlantedImage`, `CarouselView`, `ActionHints` e `ItemOptionsModal` (capa `"modal"`). `TestScreen2.qml` valida el cambio de slide (`LB`/`RB`).
+- **Solución**: `TestScreen.qml` ensambla `SectionTitle`, `ActionButton`, `SlantedImage`, `CarouselView` y `ActionHints`; `TestScreen2.qml` valida el cambio de slide (`LB`/`RB`). El antiguo `ItemOptionsModal` se retiró por no tener consumidores.

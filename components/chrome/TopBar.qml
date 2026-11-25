@@ -49,7 +49,9 @@ Item {
     readonly property color accentColor: styleTokens ? styleTokens.accentColor : Theme.primary
     readonly property url profileImage: typeof DmsServices.PortalService !== "undefined" ? DmsServices.PortalService.profileImageUrl : ""
     readonly property string clockFormat: typeof SettingsData !== "undefined" ? SettingsData.getEffectiveTimeFormat() : "HH:mm"
-    readonly property real avatarSize: 64
+    readonly property real avatarSize: 76
+    readonly property real brandBadgeSize: 46
+    readonly property real brandIconSize: 30
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -96,14 +98,15 @@ Item {
             // Círculo oscuro con logo + anillo circular de progreso Guide
             Rectangle {
                 Layout.alignment: Qt.AlignVCenter
-                implicitWidth: 38
-                implicitHeight: 38
-                radius: 19
+                implicitWidth: bar.brandBadgeSize
+                implicitHeight: bar.brandBadgeSize
+                radius: height / 2
                 color: "#14161D"
 
                 CircularProgressGlyph {
                     anchors.centerIn: parent
-                    ringSize: 38
+                    ringSize: bar.brandBadgeSize
+                    centerIconSize: bar.brandIconSize
                     progressState: bar.guideState
                     progress: bar.guideProgress
                     styleTokens: bar.styleTokens
@@ -236,7 +239,7 @@ Item {
         anchors.right: parent.right
         anchors.verticalCenter: parent.verticalCenter
         width: statusRow.implicitWidth + Theme.spacingL * 2.2
-        height: 54
+        height: 44
         radius: height / 2
         color: bar.pillBg
         border.width: 1

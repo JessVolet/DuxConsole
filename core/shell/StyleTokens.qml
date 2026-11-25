@@ -44,6 +44,24 @@ Item {
 
     // Existing components keep their role names; the colors now come from the
     // host Material 3 roles so the plugin follows the dynamic theme.
+    function actionColor(action) {
+        switch (action) {
+        case "I.Accept":
+        case "I.Guide":
+        case "I.Start":
+        case "I.Select":
+            return m3Primary
+        case "I.Refuse":
+            return Theme.error ?? m3Primary
+        case "I.Action":
+            return Theme.secondary ?? m3Primary
+        case "I.Options":
+            return Theme.tertiary ?? m3Primary
+        default:
+            return m3OnSurface
+        }
+    }
+
     function surfaceColor(role, opacityMultiplier) {
         const alpha = role === "card"
             ? Math.max(0.55, Math.min(1.0, cardOpacity * (opacityMultiplier ?? 1.0)))

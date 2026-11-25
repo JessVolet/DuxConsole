@@ -223,7 +223,7 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 
 ### `components/chrome/TopBar.qml`
 - **Problema**: Una barra continua horizontal tapa innecesariamente la parte superior y no coincide con la estética modular de cápsulas separadas.
-- **Solución**: `Item` contenedor transparente (sin fondo común) montado una sola vez en `ConsoleOverlay.qml` que **dibuja** tres cápsulas sólidas y opacas físicamente separadas (`radius: height / 2`): **Brand** izquierda (círculo oscuro + `CircularProgressGlyph` Guide + `assets/dux-logo.svg` + `DUXSHELL`/`CONSOLE`), **Navigation** centrada (`InputGlyph` LB/RB fuera de la cápsula + píldora de acento interior sobre `ScreenRegistry` + `I18n`), y **Status** derecha (baterías de mando y portátil, reloj con `SettingsData.getEffectiveTimeFormat()` y precisión de segundos según preferencia, avatar circular de 64 px de `PortalService.profileImageUrl` como centro del anillo Start, sobresaliendo del pill).
+- **Solución**: `Item` contenedor transparente (sin fondo común) montado una sola vez en `ConsoleOverlay.qml` que **dibuja** tres cápsulas sólidas y opacas físicamente separadas (`radius: height / 2`): **Brand** izquierda (círculo oscuro de 46 px, `CircularProgressGlyph` Guide y logo de 30 px + `DUXSHELL`/`CONSOLE`), **Navigation** centrada (`InputGlyph` LB/RB fuera de la cápsula + píldora de acento interior sobre `ScreenRegistry` + `I18n`), y **Status** derecha (baterías de mando y portátil, reloj con `SettingsData.getEffectiveTimeFormat()` y precisión de segundos según preferencia, avatar circular de 76 px de `PortalService.profileImageUrl` como centro del anillo Start, sobresaliendo de un pill de 44 px).
 
 ### `components/chrome/FooterBar.qml` y `components/chrome/ActionHints.qml`
 - **Problema**: Agrupar todos los hints en una sola barra o dentro de cada slide provoca reconstrucciones y falta de contraste sobre fondos claros.
@@ -251,7 +251,7 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 
 ### `components/primitives/glyphs/InputGlyph.qml`
 - **Problema**: Los SVGs de Kenney monocromáticos son blancos con recorte transparente y se volvían invisibles sobre fondos claros u oscuros sin badge.
-- **Solución**: **Dibuja** un badge con `surfaceContainerHighest` y texto `onSurface` para el fallback `<kbd>`; el SVG se tinta con `primary` en modo `"dms"` o con el color custom. El modo `"colored"` conserva un badge blanco para no alterar logos nativos.
+- **Solución**: **Dibuja** un badge de 32 px con icono de 24 px, `surfaceContainerHighest` y texto `onSurface` para el fallback `<kbd>`. En modo `"dms"` el SVG toma un color por acción (`primary` para Accept/Guide/Start/Select, `error` para Refuse, `secondary` para Action, `tertiary` para Options); `"custom"` usa el color configurado y `"colored"` conserva un badge blanco para logos nativos.
 
 ### `components/primitives/text/SectionTitle.qml` y `TestText.qml`
 - **Problema**: Estandarizar encabezados de sección y tarjetas de texto de prueba.

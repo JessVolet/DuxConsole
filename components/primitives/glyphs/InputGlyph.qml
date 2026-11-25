@@ -10,6 +10,9 @@ StyledRect {
     property var styleTokens: null
     property string action: ""
     property bool badge: false
+    property real badgeSize: 32
+    property real iconSize: 24
+    property real keyHeight: 28
 
     readonly property var resolved: {
         // Dependencia reactiva explícita de dispositivo, configs y estilo de iconos
@@ -48,7 +51,9 @@ StyledRect {
         if (resolved.colorMode === "custom")
             return styleTokens?.iconCustomColor ?? "#FFFFFF"
         if (resolved.colorMode === "dms")
-            return styleTokens ? styleTokens.accentColor : Theme.primary
+            return styleTokens && typeof styleTokens.actionColor === "function"
+                ? styleTokens.actionColor(action)
+                : (styleTokens ? styleTokens.accentColor : Theme.primary)
         return "#14161D"
     }
     readonly property color badgeColor: styleTokens
@@ -63,9 +68,9 @@ StyledRect {
     readonly property bool coloredBadge: useSvg && showBadge && resolved.colorMode === "colored"
 
     implicitWidth: useSvg
-        ? (showBadge ? 28 : 22)
-        : Math.max(26, keyLabel.implicitWidth + Theme.spacingS * 2)
-    implicitHeight: useSvg ? (showBadge ? 28 : 22) : 24
+        ? (showBadge ? badgeSize : iconSize)
+        : Math.max(30, keyLabel.implicitWidth + Theme.spacingS * 2)
+    implicitHeight: useSvg ? (showBadge ? badgeSize : iconSize) : keyHeight
     radius: useSvg ? (showBadge ? height / 2 : 0) : 6
     color: useSvg
         ? (showBadge ? (coloredBadge ? "#FFFFFF" : badgeColor) : "transparent")
@@ -76,10 +81,10 @@ StyledRect {
     Image {
         id: svgIcon
         anchors.centerIn: parent
-        width: 20
-        height: 20
-        sourceSize.width: 20
-        sourceSize.height: 20
+        width: glyphRoot.iconSize
+        height: glyphRoot.iconSize
+        sourceSize.width: glyphRoot.iconSize
+        sourceSize.height: glyphRoot.iconSize
         visible: glyphRoot.useSvg && !glyphRoot.tintActive
         source: glyphRoot.resolved.type === "svg" ? glyphRoot.resolved.source : ""
         fillMode: Image.PreserveAspectFit
@@ -99,7 +104,7 @@ StyledRect {
         anchors.centerIn: parent
         visible: !glyphRoot.useSvg
         text: glyphRoot.resolved.label
-        font.pixelSize: Theme.fontSizeSmall
+        font.pixelSize: Theme.fontSizeSmall + 1
         font.weight: Font.DemiBold
         color: glyphRoot.keyTextColor
     }

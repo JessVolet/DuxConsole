@@ -16,8 +16,6 @@ Item {
     property var windowManager: null
     property var windowIconProvider: null
     property var controllerService: null
-    property var libraryService: null
-    property var sessionService: null
     property var mediaService: null
     property var audioService: null
     property var lyricsAdapter: null

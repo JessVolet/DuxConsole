@@ -6,7 +6,6 @@ import "../../core/shell"
 import "../../components/primitives/buttons"
 import "../../components/primitives/text"
 import "../../components/widgets"
-import "home"
 import "../modals"
 
 ScreenBase {
@@ -20,12 +19,8 @@ ScreenBase {
     readonly property real heroScale: Math.max(0.48, Math.min(0.75, width / 1920, height / 870))
     readonly property bool dashboardActive: root.layerManager ? root.layerManager.isLayerActive("dashboard") : true
     readonly property var selectedWindow: windowCarousel.selectedWindow
-    // Without a tracked session the overlay shows the launcher; when dconsole
-    // is absent we keep the previous game view instead of an empty launcher.
-    readonly property bool launcherMode: root.sessionService ? (root.sessionService.available && !root.sessionService.active) : false
-    readonly property bool gameMode: !root.launcherMode
 
-    screenActionHints: !root.launcherMode && windowCarousel.hasWindows ? [
+    screenActionHints: windowCarousel.hasWindows ? [
         { action: "I.Accept", labelKey: "windows.hint_focus", fallback: "Focus window" },
         { action: "I.Options", labelKey: "windows.hint_options", fallback: "Window options" },
         { action: "I.ActionOption.L", labelKey: "hints.cycle", fallback: "Cycle" },
@@ -33,8 +28,6 @@ ScreenBase {
     ] : []
 
     function handleScreenAction(action, payload) {
-        if (root.launcherMode)
-            return false
         if (action === "I.ActionOption.L")
             return windowCarousel.cycle(-1)
         if (action === "I.ActionOption.R")
@@ -88,45 +81,6 @@ ScreenBase {
         root.layerManager?.push("modal")
     }
 
-    function launchErrorText(code) {
-        return root.tr("launcher.errors." + code, root.tr("launcher.errors.unknown", "The game could not be launched."))
-    }
-
-    function launchGame(gameId) {
-        if (!root.libraryService)
-            return
-        root.ipcErrorNotice = ""
-        root.libraryService.launch(gameId, (ok, data, error) => {
-            if (ok)
-                root.closeOverlayRequested()
-            else
-                root.ipcErrorNotice = root.launchErrorText(String(error))
-        })
-    }
-
-    function launchQuickPlay(index) {
-        if (!root.libraryService)
-            return
-        root.ipcErrorNotice = ""
-        root.libraryService.launchQuickPlay(index, (ok, data, error) => {
-            if (ok)
-                root.closeOverlayRequested()
-            else
-                root.ipcErrorNotice = root.launchErrorText(String(error))
-        })
-    }
-
-    function _syncLauncherWork() {
-        if (!root.libraryService)
-            return
-        root.libraryService.active = root.screenActive && root.launcherMode
-    }
-
-    onScreenActiveChanged: _syncLauncherWork()
-    onLauncherModeChanged: _syncLauncherWork()
-    onLibraryServiceChanged: _syncLauncherWork()
-    Component.onCompleted: _syncLauncherWork()
-
     Item {
         id: pageLayout
         anchors.fill: parent
@@ -135,7 +89,6 @@ ScreenBase {
 
         Column {
             id: heroColumn
-            visible: root.gameMode
             anchors.left: parent.left
             anchors.top: parent.top
             anchors.topMargin: root.compactLayout ? Theme.spacingM : parent.height * 0.08
@@ -197,7 +150,6 @@ ScreenBase {
 
         Column {
             id: carouselColumn
-            visible: root.gameMode
             anchors.left: parent.left
             anchors.right: root.compactLayout ? parent.right : mediaCard.left
             anchors.rightMargin: root.compactLayout ? 0 : Theme.spacingL
@@ -232,7 +184,7 @@ ScreenBase {
                 styleTokens: root.styleTokens
                 motionTokens: root.motionTokens
                 i18n: root.i18n
-                screenActive: root.screenActive && root.gameMode
+                screenActive: root.screenActive
 
                 onActivateWindowRequested: winId => root.focusAndClose(winId)
                 onWindowOptionsRequested: winId => root.openWindowOptions(winId)
@@ -247,7 +199,7 @@ ScreenBase {
             height: root.compactLayout ? 84 : 104
             compact: root.compactLayout
             hiddenVisual: mediaPlayerModal.transformActive
-            defaultFocus: root.gameMode
+            defaultFocus: true
             mediaService: root.mediaService
             lyricsAdapter: root.lyricsAdapter
             iconsPadManager: root.iconsPadManager
@@ -266,29 +218,11 @@ ScreenBase {
             iconsPadManager: root.iconsPadManager
             styleTokens: root.styleTokens
             hidden: windowOptionsModal.transformActive
-            enabled: root.gameMode && Boolean(root.selectedWindow) && root.dashboardActive
+            enabled: Boolean(root.selectedWindow) && root.dashboardActive
             onTriggered: {
                 if (root.selectedWindow && root.dashboardActive)
                     root.openWindowOptions(root.selectedWindow.id)
             }
-        }
-
-        LauncherHomeContent {
-            id: launcherContent
-            anchors.fill: parent
-            visible: root.launcherMode
-            enabled: root.launcherMode
-            libraryService: root.libraryService
-            i18n: root.i18n
-            styleTokens: root.styleTokens
-            motionTokens: root.motionTokens
-            iconsPadManager: root.iconsPadManager
-            layerManager: root.layerManager
-            navigationManager: root.navigationManager
-            compact: root.compactLayout
-            errorText: root.ipcErrorNotice
-            onLaunchRequested: gameId => root.launchGame(gameId)
-            onQuickplayRequested: index => root.launchQuickPlay(index)
         }
     }
 

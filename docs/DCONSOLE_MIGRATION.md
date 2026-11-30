@@ -64,22 +64,14 @@ Envoltura v1:
 - [x] Se elimina el socket Niri duplicado.
 - [x] `is_active_game`/`game_id` quedan disponibles para el Home.
 
-### Fase 3 — Sesiones y Home dual (hecha en este cambio)
+### Fase 3 — Sesiones y Game Home (pendiente)
 
-- [x] `SessionService` con `session.active`, eventos
-  `session.starting|started|failed|ended`, `session.stop` y reset al desconectar.
-- [x] `HomeScreen` alterna el contenido de juego actual con
-  `LauncherHomeContent` cuando no hay sesión. Sin `dconsole` disponible se
-  conserva el Home anterior para no perder las ventanas.
-- [x] `LibraryService` con `library.home`, `quickplay.history`, lanzamiento y
-  favoritos; refresco al activarse, tras `library.synced` y al terminar sesión.
-- [x] Launcher: hero (continuar/más jugado), estantería principal, segunda
-  estantería (QuickPlay si existe, si no favoritos), estadísticas y estados
-  loading/empty/error.
-- [x] Flujo `library.launch`/`quickplay.launch` → cerrar overlay; la sesión
-  activa conmuta el Home a la vista de juego.
-- [ ] `session.recent`/`session.stats` y una pantalla de biblioteca completa.
-- [ ] Social (DxViolet) y capturas recientes en el launcher.
+- [ ] `SessionService` con `session.active`, `session.recent`, `session.stats`,
+  eventos `session.starting|started|failed|ended`.
+- [ ] `HomeScreen` con dos contenidos: `GameHomeContent` (actual, con sesión) y
+  `LauncherHomeContent` (sin sesión).
+- [ ] `library.home` + `quickplay.history` en el launcher.
+- [ ] Flujo `library.launch` → `session.started` → cerrar overlay.
 - [ ] Detección de juegos externos por `compositor.windows` +
   `is_active_game`, o toggle manual.
 

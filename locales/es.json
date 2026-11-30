@@ -50,33 +50,6 @@
     "no_active_app": "Sin aplicación activa",
     "windows_section": "Ventanas abiertas"
   },
-  "launcher": {
-    "continue": "Continuar jugando",
-    "most_played": "Más jugados",
-    "favorites": "Favoritos",
-    "quickplay": "Recientes en RetroArch",
-    "quickplay_meta": "RetroArch",
-    "quickplay_resume": "Reanudar",
-    "play": "Jugar",
-    "resume": "Reanudar",
-    "loading": "Cargando biblioteca…",
-    "empty_title": "Todavía no hay juegos",
-    "empty_body": "Sincroniza tu biblioteca en dconsole para ver juegos aquí.",
-    "error_title": "No se pudo cargar la biblioteca",
-    "error_body": "Revisa dconsole e inténtalo de nuevo.",
-    "total_games": "Juegos",
-    "total_playtime": "Jugado",
-    "hint_play": "Jugar",
-    "hours": "h",
-    "minutes": "min",
-    "errors": {
-      "invalid_game": "Ese juego no está disponible.",
-      "invalid_entry": "Esa entrada de QuickPlay no está disponible.",
-      "timeout": "dconsole no respondió a tiempo.",
-      "dconsole_unavailable": "dconsole no está en ejecución.",
-      "unknown": "No se pudo iniciar el juego."
-    }
-  },
   "audio": {
     "apps": "Volumen de aplicaciones",
     "outputs": "Dispositivos de salida",

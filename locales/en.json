@@ -50,33 +50,6 @@
     "no_active_app": "No active application",
     "windows_section": "Active Windows"
   },
-  "launcher": {
-    "continue": "Continue playing",
-    "most_played": "Most played",
-    "favorites": "Favorites",
-    "quickplay": "RetroArch recent",
-    "quickplay_meta": "RetroArch",
-    "quickplay_resume": "Resume",
-    "play": "Play",
-    "resume": "Resume",
-    "loading": "Loading library…",
-    "empty_title": "No games yet",
-    "empty_body": "Sync your library in dconsole to see games here.",
-    "error_title": "Could not load the library",
-    "error_body": "Check dconsole and try again.",
-    "total_games": "Games",
-    "total_playtime": "Played",
-    "hint_play": "Play",
-    "hours": "h",
-    "minutes": "min",
-    "errors": {
-      "invalid_game": "That game is not available.",
-      "invalid_entry": "That QuickPlay entry is not available.",
-      "timeout": "dconsole did not answer in time.",
-      "dconsole_unavailable": "dconsole is not running.",
-      "unknown": "The game could not be launched."
-    }
-  },
   "audio": {
     "apps": "Application volume",
     "outputs": "Output devices",

@@ -132,10 +132,6 @@ These contracts come from the measured performance review and must be kept:
   `sendCommand(action, params, callback)` and `event(topic, data)`; they never
   open their own socket. `InputManager` translates normalized input into `I.*`
   and never executes system shortcuts, which belong to `dconsole`.
-- Home switches content with `SessionService.active`: the game view keeps the
-  approved window controls, and the launcher only queries `library.home` and
-  `quickplay.history` while it is visible and active. Session state never comes
-  from window heuristics.
 - Compositor window and workspace identifiers are strings (`"0x1234"`, `"3"`).
   Use `""` as the empty sentinel; never compare them with `< 0` or `-1`.
 - Files not wired into `ConsoleDaemon` or a registered screen are classified in

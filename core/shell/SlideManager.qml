@@ -17,6 +17,8 @@ Item {
     property var windowManager: null
     property var windowIconProvider: null
     property var controllerService: null
+    property var libraryService: null
+    property var sessionService: null
     property var mediaService: null
     property var audioService: null
     property var lyricsAdapter: null
@@ -140,6 +142,10 @@ Item {
             item.windowIconProvider = manager.windowIconProvider
         if ("controllerService" in item)
             item.controllerService = manager.controllerService
+        if ("libraryService" in item)
+            item.libraryService = manager.libraryService
+        if ("sessionService" in item)
+            item.sessionService = manager.sessionService
         if ("mediaService" in item)
             item.mediaService = manager.mediaService
         if ("audioService" in item)

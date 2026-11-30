@@ -96,6 +96,16 @@ PanelWindow {
         bridge: dconsoleBridge
     }
 
+    SessionService {
+        id: sessionService
+        bridge: dconsoleBridge
+    }
+
+    LibraryService {
+        id: libraryService
+        bridge: dconsoleBridge
+    }
+
     WindowManager {
         id: windowManager
         bridge: dconsoleBridge
@@ -206,6 +216,8 @@ PanelWindow {
                 windowManager: windowManager
                 windowIconProvider: windowIconProvider
                 controllerService: controllerService
+                libraryService: libraryService
+                sessionService: sessionService
                 mediaService: mediaService
                 audioService: audioService
                 lyricsAdapter: lyricsAdapter

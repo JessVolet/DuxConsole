@@ -48,6 +48,8 @@
 - [x] `services/DconsoleBridge.qml`: cliente único v1 (`sendCommand` con `id`, respuestas correlacionadas, eventos por `topic`, timeout y compatibilidad legacy).
 - [x] `services/ControllerService.qml`: estado del mando, perfiles, remap, shortcuts, rumble, LED, power-off, autosleep y batería.
 - [x] `services/WindowManager.qml`: adaptador de `compositor.state`/`compositor.*_changed` y acciones `window.*`; IDs de ventana y workspace en `string`; sin socket Niri propio.
+- [x] `services/SessionService.qml` y `services/LibraryService.qml`: sesión activa y datos del launcher (`library.home`, `quickplay.history`, lanzamiento y favoritos) sin polling.
+- [x] Home dual: el contenido de juego actual se alterna con `LauncherHomeContent` (hero, continuar/más jugados, QuickPlay/favoritos, estadísticas y estados vacío/error) según `session.active`.
 - [x] `services/WindowIconProvider.qml`: resolución de iconos XDG inyectada desde el Composition Root.
 - [x] `services/MediaService.qml` y `services/CavaService.qml`: adaptador MPRIS real (`Quickshell.Services.Mpris`) y espectro Cava bajo demanda para el reproductor expandido.
 - [ ] `services/SystemServices.qml`: wrapper limpio sobre `qs.Services` (`AudioService`, `BrightnessService`, `BluetoothService`, `NightModeService`, `PowerProfileWatcher`, `MprisController`).
@@ -67,7 +69,7 @@
   - [x] `CapturesScreen.qml`, `AchievementsScreen.qml` y `SettingsScreen.qml` (placeholders con el título de cada sección).
   - [x] `AudioScreen.qml` (dispositivos salida/entrada independientes con LT/RT y activación con A, mezclador vertical por app y perilla reutilizable).
   - [ ] `CaptureScreen.qml` (captura de pantalla, grabación, replay 30s).
-  - [ ] `LauncherScreen.qml` (biblioteca Steam + ROMs + estado ProtonDB/SteamDB).
+  - [x] Launcher dentro de `HomeScreen` (hero, continuar, QuickPlay/favoritos y estadísticas) con `library.home`; [ ] pantalla de biblioteca completa (Steam + ROMs + filtros).
   - [ ] `AchievementsScreen.qml` (logros Steam + RetroAchievements).
   - [ ] `SettingsScreen.qml` (idioma en vivo, velocidad/toggle de animaciones, perfiles de mando, remapeo).
 

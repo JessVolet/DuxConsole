@@ -128,6 +128,12 @@ These contracts come from the measured performance review and must be kept:
   0-9 and F1-F12.
 - `LyricsAdapter` is the only owner of `LyricsSubscription`; widgets consume the
   adapter instead of `LyricsService.controller`.
+- `DconsoleBridge` is the only QML client of the `dconsole` socket. Services use
+  `sendCommand(action, params, callback)` and `event(topic, data)`; they never
+  open their own socket. `InputManager` translates normalized input into `I.*`
+  and never executes system shortcuts, which belong to `dconsole`.
+- Compositor window and workspace identifiers are strings (`"0x1234"`, `"3"`).
+  Use `""` as the empty sentinel; never compare them with `< 0` or `-1`.
 - Files not wired into `ConsoleDaemon` or a registered screen are classified in
   `docs/ARCHITECTURE.md` as prototypes/future work; do not silently treat them
   as current flow.

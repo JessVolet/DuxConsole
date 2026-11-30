@@ -71,11 +71,11 @@ TestCase {
     QtObject {
         id: fakeWindowManager
         property var windows: [
-            { id: 10, title: "Code", appId: "code", appName: "Code", workspaceIndex: 1, output: "DP-1", isFocused: true, isFullscreen: false },
-            { id: 20, title: "Terminal", appId: "foot", appName: "Foot", workspaceIndex: 1, output: "DP-1", isFocused: false, isFullscreen: false }
+            { id: "10", title: "Code", appId: "code", appName: "Code", workspaceIndex: 1, output: "DP-1", isFocused: true, isFullscreen: false },
+            { id: "20", title: "Terminal", appId: "foot", appName: "Foot", workspaceIndex: 1, output: "DP-1", isFocused: false, isFullscreen: false }
         ]
         property var outputs: [{ name: "DP-1" }]
-        property var workspaces: [{ id: 1, idx: 1, name: "Main", output: "DP-1" }]
+        property var workspaces: [{ id: "1", index: 1, name: "Main", output: "DP-1" }]
         function windowById(id) {
             return windows.find(w => w.id === id) ?? null
         }
@@ -162,7 +162,7 @@ TestCase {
             styleTokens: styleTokens
             motionTokens: motionTokens
             iconsPadManager: iconsPad
-            targetWindowId: 10
+            targetWindowId: "10"
         }
 
         MediaPlayerModal {
@@ -188,7 +188,7 @@ TestCase {
         layers.push("modal")
         verify(winModal.transformActive)
         // Changing targetWindowId during transition must not change lockedWindowId
-        winModal.targetWindowId = 20
+        winModal.targetWindowId = "20"
         wait(140)
         verify(layers.activeZone !== null)
         compare(layers.activeZone.layerName, "modal")
@@ -201,16 +201,16 @@ TestCase {
         tryCompare(layers, "activeZone", miniMedia.focusZone)
         tryVerify(() => !winModal.transformActive)
         fakeWindowManager.windows = [
-            { id: 10, title: "Code", appId: "code", appName: "Code", workspaceIndex: 1, output: "DP-1", isFocused: true, isFullscreen: false },
-            { id: 20, title: "Terminal", appId: "foot", appName: "Foot", workspaceIndex: 1, output: "DP-1", isFocused: false, isFullscreen: false }
+            { id: "10", title: "Code", appId: "code", appName: "Code", workspaceIndex: 1, output: "DP-1", isFocused: true, isFullscreen: false },
+            { id: "20", title: "Terminal", appId: "foot", appName: "Foot", workspaceIndex: 1, output: "DP-1", isFocused: false, isFullscreen: false }
         ]
-        winModal.targetWindowId = 10
+        winModal.targetWindowId = "10"
     }
 
     function test_windowOptionsScrollsLongWorkspaceList() {
         const many = []
         for (let i = 1; i <= 30; ++i)
-            many.push({ id: i, idx: i, name: "WS" + i, output: "DP-1" })
+            many.push({ id: String(i), index: i, name: "WS" + i, output: "DP-1" })
         fakeWindowManager.workspaces = many
         layers.push("modal")
         verify(winModal.transformActive)
@@ -233,7 +233,7 @@ TestCase {
         verify(pos.y + last.height <= viewport.contentY + viewport.height + 1)
         layers.pop()
         tryVerify(() => !winModal.transformActive)
-        fakeWindowManager.workspaces = [{ id: 1, idx: 1, name: "Main", output: "DP-1" }]
+        fakeWindowManager.workspaces = [{ id: "1", index: 1, name: "Main", output: "DP-1" }]
     }
 
     function test_mediaCardMorphUpLeftKeepsMiniMountedAndRestoresFocus() {

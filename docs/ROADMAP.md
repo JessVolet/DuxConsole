@@ -45,7 +45,9 @@
 
 ## FASE 4 — Servicios del Sistema (`services/` — Integración DMS)
 - [x] AudioControlService + AudioDevicePreferences: normalized application/output/input targets, volume/mute, activation and persistent independent multi-pin ordering.
-- [x] `services/WindowManager.qml`: adaptador reactivo Niri IPC (`$NIRI_SOCKET` `EventStream` + cola de comandos `FocusWindow`, `MoveWindowToMonitor`, `MoveWindowToWorkspace`, `FullscreenWindow` y `CloseWindow`); no expone PID ni termina procesos.
+- [x] `services/DconsoleBridge.qml`: cliente único v1 (`sendCommand` con `id`, respuestas correlacionadas, eventos por `topic`, timeout y compatibilidad legacy).
+- [x] `services/ControllerService.qml`: estado del mando, perfiles, remap, shortcuts, rumble, LED, power-off, autosleep y batería.
+- [x] `services/WindowManager.qml`: adaptador de `compositor.state`/`compositor.*_changed` y acciones `window.*`; IDs de ventana y workspace en `string`; sin socket Niri propio.
 - [x] `services/WindowIconProvider.qml`: resolución de iconos XDG inyectada desde el Composition Root.
 - [x] `services/MediaService.qml` y `services/CavaService.qml`: adaptador MPRIS real (`Quickshell.Services.Mpris`) y espectro Cava bajo demanda para el reproductor expandido.
 - [ ] `services/SystemServices.qml`: wrapper limpio sobre `qs.Services` (`AudioService`, `BrightnessService`, `BluetoothService`, `NightModeService`, `PowerProfileWatcher`, `MprisController`).
@@ -70,8 +72,10 @@
   - [ ] `SettingsScreen.qml` (idioma en vivo, velocidad/toggle de animaciones, perfiles de mando, remapeo).
 
 ## FASE 6 — Backend `dconsole` en Go (CLI + Daemon `systemd --user`)
-- [ ] Proyecto Go `dconsole` con subcomandos CLI (`daemon`, `profile`, `input release`, `status`, `sync`) y unidad `systemd --user` (`Restart=on-failure`).
-- [ ] Cliente D-Bus para `org.shadowblip.InputPlumber`: perfiles (`desktop`, `xbox`, `xbox360`, `ds4`, `generic`), detección de giroscopio (`null` si no existe) y captura global del botón `Guide`.
-- [ ] Mecanismo **Fail-Safe** sobre Unix Socket: liberación instantánea del mando al desconectarse Quickshell.
-- [x] `services/DconsoleBridge.qml`: cliente Unix Socket en QML conectado a `InputManager.handleRawPress/Release`.
-- [ ] Integraciones externas con caché en disco: Steam (`.vdf`/`.acf`), SteamDB/ProtonDB, RetroAchievements, Discord IPC y `gpu-screen-recorder`.
+- [x] Proyecto Go `dconsole` con CLI (`daemon`, `controller`, `gamepad`, `capture`, `library`, `social`, `config`) y unidad `systemd --user` (`Restart=on-failure`).
+- [x] Perfiles virtuales, remap por dispositivo, shortcuts Guide, telemetría, rumble/LED y power-off.
+- [x] Mecanismo **Fail-Safe** sobre Unix Socket: liberación instantánea del mando al desconectarse Quickshell.
+- [x] Protocolo v1 con `id`, respuestas correlacionadas y eventos por `topic`, manteniendo la capa legacy.
+- [x] Compositor Niri/Hyprland con `compositor.state`, eventos y acciones `window.*`.
+- [x] Captura/Vault, biblioteca, sesiones, QuickPlay, Steam/RA/SteamGridDB, social DxViolet, hooks y logs.
+- [ ] Consumir en el plugin las fases 3–5 de [`DCONSOLE_MIGRATION.md`](DCONSOLE_MIGRATION.md): sesiones/launcher, game mode, capturas, biblioteca, logros y social.

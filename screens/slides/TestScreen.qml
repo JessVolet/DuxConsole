@@ -15,7 +15,7 @@ ScreenBase {
     screenId: "test1"
     title: root.tr("nav.home", "Home")
 
-    property int modalTargetWindowId: -1
+    property string modalTargetWindowId: ""
     property string ipcErrorNotice: ""
     readonly property var _devices: ["keyboard", "xbox", "playstation"]
 
@@ -108,7 +108,7 @@ ScreenBase {
             }
         }
 
-        // Sección de carrusel real de ventanas Niri (FocusZone única con LT/RT + I.Accept + I.Options)
+        // Real window carousel (single FocusZone with LT/RT + I.Accept + I.Options)
         SectionTitle {
             styleTokens: root.styleTokens
             title: root.tr("demo.carousel_section", "ControlFriendly Carousel (LT / RT)")

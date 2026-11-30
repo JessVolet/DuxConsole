@@ -35,11 +35,11 @@ Item {
     readonly property alias selectedCardItem: carousel.selectedItem
     property alias navUp: zone.navUp
     property alias navRight: zone.navRight
-    property int selectedWindowId: -1
+    property string selectedWindowId: ""
 
     readonly property var selectedWindow: {
         for (let i = 0; i < windows.length; i++) {
-            if (windows[i].id === selectedWindowId)
+            if (String(windows[i].id ?? "") === selectedWindowId)
                 return windows[i]
         }
         return windows.length > 0 ? windows[0] : null
@@ -49,8 +49,8 @@ Item {
         return i18n ? i18n.t(key, fallback) : fallback
     }
 
-    signal activateWindowRequested(int windowId)
-    signal windowOptionsRequested(int windowId)
+    signal activateWindowRequested(string windowId)
+    signal windowOptionsRequested(string windowId)
 
     implicitHeight: iconOnly ? carousel.implicitHeight : Math.max(200, carousel.implicitHeight)
 
@@ -60,7 +60,7 @@ Item {
 
     function _toModelEntry(w) {
         return {
-            id: Number(w.id ?? -1),
+            id: String(w.id ?? ""),
             title: String(w.title ?? ""),
             appId: String(w.appId ?? ""),
             appName: String(w.appName ?? ""),
@@ -83,7 +83,7 @@ Item {
     }
 
     function _syncModelInPlace() {
-        // Niri emits windowsChanged for unrelated events; skip model writes when
+        // Compositor events fire for unrelated changes; skip model writes when
         // the visible content did not change.
         if (windowModel.count === windows.length) {
             let sameContent = true
@@ -99,7 +99,7 @@ Item {
         let sameOrder = windowModel.count === windows.length
         if (sameOrder) {
             for (let i = 0; i < windows.length; i++) {
-                if (windowModel.get(i).id !== Number(windows[i].id ?? -1)) {
+                if (windowModel.get(i).id !== String(windows[i].id ?? "")) {
                     sameOrder = false
                     break
                 }
@@ -118,20 +118,20 @@ Item {
     function _syncSelectionFromList() {
         _syncModelInPlace()
         if (windows.length === 0) {
-            selectedWindowId = -1
+            selectedWindowId = ""
             zone.currentSubIndex = 0
             return
         }
-        const idx = windows.findIndex(w => w.id === selectedWindowId)
+        const idx = windows.findIndex(w => String(w.id ?? "") === selectedWindowId)
         if (idx >= 0) {
             if (zone.currentSubIndex !== idx)
                 zone.currentSubIndex = idx
         } else {
             const focusedIndex = windows.findIndex(w => w.isFocused)
-            const clamped = selectedWindowId < 0 && focusedIndex >= 0
+            const clamped = selectedWindowId === "" && focusedIndex >= 0
                 ? focusedIndex
                 : Math.max(0, Math.min(windows.length - 1, zone.currentSubIndex))
-            selectedWindowId = windows[clamped].id
+            selectedWindowId = String(windows[clamped].id ?? "")
             zone.currentSubIndex = clamped
         }
     }
@@ -141,7 +141,7 @@ Item {
             return
         const focusedIndex = windows.findIndex(w => w.isFocused)
         if (focusedIndex >= 0) {
-            selectedWindowId = windows[focusedIndex].id
+            selectedWindowId = String(windows[focusedIndex].id ?? "")
             zone.currentSubIndex = focusedIndex
         }
     }
@@ -156,7 +156,7 @@ Item {
     onSelectedWindowIdChanged: {
         if (windows.length === 0)
             return
-        const index = windows.findIndex(w => w.id === selectedWindowId)
+        const index = windows.findIndex(w => String(w.id ?? "") === selectedWindowId)
         if (index >= 0 && zone.currentSubIndex !== index)
             zone.currentSubIndex = index
     }
@@ -176,7 +176,7 @@ Item {
         const len = windows.length
         const next = ((zone.currentSubIndex + delta) % len + len) % len
         zone.currentSubIndex = next
-        selectedWindowId = windows[next].id
+        selectedWindowId = String(windows[next].id ?? "")
         return true
     }
 
@@ -201,20 +201,20 @@ Item {
 
         onCurrentSubIndexChanged: {
             if (wc.windows.length > 0 && currentSubIndex >= 0 && currentSubIndex < wc.windows.length)
-                wc.selectedWindowId = wc.windows[currentSubIndex].id
+                wc.selectedWindowId = String(wc.windows[currentSubIndex].id ?? "")
         }
 
         onActivated: {
             if (wc.selectedWindow)
-                wc.activateWindowRequested(wc.selectedWindow.id)
+                wc.activateWindowRequested(String(wc.selectedWindow.id ?? ""))
         }
 
         onOptionsTriggered: {
             if (wc.selectedWindow)
-                wc.windowOptionsRequested(wc.selectedWindow.id)
+                wc.windowOptionsRequested(String(wc.selectedWindow.id ?? ""))
         }
 
-        // Estado vacío o Niri no disponible
+        // Empty state or compositor unavailable
         SlantedSurface {
             anchors.fill: parent
             visible: !wc.hasWindows
@@ -227,7 +227,7 @@ Item {
                 anchors.centerIn: parent
                 text: {
                     if (!wc.windowManager || !wc.windowManager.available)
-                        return wc.i18n ? wc.i18n.t("windows.unavailable", "Niri IPC unavailable") : "Niri IPC unavailable"
+                        return wc.i18n ? wc.i18n.t("windows.unavailable", "Compositor unavailable") : "Compositor unavailable"
                     return wc.i18n ? wc.i18n.t("windows.empty", "No open windows") : "No open windows"
                 }
                 font.pixelSize: Theme.fontSizeMedium

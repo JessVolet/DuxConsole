@@ -13,6 +13,17 @@ Item {
     property string activeDevice: "keyboard"
     property string lastAction: ""
     property var config: ({})
+    // dconsole owns the active pad; keyboard input still wins while typing.
+    property var controllerService: null
+
+    readonly property string controllerDevice: controllerService ? controllerService.device : ""
+
+    onControllerDeviceChanged: {
+        if (controllerDevice !== "")
+            activeDevice = controllerDevice
+        else if (activeDevice !== "keyboard")
+            activeDevice = "keyboard"
+    }
 
     // Estado interno de gestos y repetición
     property bool _guideHeld: false

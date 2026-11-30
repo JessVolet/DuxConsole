@@ -17,7 +17,7 @@ Item {
     property var iconsPadManager: null
     property var i18n: null
     property string layerName: "modal"
-    property int targetWindowId: -1
+    property string targetWindowId: ""
 
     readonly property bool isOpen: layerManager ? layerManager.isLayerActive(layerName) : false
     readonly property bool transformActive: isOpen || transition.progress > 0

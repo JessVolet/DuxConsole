@@ -85,17 +85,17 @@ TestCase {
     }
 
     function test_externalSelectionSyncsIndex() {
-        wm.windows = [entry(10), entry(20), entry(30)]
-        carousel.selectedWindowId = 30
-        compare(carousel.selectedWindow.id, 30)
+        wm.windows = [entry("10"), entry("20"), entry("30")]
+        carousel.selectedWindowId = "30"
+        compare(carousel.selectedWindow.id, "30")
         compare(carousel.focusZone.currentSubIndex, 2)
     }
 
     function test_cycleContinuesFromExternalSelection() {
-        wm.windows = [entry(10), entry(20), entry(30)]
-        carousel.selectedWindowId = 30
+        wm.windows = [entry("10"), entry("20"), entry("30")]
+        carousel.selectedWindowId = "30"
         compare(carousel.cycle(1), true)
-        compare(carousel.selectedWindowId, 10)
+        compare(carousel.selectedWindowId, "10")
         compare(carousel.focusZone.currentSubIndex, 0)
     }
 }

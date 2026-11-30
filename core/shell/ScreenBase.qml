@@ -15,6 +15,7 @@ Item {
     property var motionTokens: null
     property var windowManager: null
     property var windowIconProvider: null
+    property var controllerService: null
     property var mediaService: null
     property var audioService: null
     property var lyricsAdapter: null

@@ -100,7 +100,7 @@
     "volume": "Volume"
   },
   "windows": {
-    "unavailable": "Niri IPC unavailable",
+    "unavailable": "Compositor unavailable",
     "empty": "No open windows",
     "unknown_app": "Application",
     "workspace_prefix": "Workspace",
@@ -123,11 +123,10 @@
       "window_not_found": "The window is no longer available.",
       "monitor_unavailable": "The selected monitor is unavailable.",
       "workspace_unavailable": "The selected workspace is unavailable.",
-      "niri_socket_unavailable": "Niri IPC is unavailable.",
-      "command_socket_disconnected": "The Niri command connection was lost.",
-      "ipc_invalid_response": "Niri returned an invalid response.",
-      "ipc_rejected": "Niri could not complete the requested action.",
-      "ipc_unknown_response": "Niri returned an unknown response.",
+      "dconsole_unavailable": "dconsole is not running.",
+      "compositor_unavailable": "The compositor connection is unavailable.",
+      "compositor_backend_unavailable": "dconsole has no compositor backend for this session.",
+      "window_action_failed": "The compositor rejected the window action.",
       "unknown": "The window action could not be completed."
     }
   }

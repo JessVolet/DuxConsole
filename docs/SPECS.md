@@ -18,8 +18,8 @@ surfaces reserve their full shear displacement inside the declared bounds.
 
 ### Frontend (`DuxConsole` — Plugin Quickshell / DMS)
 - Responsabilidad exclusiva: interfaz gráfica, navegación por foco, animaciones, internacionalización y glifos.
-- Consume servicios nativos de DMS (`qs.Services`: `AudioService`, `BrightnessService`, `BluetoothService`, `NightModeService`, `PowerProfileWatcher`, `MprisController`, `NiriService`/`HyprlandService`).
-- Se comunica con el backend `dconsole` mediante cliente **Unix Socket** (`services/DconsoleBridge.qml`).
+- Consume servicios nativos de DMS (`qs.Services`: `AudioService`, `BrightnessService`, `BluetoothService`, `NightModeService`, `PowerProfileWatcher`, `MprisController`).
+- Se comunica con el backend `dconsole` mediante un único cliente **Unix Socket** (`services/DconsoleBridge.qml`), protocolo v1 con `id` y eventos por `topic`; el compositor, el mando, las sesiones, la biblioteca y las capturas vienen de ahí.
 
 ### Backend (`dconsole` — Binario único en Go: CLI + daemon `systemd --user`)
 - **Orquestador de InputPlumber** por D-Bus (`org.shadowblip.InputPlumber`):
@@ -69,14 +69,15 @@ Todos los archivos JSON se cargan con `Quickshell.Io.FileView` (`watchChanges: t
 
 ## 4. Contrato del Adaptador `WindowManager` (`services/WindowManager.qml`)
 
-- **Protocolo**: Niri IPC (`$NIRI_SOCKET`), compatible con `niri 26.04` mediante dos sockets separados (`eventSocket` con `"EventStream"` reactivo sin polling + `cmdSocket` serializado para `Outputs` y `Action`s). Reconexión automática cada `2000 ms` y estado `unavailable` cuando no hay socket.
-- **Modelo normalizado**: `windows` (`{ id, title, appId, appName, workspaceId, workspaceIndex, workspaceName, output, isFocused, isFloating, isFullscreen }`), `workspaces` (`{ id, idx, name, output, isActive, isFocused }`), `outputs` (`{ name, make, model, logicalWidth, logicalHeight }`). No expone PID a la UI.
-- **Acciones por ID explícito**: `focusWindow(id)`, `moveWindowToMonitor(id, output)`, `moveWindowToWorkspace(id, wsId)`, `toggleFullscreen(id)`, `closeWindow(id)`.
-- **Terminación de procesos**: no se ejecuta desde DuxConsole. El cierre de una ventana se solicita únicamente mediante Niri `CloseWindow`.
+- **Protocolo**: `dconsole` (`compositor.state`, `compositor.windows_changed`, `compositor.workspaces_changed`, `compositor.outputs_changed`). Sin sockets propios ni acceso directo a Niri/Hyprland; reconexión y estado `unavailable` los reporta el bridge.
+- **Modelo normalizado**: `windows` (`{ id, pid, title, appId, appName, workspaceId, workspaceIndex, workspaceName, output, isFocused, isFloating, isFullscreen, isActiveGame, gameId, region }`), `workspaces` (`{ id, index, name, output, isActive, isFocused }`), `outputs` (`{ name, make, model, logicalWidth, logicalHeight, x, y, scale }`). `id` y `workspaceId` son `string`.
+- **Acciones por ID explícito**: `focusWindow(id)`, `moveWindowToMonitor(id, output)`, `moveWindowToWorkspace(id, wsId)`, `toggleFullscreen(id)`, `closeWindow(id)`; se traducen a `window.focus`, `window.move_to_monitor`, `window.move_to_workspace`, `window.toggle_fullscreen` y `window.close`.
+- **Terminación de procesos**: no se ejecuta desde DuxConsole. `window.close` solo solicita el cierre al compositor.
+- **Backend `noop`**: deja el servicio `unavailable` y las listas vacías; la UI muestra el estado vacío, nunca datos de otro backend.
 
 ---
 
-## 4. Contrato Visual y Primitivas
+## 5. Contrato Visual y Primitivas
 
 - **Composición del Overlay y Política de Superficies (`Bg.qml` + `StyleTokens.qml`)**:
   - `Bg.qml` es el **único** componente con transparencia global (`StyleTokens.scrimColor()`, configurable vía `theme.scrimOpacity`, default `0.58`) para mantener visible el juego/escritorio detrás.
@@ -90,7 +91,7 @@ Todos los archivos JSON se cargan con `Quickshell.Io.FileView` (`watchChanges: t
 
 ---
 
-## 4. Mapa de Directorios
+## 6. Mapa de Directorios
 
 ```text
 DuxConsole/

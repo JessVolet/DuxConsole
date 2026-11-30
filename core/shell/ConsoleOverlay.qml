@@ -91,8 +91,14 @@ PanelWindow {
         overlayActive: overlay.active
     }
 
+    ControllerService {
+        id: controllerService
+        bridge: dconsoleBridge
+    }
+
     WindowManager {
         id: windowManager
+        bridge: dconsoleBridge
     }
 
     WindowIconProvider {
@@ -117,6 +123,7 @@ PanelWindow {
 
     InputManager {
         id: inputManager
+        controllerService: controllerService
         onTriggered: (action, payload) => {
             if (!overlay.active)
                 return
@@ -171,7 +178,8 @@ PanelWindow {
                 screens: screenRegistry.visibleScreens
                 currentIndex: slideManager.currentVisibleIndex
                 tabControlsEnabled: layerManager.topLayer === "dashboard"
-                gamepadConnected: dconsoleBridge.connected && inputManager.activeDevice !== "keyboard"
+                gamepadConnected: controllerService.padConnected
+                gamepadBattery: controllerService.hasBattery ? controllerService.batteryCapacity / 100 : -1
                 onSlideRequested: slideId => {
                     if (layerManager.topLayer === "dashboard")
                         slideManager.select(slideId)
@@ -197,6 +205,7 @@ PanelWindow {
                 motionTokens: motionTokens
                 windowManager: windowManager
                 windowIconProvider: windowIconProvider
+                controllerService: controllerService
                 mediaService: mediaService
                 audioService: audioService
                 lyricsAdapter: lyricsAdapter

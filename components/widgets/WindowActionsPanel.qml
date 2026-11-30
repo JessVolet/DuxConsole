@@ -16,13 +16,13 @@ Column {
     property var motionTokens: null
     property var i18n: null
     property string layerName: "modal"
-    property int targetWindowId: -1
+    property string targetWindowId: ""
     property bool open: false
     property bool contentReady: false
     // Available content height inside the modal surface; 0 means unbounded.
     property real availableHeight: 0
 
-    property int lockedWindowId: -1
+    property string lockedWindowId: ""
     property string viewMode: "main"
     property string statusMessage: ""
 
@@ -352,7 +352,7 @@ Column {
                             enabled: wsZone.enabled
                             styleTokens: panel.styleTokens
                             motionTokens: panel.motionTokens
-                            label: panel.tr("windows.workspace_prefix", "Workspace") + " " + wsZone.modelData.idx
+                            label: panel.tr("windows.workspace_prefix", "Workspace") + " " + wsZone.modelData.index
                                    + (wsZone.modelData.name ? " · " + wsZone.modelData.name : "")
                                    + (wsZone.modelData.output ? " [" + wsZone.modelData.output + "]" : "")
                                    + (wsZone.isCurrent ? " (" + panel.tr("windows.current", "current") + ")" : "")

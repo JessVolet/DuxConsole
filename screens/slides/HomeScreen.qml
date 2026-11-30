@@ -13,7 +13,7 @@ ScreenBase {
     screenId: "home"
     title: root.tr("nav.home", "Home")
 
-    property int modalTargetWindowId: -1
+    property string modalTargetWindowId: ""
     property string ipcErrorNotice: ""
     readonly property bool compactLayout: width < 900 || height < 520
     readonly property real heroScale: Math.max(0.48, Math.min(0.75, width / 1920, height / 870))
@@ -62,7 +62,7 @@ ScreenBase {
     }
 
     function focusAndClose(winId) {
-        if (winId < 0 || !root.windowManager)
+        if (!winId || !root.windowManager)
             return
         root.ipcErrorNotice = ""
         root.windowManager.focusWindow(winId, (ok, err) => {
@@ -74,7 +74,7 @@ ScreenBase {
     }
 
     function openWindowOptions(winId) {
-        if (winId < 0)
+        if (!winId)
             return
         root.ipcErrorNotice = ""
         root.modalTargetWindowId = winId

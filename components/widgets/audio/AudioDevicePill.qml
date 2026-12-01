@@ -18,6 +18,7 @@ Rectangle {
     color: active
         ? (styleTokens ? styleTokens.m3Primary : Theme.primary)
         : (styleTokens ? styleTokens.m3SurfaceContainer : Theme.surfaceContainer)
+    clip: true
     border.width: focused && !active ? 2 : 0
     border.color: styleTokens ? styleTokens.m3Primary : Theme.primary
     Accessible.role: Accessible.RadioButton
@@ -28,6 +29,8 @@ Rectangle {
     StyledText {
         id: label
         anchors.centerIn: parent
+        width: Math.max(0, pill.width - Theme.spacingL * 2)
+        horizontalAlignment: Text.AlignHCenter
         text: pill.text
         font.pixelSize: Theme.fontSizeMedium
         font.weight: pill.active ? Font.Bold : Font.Medium

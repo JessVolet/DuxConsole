@@ -52,6 +52,16 @@ Item {
         return i18n ? i18n.t(key, fallback) : fallback
     }
 
+    function shortLabel(title) {
+        let value = String(title ?? "")
+        for (const suffix of [" Analog Stereo", " Digital Stereo", " Sound Card",
+                              " Surround", " Stereo", " Sink", " Source"]) {
+            if (value.endsWith(suffix))
+                value = value.slice(0, -suffix.length)
+        }
+        return value
+    }
+
     function sync() {
         if (!model.some(target => target.key === selectedKey))
             selectedKey = (activeTarget ?? model[0])?.key ?? ""
@@ -148,9 +158,10 @@ Item {
 
                 readonly property bool isSelected: selector.selectedKey === (modelData?.key ?? "")
 
-                width: Math.min(implicitWidth, strip.width * 0.42)
+                width: Math.max(88, Math.min(implicitWidth,
+                    (strip.width - Theme.spacingS * 2) / 3))
                 height: 36
-                text: modelData?.title ?? ""
+                text: selector.shortLabel(modelData?.title)
                 active: modelData?.active === true
                 focused: zone.active && isSelected
                 styleTokens: selector.styleTokens

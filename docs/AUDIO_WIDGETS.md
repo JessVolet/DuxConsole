@@ -31,9 +31,10 @@
 
 The composition follows the reference layout:
 
-- Edge modules, centre clear: knob top-left (150 px), application strip
-  bottom-left, mini player top-right (480×112), outputs and inputs below it
-  (480×96). No in-screen header: the top bar already names the tab.
+- Edge modules, centre clear: knob top-left (180 px), application strip
+  bottom-left (820×190), mini player top-right (480×112) and outputs/inputs
+  stacked bottom-right (576×115). Only the player occupies the top edge.
+- No in-screen header: the top bar already names the tab.
 - D-pad changes module through explicit `navUp`/`navDown`/`navLeft`/`navRight`
   links between the four zones; spatial guessing is not relied on.
 - Inside a module LT/RT cycles its options: applications, output devices,
@@ -42,7 +43,8 @@ The composition follows the reference layout:
   pill. The application strip is the default focus; cards show icon, volume,
   name and a 4 px bar, with border/tonal fill on the selection.
 - Outputs and inputs use pills: active filled with `primary`/`onPrimary`,
-  pending LT/RT selection outlined.
+  pending LT/RT selection outlined. Each header shows the Y options glyph and
+  the full active device name; pill labels elide and use a shortened name.
 - Opening the mini player pushes `media-player` through `mediaExpandRequested`.
 - Fixed sizes are authored at 1600×860 and `ScreenBase` scales them down.
 - The media card adds a `sound-media` zone. While it or the media modal holds

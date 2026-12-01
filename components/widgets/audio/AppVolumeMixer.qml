@@ -121,9 +121,9 @@ Item {
 
                 readonly property bool isSelected: widget.selectedKey === (modelData?.key ?? "")
 
-                width: Math.max(104, Math.min(132,
+                width: Math.max(120, Math.min(158,
                     (strip.width - Theme.spacingS * 3) / 4))
-                height: Math.min(strip.height, 112)
+                height: Math.min(strip.height, 125)
                 itemData: modelData
                 selected: isSelected
                 focused: zone.active && isSelected

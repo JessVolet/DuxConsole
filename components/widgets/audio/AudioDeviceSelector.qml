@@ -5,6 +5,7 @@ import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets as DCommon
 import "../../../core/interaction"
+import "../../primitives/glyphs"
 
 // Output/input device selector. The active device fills its pill; LT/RT moves
 // the pending selection and A activates it. Y opens supported options.
@@ -92,7 +93,8 @@ Item {
         }
 
         StyledText {
-            width: Math.max(0, parent.width - 20 - value.width - Theme.spacingM * 2)
+            width: Math.max(0, parent.width - 20 - value.width
+                - (optionsGlyph.visible ? optionsGlyph.width : 0) - Theme.spacingM * 3)
             text: selector.headerTitle
             font.pixelSize: Theme.fontSizeLarge
             font.weight: Font.Bold
@@ -107,6 +109,19 @@ Item {
             text: selector.headerValue
             font.pixelSize: Theme.fontSizeMedium
             color: selector.styleTokens ? selector.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
+        }
+
+        InputGlyph {
+            id: optionsGlyph
+            anchors.verticalCenter: parent.verticalCenter
+            visible: selector.iconsPadManager !== null
+            action: "I.Options"
+            iconsPadManager: selector.iconsPadManager
+            styleTokens: selector.styleTokens
+            iconSize: 14
+            keyHeight: 18
+            badge: true
+            badgeSize: 18
         }
     }
 

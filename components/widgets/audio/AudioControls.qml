@@ -30,8 +30,11 @@ Item {
     readonly property var activeOutput: (audioService?.outputs ?? []).find(target => target.active) ?? null
     readonly property var activeInput: (audioService?.inputs ?? []).find(target => target.active) ?? null
 
-    readonly property real knobSize: 150
-    readonly property real deviceWidth: Math.min(480, Math.max(360, width * 0.32))
+    readonly property real knobSize: 180
+    readonly property real deviceWidth: Math.min(576, Math.max(420, width * 0.36))
+    readonly property real deviceHeight: 115
+    readonly property real appsWidth: Math.min(820, Math.max(560, width * 0.52))
+    readonly property real appsHeight: 190
 
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
@@ -64,8 +67,8 @@ Item {
         id: knobPanel
         anchors.left: parent.left
         anchors.top: parent.top
-        width: 300
-        height: 210
+        width: 360
+        height: 250
         padding: Theme.spacingL
         styleTokens: controls.styleTokens
 
@@ -141,8 +144,8 @@ Item {
         id: appsPanel
         anchors.left: parent.left
         anchors.bottom: parent.bottom
-        width: Math.min(720, Math.max(460, parent.width * 0.46))
-        height: 165
+        width: controls.appsWidth
+        height: controls.appsHeight
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 
@@ -164,7 +167,7 @@ Item {
         id: mediaCard
         anchors.right: parent.right
         anchors.top: parent.top
-        width: controls.deviceWidth
+        width: 480
         height: 112
         hiddenVisual: controls.mediaTransformActive
         zoneId: "sound-media"
@@ -182,10 +185,10 @@ Item {
     AudioPanel {
         id: outputsPanel
         anchors.right: parent.right
-        anchors.top: mediaCard.bottom
-        anchors.topMargin: Theme.spacingM
+        anchors.bottom: inputsPanel.top
+        anchors.bottomMargin: Theme.spacingM
         width: controls.deviceWidth
-        height: 96
+        height: controls.deviceHeight
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 
@@ -205,10 +208,9 @@ Item {
     AudioPanel {
         id: inputsPanel
         anchors.right: parent.right
-        anchors.top: outputsPanel.bottom
-        anchors.topMargin: Theme.spacingM
+        anchors.bottom: parent.bottom
         width: controls.deviceWidth
-        height: 96
+        height: controls.deviceHeight
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 

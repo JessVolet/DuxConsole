@@ -47,7 +47,7 @@ core/                  ──▶ (NUNCA importa components/, screens/ ni service
 - Antes de cerrar cualquier tarea:
   1. Validar sintaxis de todos los `.json` (`inputconfig.json`, `iconsconfig.json`, `uiconfig.json`, `plugin.json`, `locales/*.json`).
   2. Ejecutar `scripts/qmllint.sh`: genera el árbol `qs.*` desde el repo y exige `0` warnings. No se acepta “warnings externos” como excusa.
-  3. Ejecutar la suite QML (baseline actual: 107 tests).
+  3. Suite rápida durante el trabajo (`-input tests/motion`: servicios y lógica) y suite completa al cerrar el módulo (`-input tests`: incluye `tests/ui`, transformaciones y modales). Evitar esperas fijas: usar `tryVerify`/`tryCompare`.
 - Mantener `docs/ROADMAP.md` y `docs/ARCHITECTURE.md` actualizados cuando se complete o agregue un módulo.
 - Al terminar cada modificación, realizar un commit convencional en git a nombre de `JoseV. <contact@jessvega.me>`.
 

@@ -180,7 +180,7 @@ TestCase {
     function init() {
         layers.reset()
         nav.ensureFocus("dashboard")
-        wait(120)
+        tryVerify(() => !winModal.transformActive && !mediaModal.transformActive)
     }
 
     function test_windowOptionsMorphLocksIdAndRestoresFocus() {
@@ -189,12 +189,12 @@ TestCase {
         verify(winModal.transformActive)
         // Changing targetWindowId during transition must not change lockedWindowId
         winModal.targetWindowId = "20"
-        wait(140)
+        const optionsPanel = findChild(winModal, "window-actions-panel")
+        tryVerify(() => optionsPanel !== null && optionsPanel.contentReady)
         verify(layers.activeZone !== null)
         compare(layers.activeZone.layerName, "modal")
         // Disappearing window shows safe empty state without crashing
         fakeWindowManager.windows = []
-        wait(20)
         // Closing with pop restores exact origin focus to MediaPlayerCard
         layers.pop()
         tryCompare(layers, "topLayer", "dashboard")
@@ -214,23 +214,22 @@ TestCase {
         fakeWindowManager.workspaces = many
         layers.push("modal")
         verify(winModal.transformActive)
-        wait(160)
         const panel = findChild(winModal, "window-actions-panel")
         verify(panel)
+        tryVerify(() => panel.contentReady)
         panel._switchView("workspaces")
-        wait(80)
+        tryVerify(() => panel.viewMode === "workspaces")
         const viewport = findChild(panel, "window-actions-viewport")
         verify(viewport)
-        verify(panel.availableHeight > 0)
+        tryVerify(() => panel.availableHeight > 0
+            && viewport.contentHeight > viewport.height
+            && findChild(panel, "win-ws-29") !== null)
         verify(panel.implicitHeight <= panel.availableHeight + 1)
-        verify(viewport.contentHeight > viewport.height)
         const last = findChild(panel, "win-ws-29")
-        verify(last)
         verify(last.requestZoneFocus())
-        wait(40)
         const pos = last.mapToItem(viewport.contentItem, 0, 0)
-        verify(pos.y >= viewport.contentY - 1)
-        verify(pos.y + last.height <= viewport.contentY + viewport.height + 1)
+        tryVerify(() => pos.y >= viewport.contentY - 1
+            && pos.y + last.height <= viewport.contentY + viewport.height + 1)
         layers.pop()
         tryVerify(() => !winModal.transformActive)
         fakeWindowManager.workspaces = [{ id: "1", index: 1, name: "Main", output: "DP-1" }]
@@ -243,8 +242,7 @@ TestCase {
         // Mini card stays mounted (visible: true) while visually hidden (opacity: 0)
         verify(miniMedia.visible)
         compare(miniMedia.opacity, 0)
-        wait(140)
-        compare(layers.activeZone.layerName, "media-player")
+        tryVerify(() => layers.activeZone !== null && layers.activeZone.layerName === "media-player")
         layers.pop()
         tryCompare(layers, "topLayer", "dashboard")
         tryCompare(layers, "activeZone", miniMedia.focusZone)

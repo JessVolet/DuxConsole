@@ -9,7 +9,7 @@ Tasks are tracked in `tasks/todo.md`; contracts are in `docs/AUDIO_WIDGETS.md`.
 
 Deliver three independent public widgets and an independent controller:
 
-- `AppVolumeMixer`: vertical app-volume carousel, up to five unique visible
+- `AudioAppCarousel` / `AudioAppTile`: horizontal app carousel over CarouselView
   cards: two before, selected center, two after. Fewer applications produce
   fewer cards, never duplicated padding cards. Selecting a card chooses the
   volume/mute target; this is a mixer, not an application launcher.
@@ -45,7 +45,7 @@ current design system, locales, input configuration and motion/style tokens.
 | --- | --- |
 | `services/AudioControlService.qml` | Wrap DMS audio, normalize reactive app/output/input models, activate devices, route volume/mute requests by explicit key |
 | `services/AudioDevicePreferences.qml` | Independent multiple input/output pins, stable ordering and persistence through DMS plugin state |
-| `components/widgets/audio/AppVolumeMixer.qml` | Vertical app-volume browsing and selected-target publication |
+| `components/widgets/audio/AudioAppCarousel.qml` | Horizontal app browsing and selected-target publication |
 | `components/widgets/audio/AudioOutputSelector.qml` | Independent public output widget |
 | `components/widgets/audio/AudioInputSelector.qml` | Independent public input widget |
 | `components/widgets/audio/AudioDeviceCarousel.qml` | Internal common presentation, not one public widget with an input/output mode switch |

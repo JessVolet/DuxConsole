@@ -3,6 +3,7 @@ import QtQuick
 import QtTest
 import "../../services"
 import "../../components/widgets/audio"
+import "../../components/widgets"
 import "../../core/interaction"
 
 TestCase {
@@ -91,10 +92,10 @@ TestCase {
         navigationManager: navigation
         styleTokens: style
     }
-    AudioNowPlaying {
+    MediaPlayerCard {
         id: player
-        width: 480
-        height: 132
+        width: 360
+        height: 104
         mediaService: media
         layerManager: layers
         navigationManager: navigation

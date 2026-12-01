@@ -94,7 +94,8 @@ Item {
 
         StyledText {
             width: Math.max(0, parent.width - 20 - value.width
-                - (optionsGlyph.visible ? optionsGlyph.width : 0) - Theme.spacingM * 3)
+                - (counter.visible ? counter.width : 0)
+                - (optionsGlyph.visible ? optionsGlyph.width : 0) - Theme.spacingM * 4)
             text: selector.headerTitle
             font.pixelSize: Theme.fontSizeLarge
             font.weight: Font.Bold
@@ -108,6 +109,15 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: selector.headerValue
             font.pixelSize: Theme.fontSizeMedium
+            color: selector.styleTokens ? selector.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
+        }
+
+        StyledText {
+            id: counter
+            anchors.verticalCenter: parent.verticalCenter
+            visible: selector.model.length > 3
+            text: (selector.selectedIndex + 1) + "/" + selector.model.length
+            font.pixelSize: Theme.fontSizeSmall
             color: selector.styleTokens ? selector.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
         }
 
@@ -173,8 +183,8 @@ Item {
 
                 readonly property bool isSelected: selector.selectedKey === (modelData?.key ?? "")
 
-                width: Math.max(88, Math.min(implicitWidth,
-                    (strip.width - Theme.spacingS * 2) / 3))
+                width: Math.max(96, Math.min(implicitWidth,
+                    (strip.width - Theme.spacingS * 2) / 2.8))
                 height: 36
                 text: selector.shortLabel(modelData?.title)
                 active: modelData?.active === true

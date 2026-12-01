@@ -167,8 +167,8 @@ Item {
         id: mediaCard
         anchors.right: parent.right
         anchors.top: parent.top
-        width: 480
-        height: 112
+        width: controls.deviceWidth
+        height: controls.deviceHeight
         hiddenVisual: controls.mediaTransformActive
         zoneId: "sound-media"
         layerName: controls.layerName

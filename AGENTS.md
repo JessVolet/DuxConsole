@@ -44,10 +44,29 @@ core/                  ──▶ (NUNCA importa components/, screens/ ni service
 
 ## 5. Flujo de Trabajo y Validación Obligatoria
 
+### 5.1 Reglas de ejecución de tests (duras)
+
+- **Prohibido ejecutar tests durante el desarrollo de un módulo.** Mientras se
+  trabaja solo se permite `scripts/qmllint.sh`; no abre ventanas ni toca el
+  escritorio.
+- Los tests se ejecutan **una sola vez al cerrar el módulo**, nunca en cada
+  iteración, nunca en bucles de reintento y nunca “para ver si ya pasó”.
+- **Toda ejecución de `qmltestrunner` debe ser con `QT_QPA_PLATFORM=offscreen`**
+  (`QT_QPA_PLATFORMTHEME=` y `QT_QUICK_CONTROLS_STYLE=Basic`). Sin eso abre
+  ventanas reales sobre el escritorio del usuario: está prohibido.
+- Usar siempre `scripts/run-tests.sh fast|full`; no invocar `qmltestrunner`
+  directamente. El script fuerza `offscreen`.
+- `tests/motion` es la suite rápida. `tests/ui` monta transformaciones y
+  modales y se ejecuta solo al cerrar módulo o si el cambio toca esa suite.
+- Un fallo intermitente no se reintenta hasta que pase: se corrige la espera
+  (`tryVerify`/`tryCompare`) o se reporta como flaky.
+
+### 5.2 Cierre de tarea
+
 - Antes de cerrar cualquier tarea:
   1. Validar sintaxis de todos los `.json` (`inputconfig.json`, `iconsconfig.json`, `uiconfig.json`, `plugin.json`, `locales/*.json`).
   2. Ejecutar `scripts/qmllint.sh`: genera el árbol `qs.*` desde el repo y exige `0` warnings. No se acepta “warnings externos” como excusa.
-  3. Suite rápida durante el trabajo (`-input tests/motion`: servicios y lógica) y suite completa al cerrar el módulo (`-input tests`: incluye `tests/ui`, transformaciones y modales). Evitar esperas fijas: usar `tryVerify`/`tryCompare`.
+  3. Ejecutar `scripts/run-tests.sh fast` (o `full` si el cambio toca `tests/ui`) una sola vez.
 - Mantener `docs/ROADMAP.md` y `docs/ARCHITECTURE.md` actualizados cuando se complete o agregue un módulo.
 - Al terminar cada modificación, realizar un commit convencional en git a nombre de `JoseV. <contact@jessvega.me>`.
 

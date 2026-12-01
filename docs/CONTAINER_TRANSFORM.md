@@ -84,12 +84,8 @@ made from geometry tests alone.
 ## Verification
 
 ```sh
-QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= QT_QUICK_CONTROLS_STYLE=Basic \
-  /usr/lib64/qt6/bin/qmltestrunner -import tests/support -input tests/ui
-
-# Full suite at module close
-QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= QT_QUICK_CONTROLS_STYLE=Basic \
-  /usr/lib64/qt6/bin/qmltestrunner -import tests/support -input tests
+scripts/run-tests.sh fast   # tests/motion
+scripts/run-tests.sh full   # tests/motion + tests/ui, module close only
 ```
 
 Tests cover all four viewport corners, exact anchor coordinates during motion,

@@ -165,8 +165,7 @@ isolation, selected versus active devices, persistence/order of multiple pins,
 routing. Service and composition tests inject a fake backend and Theme.
 
 ```sh
-QT_QPA_PLATFORM=offscreen QT_QPA_PLATFORMTHEME= QT_QUICK_CONTROLS_STYLE=Basic \
-  /usr/lib64/qt6/bin/qmltestrunner -import tests/support -input tests/motion
+scripts/run-tests.sh fast
 ```
 
 Actual DMS audio/hotplug and physical-stick acceptance remain manual checks.

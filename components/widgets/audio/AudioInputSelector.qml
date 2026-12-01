@@ -1,9 +1,9 @@
 import QtQuick
 
-AudioTargetList {
+AudioDeviceSelector {
     property var audioService: null
     model: audioService?.inputs ?? []
-    title: tr("audio.inputs", "Input devices")
     zoneId: "audio-inputs"
     iconKind: "input"
+    sectionTitle: tr("audio.inputs", "Input devices")
 }

@@ -1,32 +1,30 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
-import QtQuick.Effects
 import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets as DCommon
 import "../../../core/interaction"
-import "../../primitives/surfaces"
+import "../../primitives/media"
 
-// Stretched now-playing card for the Sound tab. It is intentionally separate
-// from Home's MediaPlayerCard so each screen can evolve without sharing limits.
-SlantedSurface {
+// Compact now-playing card for the Sound screen. X expands the full player;
+// A toggles playback and LT/RT skip tracks.
+Item {
     id: card
 
     property var mediaService: null
     property var iconsPadManager: null
     property var layerManager: null
     property var navigationManager: null
+    property var styleTokens: null
+    property var motionTokens: null
     property var i18n: null
     property string zoneId: "sound-media"
     property string layerName: "dashboard"
     property bool defaultFocus: false
     property bool hiddenVisual: false
-    opacity: hiddenVisual ? 0 : 1
 
     readonly property alias focusZone: zone
-
-    signal expandRequested()
-
     readonly property bool hasPlayer: Boolean(mediaService?.hasPlayer)
     readonly property bool isPlaying: Boolean(mediaService?.isPlaying)
     readonly property string trackTitle: mediaService?.title || tr("media.idle_body", "No active media player")
@@ -43,14 +41,20 @@ SlantedSurface {
             : (mediaService.identity || tr("media.idle_subtitle", "MPRIS"))
     }
 
+    signal expandRequested()
+
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
     }
 
-    contained: true
-    contentPadding: Theme.spacingM
-    focused: zone.active
-    implicitHeight: 132
+    implicitHeight: 112
+    opacity: hiddenVisual ? 0 : 1
+
+    Rectangle {
+        anchors.fill: parent
+        radius: 20
+        color: card.styleTokens ? card.styleTokens.m3SurfaceLow : Theme.surfaceContainerLow
+    }
 
     FocusZone {
         id: zone
@@ -61,12 +65,22 @@ SlantedSurface {
         navigationManager: card.navigationManager
         defaultFocus: card.defaultFocus
         showFocusRing: false
-        ringRadius: card.radius
+        subItemCount: card.hasPlayer ? 2 : 0
         actionHints: [
-            { action: "I.Action", labelKey: "media.expand", fallback: "Open player" }
+            { action: "I.Action", labelKey: "media.expand", fallback: "Open player" },
+            { action: "I.Accept", labelKey: card.isPlaying ? "media.pause" : "media.play", fallback: card.isPlaying ? "Pause" : "Play" },
+            { action: "I.ActionOption.L", labelKey: "media.prev", fallback: "Previous" },
+            { action: "I.ActionOption.R", labelKey: "media.next", fallback: "Next" }
         ]
 
+        onActivated: card.mediaService?.togglePlaying()
         onSecondaryTriggered: card.expandRequested()
+        onSubItemCycled: (index, delta) => {
+            if (delta < 0)
+                card.mediaService?.previous()
+            else
+                card.mediaService?.next()
+        }
 
         TapHandler {
             enabled: !zone.inert
@@ -78,70 +92,100 @@ SlantedSurface {
     }
 
     Row {
-        anchors.fill: parent
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.top: parent.top
+        anchors.margins: Theme.spacingM
         spacing: Theme.spacingM
 
-        SlantedImage {
-            id: art
+        MediaImage {
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.min(parent.height, 96)
-            height: width
+            width: 56
+            height: 56
+            aspectRatio: 1
+            radius: 12
             source: card.mediaService?.artUrl ?? ""
             fillMode: Image.PreserveAspectCrop
-            showGradientOverlay: false
             styleTokens: card.styleTokens
             motionTokens: card.motionTokens
 
             DCommon.DIcon {
                 anchors.centerIn: parent
-                visible: !art.hasImage
-                name: card.iconsPadManager && typeof card.iconsPadManager.resolveUiName === "function" ? card.iconsPadManager.resolveUiName("music_note") : ""
-                size: Math.round(Theme.fontSizeXXLarge)
-                color: card.styleTokens ? card.styleTokens.onSurfaceColor("card") : (Theme.surfaceVariantText ?? "#9CA3AF")
+                visible: parent.source.toString() === ""
+                name: card.iconsPadManager ? card.iconsPadManager.resolveUiName("music_note") : ""
+                size: 22
+                color: card.styleTokens ? card.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
             }
         }
 
         Column {
+            width: Math.max(0, parent.width - 56 - controls.width - Theme.spacingM * 2)
             anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - art.width - playIcon.width - Theme.spacingM * 2)
-            spacing: 4
+            spacing: 2
 
             StyledText {
                 width: parent.width
                 text: card.trackTitle
-                font.pixelSize: Theme.fontSizeLarge
+                font.pixelSize: Theme.fontSizeMedium
                 font.weight: Font.Bold
+                color: card.styleTokens ? card.styleTokens.m3OnSurface : Theme.onSurface
                 elide: Text.ElideRight
-                color: card.styleTokens ? card.styleTokens.onSurfaceColor("card") : Theme.surfaceText
+                maximumLineCount: 1
             }
 
             StyledText {
                 width: parent.width
                 text: card.trackSubtitle
                 font.pixelSize: Theme.fontSizeSmall
+                color: card.styleTokens ? card.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
                 elide: Text.ElideRight
-                color: card.styleTokens
-                       ? Qt.alpha(card.styleTokens.onSurfaceColor("card"), 0.78)
-                       : Theme.surfaceVariantText
+                maximumLineCount: 1
             }
         }
 
-        Image {
-            id: playIcon
+        Row {
+            id: controls
             anchors.verticalCenter: parent.verticalCenter
-            width: 22
-            height: 22
-            opacity: card.hasPlayer ? 0.85 : 0.35
-            source: Qt.resolvedUrl("../../../assets/icons/media/" + (card.isPlaying ? "pause.svg" : "play_arrow.svg"))
-            sourceSize: Qt.size(44, 44)
-            fillMode: Image.PreserveAspectFit
-            layer.enabled: true
-            layer.effect: MultiEffect {
-                colorization: 1.0
-                colorizationColor: card.styleTokens
-                                   ? card.styleTokens.onSurfaceColor("card")
-                                   : Theme.surfaceText
+            spacing: Theme.spacingXS
+
+            TransportButton {
+                iconName: card.iconsPadManager?.resolveUiName("media_prev") ?? ""
+                enabled: card.hasPlayer && card.mediaService?.canGoPrevious === true
+                styleTokens: card.styleTokens
+                onClicked: card.mediaService?.previous()
             }
+
+            TransportButton {
+                iconName: card.iconsPadManager?.resolveUiName(card.isPlaying ? "media_pause" : "media_play") ?? ""
+                enabled: card.hasPlayer && card.mediaService?.canTogglePlaying === true
+                styleTokens: card.styleTokens
+                primary: true
+                onClicked: card.mediaService?.togglePlaying()
+            }
+
+            TransportButton {
+                iconName: card.iconsPadManager?.resolveUiName("media_next") ?? ""
+                enabled: card.hasPlayer && card.mediaService?.canGoNext === true
+                styleTokens: card.styleTokens
+                onClicked: card.mediaService?.next()
+            }
+        }
+    }
+
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        anchors.margins: Theme.spacingM
+        height: 4
+        radius: 2
+        color: card.styleTokens ? card.styleTokens.m3OutlineVariant : Theme.outlineVariant
+
+        Rectangle {
+            width: parent.width * Math.max(0, Math.min(1, card.mediaService?.progress ?? 0))
+            height: parent.height
+            radius: 2
+            color: card.styleTokens ? card.styleTokens.m3Primary : Theme.primary
         }
     }
 }

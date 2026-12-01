@@ -638,6 +638,13 @@
     "capture": "photo_camera",
     "cloud_upload": "cloud_upload",
     "cloud_done": "cloud_done",
-    "cloud_off": "cloud_off"
+    "cloud_off": "cloud_off",
+    "sound_output": "speaker",
+    "sound_input": "mic",
+    "media_prev": "skip_previous",
+    "media_next": "skip_next",
+    "media_play": "play_arrow",
+    "media_pause": "pause",
+    "apps": "apps"
   }
 }

@@ -121,7 +121,7 @@ Item {
 
                 readonly property bool isSelected: widget.selectedKey === (modelData?.key ?? "")
 
-                width: Math.max(110, Math.min(170,
+                width: Math.max(104, Math.min(132,
                     (strip.width - Theme.spacingS * 3) / 4))
                 height: Math.min(strip.height, 112)
                 itemData: modelData

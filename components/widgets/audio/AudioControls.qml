@@ -6,9 +6,8 @@ import qs.Widgets
 import ".."
 import "../../primitives/buttons"
 
-// Sound composition: knob + app strip on the left, player and devices on the
-// right. Data and hardware stay in AudioControlService; this file only wires
-// widgets, focus zones and the right-stick knob.
+// Compact Sound HUD. Modules hug the edges so the centre stays clear over the
+// game; data and hardware stay in AudioControlService.
 Item {
     id: controls
 
@@ -31,6 +30,9 @@ Item {
     readonly property var activeOutput: (audioService?.outputs ?? []).find(target => target.active) ?? null
     readonly property var activeInput: (audioService?.inputs ?? []).find(target => target.active) ?? null
 
+    readonly property real knobWidth: Math.min(190, Math.max(150, width * 0.12))
+    readonly property real deviceWidth: Math.min(560, Math.max(380, width * 0.35))
+
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
     }
@@ -45,167 +47,169 @@ Item {
             connectWidget(widget)
     }
 
-    Row {
-        id: layout
-        anchors.fill: parent
-        spacing: Theme.spacingL
+    AudioPanel {
+        id: knobPanel
+        anchors.left: parent.left
+        anchors.top: parent.top
+        width: Math.min(380, Math.max(320, parent.width * 0.24))
+        height: controls.knobWidth + Theme.spacingXL * 2 + Theme.spacingM
+        padding: Theme.spacingXL
+        styleTokens: controls.styleTokens
 
-        Column {
-            width: Math.round(parent.width * 0.44)
-            height: parent.height
+        Row {
+            anchors.fill: parent
             spacing: Theme.spacingL
 
-            AudioPanel {
-                width: parent.width
-                height: Math.round(parent.height * 0.58)
-                padding: Theme.spacingXL
+            AngularVolumeKnob {
+                id: knob
+                anchors.verticalCenter: parent.verticalCenter
+                width: controls.knobWidth
+                height: width
+                value: controls.focusedTarget?.volume ?? 0
+                maximum: controls.focusedTarget?.maxVolume ?? 1
+                muted: controls.focusedTarget?.muted ?? false
+                targetKey: controls.focusedTarget?.key ?? ""
+                caption: controls.focusedTarget?.title ?? ""
+                label: controls.tr("audio.volume", "Volume")
+                mutedText: controls.tr("audio.muted", "Muted")
+                inputConfig: controls.inputManager?.config?.analog?.right ?? null
+                enabled: controls.visible && controls.focusedTarget !== null && Boolean(controls.focusedTarget.canSetVolume)
                 styleTokens: controls.styleTokens
-
-                Row {
-                    anchors.fill: parent
-                    spacing: Theme.spacingL
-
-                    AngularVolumeKnob {
-                        id: knob
-                        width: Math.min(parent.height, parent.width * 0.58)
-                        height: width
-                        value: controls.focusedTarget?.volume ?? 0
-                        maximum: controls.focusedTarget?.maxVolume ?? 1
-                        muted: controls.focusedTarget?.muted ?? false
-                        targetKey: controls.focusedTarget?.key ?? ""
-                        caption: controls.focusedTarget?.title ?? ""
-                        label: controls.tr("audio.volume", "Volume")
-                        mutedText: controls.tr("audio.muted", "Muted")
-                        inputConfig: controls.inputManager?.config?.analog?.right ?? null
-                        enabled: controls.visible && controls.focusedTarget !== null && Boolean(controls.focusedTarget.canSetVolume)
-                        styleTokens: controls.styleTokens
-                        onValueRequested: value => controls.audioService?.setVolume(targetKey, value)
-                        onMuteToggleRequested: {
-                            if (controls.focusedTarget)
-                                controls.audioService?.setMuted(targetKey, !controls.focusedTarget.muted)
-                        }
-                    }
-
-                    Column {
-                        width: Math.max(0, parent.width - knob.width - Theme.spacingL)
-                        anchors.verticalCenter: parent.verticalCenter
-                        spacing: Theme.spacingM
-
-                        StyledText {
-                            width: parent.width
-                            text: controls.focusedTarget?.title
-                                ?? controls.tr("audio.select_target", "Select an audio target")
-                            font.pixelSize: Theme.fontSizeXLarge
-                            font.weight: Font.Bold
-                            color: controls.styleTokens ? controls.styleTokens.m3OnSurface : Theme.onSurface
-                            elide: Text.ElideRight
-                            maximumLineCount: 2
-                            wrapMode: Text.Wrap
-                        }
-
-                        StyledText {
-                            width: parent.width
-                            text: controls.audioService?.error
-                                ? controls.tr("audio.operation_failed", "Audio operation failed")
-                                : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
-                            font.pixelSize: Theme.fontSizeSmall
-                            color: controls.styleTokens ? controls.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
-                            wrapMode: Text.Wrap
-                        }
-
-                        ActionPill {
-                            glyphAction: "I.PressStick.R"
-                            iconsPadManager: controls.iconsPadManager
-                            styleTokens: controls.styleTokens
-                            text: knob.muted
-                                ? controls.tr("audio.unmute", "Unmute")
-                                : controls.tr("audio.mute", "Mute")
-                            enabled: knob.enabled
-                            primary: true
-                            onClicked: knob.mute()
-                        }
-                    }
+                onValueRequested: value => controls.audioService?.setVolume(targetKey, value)
+                onMuteToggleRequested: {
+                    if (controls.focusedTarget)
+                        controls.audioService?.setMuted(targetKey, !controls.focusedTarget.muted)
                 }
             }
 
-            AudioPanel {
-                width: parent.width
-                height: Math.max(180, Math.min(240, Math.round(parent.height * 0.30)))
-                padding: Theme.spacingL
-                styleTokens: controls.styleTokens
+            Column {
+                width: Math.max(0, parent.width - knob.width - Theme.spacingL)
+                anchors.verticalCenter: parent.verticalCenter
+                spacing: Theme.spacingS
 
-                AppVolumeMixer {
-                    id: apps
-                    anchors.fill: parent
-                    audioService: controls.audioService
-                    layerManager: controls.layerManager
-                    navigationManager: controls.navigationManager
+                StyledText {
+                    width: parent.width
+                    text: controls.focusedTarget?.title
+                        ?? controls.tr("audio.select_target", "Select an audio target")
+                    font.pixelSize: Theme.fontSizeLarge
+                    font.weight: Font.Bold
+                    color: controls.styleTokens ? controls.styleTokens.m3OnSurface : Theme.onSurface
+                    elide: Text.ElideRight
+                    maximumLineCount: 2
+                    wrapMode: Text.Wrap
+                }
+
+                StyledText {
+                    width: parent.width
+                    text: controls.audioService?.error
+                        ? controls.tr("audio.operation_failed", "Audio operation failed")
+                        : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
+                    font.pixelSize: Theme.fontSizeSmall
+                    color: controls.styleTokens ? controls.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
+                    wrapMode: Text.Wrap
+                }
+
+                ActionPill {
+                    glyphAction: "I.PressStick.R"
                     iconsPadManager: controls.iconsPadManager
                     styleTokens: controls.styleTokens
-                    motionTokens: controls.motionTokens
-                    i18n: controls.i18n
-                    defaultFocus: true
+                    text: knob.muted
+                        ? controls.tr("audio.unmute", "Unmute")
+                        : controls.tr("audio.mute", "Mute")
+                    enabled: knob.enabled
+                    primary: true
+                    onClicked: knob.mute()
                 }
             }
         }
+    }
 
-        Column {
-            width: Math.max(0, parent.width - Math.round(parent.width * 0.44) - Theme.spacingL)
-            height: parent.height
-            spacing: Theme.spacingL
+    AudioPanel {
+        id: appsPanel
+        anchors.left: parent.left
+        anchors.top: knobPanel.bottom
+        anchors.topMargin: Theme.spacingL
+        width: Math.min(700, Math.max(480, parent.width * 0.46))
+        height: 160
+        padding: Theme.spacingM
+        styleTokens: controls.styleTokens
 
-            AudioNowPlaying {
-                id: mediaCard
-                width: parent.width
-                height: Math.max(104, Math.round(parent.height * 0.16))
-                hiddenVisual: controls.mediaTransformActive
-                zoneId: "sound-media"
-                layerName: controls.layerName
-                mediaService: controls.mediaService
-                iconsPadManager: controls.iconsPadManager
-                layerManager: controls.layerManager
-                navigationManager: controls.navigationManager
-                styleTokens: controls.styleTokens
-                motionTokens: controls.motionTokens
-                i18n: controls.i18n
-                onExpandRequested: controls.mediaExpandRequested()
-            }
+        AppVolumeMixer {
+            id: apps
+            anchors.fill: parent
+            audioService: controls.audioService
+            layerManager: controls.layerManager
+            navigationManager: controls.navigationManager
+            iconsPadManager: controls.iconsPadManager
+            styleTokens: controls.styleTokens
+            motionTokens: controls.motionTokens
+            i18n: controls.i18n
+            defaultFocus: true
+        }
+    }
 
-            AudioPanel {
-                width: parent.width
-                height: Math.max(140, Math.min(180, Math.round((parent.height - mediaCard.height - Theme.spacingL * 2) / 2)))
-                padding: Theme.spacingL
-                styleTokens: controls.styleTokens
+    AudioNowPlaying {
+        id: mediaCard
+        anchors.right: parent.right
+        anchors.top: parent.top
+        width: controls.deviceWidth
+        height: 112
+        hiddenVisual: controls.mediaTransformActive
+        zoneId: "sound-media"
+        layerName: controls.layerName
+        mediaService: controls.mediaService
+        iconsPadManager: controls.iconsPadManager
+        layerManager: controls.layerManager
+        navigationManager: controls.navigationManager
+        styleTokens: controls.styleTokens
+        motionTokens: controls.motionTokens
+        i18n: controls.i18n
+        onExpandRequested: controls.mediaExpandRequested()
+    }
 
-                AudioOutputSelector {
-                    id: outputs
-                    anchors.fill: parent
-                    layerManager: controls.layerManager
-                    navigationManager: controls.navigationManager
-                    iconsPadManager: controls.iconsPadManager
-                    styleTokens: controls.styleTokens
-                    motionTokens: controls.motionTokens
-                    i18n: controls.i18n
-                }
-            }
+    AudioPanel {
+        id: outputsPanel
+        anchors.right: parent.right
+        anchors.top: mediaCard.bottom
+        anchors.topMargin: Theme.spacingL
+        width: controls.deviceWidth
+        height: 104
+        padding: Theme.spacingM
+        styleTokens: controls.styleTokens
 
-            AudioPanel {
-                width: parent.width
-                height: Math.max(140, Math.min(180, Math.round((parent.height - mediaCard.height - Theme.spacingL * 2) / 2)))
-                padding: Theme.spacingL
-                styleTokens: controls.styleTokens
+        AudioOutputSelector {
+            id: outputs
+            anchors.fill: parent
+            audioService: controls.audioService
+            layerManager: controls.layerManager
+            navigationManager: controls.navigationManager
+            iconsPadManager: controls.iconsPadManager
+            styleTokens: controls.styleTokens
+            motionTokens: controls.motionTokens
+            i18n: controls.i18n
+        }
+    }
 
-                AudioInputSelector {
-                    id: inputs
-                    anchors.fill: parent
-                    layerManager: controls.layerManager
-                    navigationManager: controls.navigationManager
-                    iconsPadManager: controls.iconsPadManager
-                    styleTokens: controls.styleTokens
-                    motionTokens: controls.motionTokens
-                    i18n: controls.i18n
-                }
-            }
+    AudioPanel {
+        id: inputsPanel
+        anchors.right: parent.right
+        anchors.top: outputsPanel.bottom
+        anchors.topMargin: Theme.spacingL
+        width: controls.deviceWidth
+        height: 104
+        padding: Theme.spacingM
+        styleTokens: controls.styleTokens
+
+        AudioInputSelector {
+            id: inputs
+            anchors.fill: parent
+            audioService: controls.audioService
+            layerManager: controls.layerManager
+            navigationManager: controls.navigationManager
+            iconsPadManager: controls.iconsPadManager
+            styleTokens: controls.styleTokens
+            motionTokens: controls.motionTokens
+            i18n: controls.i18n
         }
     }
 

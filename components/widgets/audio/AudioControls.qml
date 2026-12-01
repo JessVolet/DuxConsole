@@ -7,7 +7,7 @@ import ".."
 import "../../primitives/buttons"
 
 // Compact Sound HUD. Modules hug the edges so the centre stays clear over the
-// game; data and hardware stay in AudioControlService.
+// game, with explicit D-pad links between them. Services are untouched.
 Item {
     id: controls
 
@@ -30,8 +30,8 @@ Item {
     readonly property var activeOutput: (audioService?.outputs ?? []).find(target => target.active) ?? null
     readonly property var activeInput: (audioService?.inputs ?? []).find(target => target.active) ?? null
 
-    readonly property real knobWidth: Math.min(190, Math.max(150, width * 0.12))
-    readonly property real deviceWidth: Math.min(560, Math.max(380, width * 0.35))
+    readonly property real knobSize: 150
+    readonly property real deviceWidth: Math.min(480, Math.max(360, width * 0.32))
 
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
@@ -42,28 +42,41 @@ Item {
         widget.optionsRequested.connect((key, source) => options.open(key, source))
     }
 
+    function linkZones() {
+        apps.focusZone.navUp = mediaCard.focusZone
+        apps.focusZone.navRight = outputs.focusZone
+        mediaCard.focusZone.navDown = outputs.focusZone
+        mediaCard.focusZone.navLeft = apps.focusZone
+        outputs.focusZone.navUp = mediaCard.focusZone
+        outputs.focusZone.navDown = inputs.focusZone
+        outputs.focusZone.navLeft = apps.focusZone
+        inputs.focusZone.navUp = outputs.focusZone
+        inputs.focusZone.navLeft = apps.focusZone
+    }
+
     Component.onCompleted: {
         for (const widget of [apps, outputs, inputs])
             connectWidget(widget)
+        linkZones()
     }
 
     AudioPanel {
         id: knobPanel
         anchors.left: parent.left
         anchors.top: parent.top
-        width: Math.min(380, Math.max(320, parent.width * 0.24))
-        height: controls.knobWidth + Theme.spacingXL * 2 + Theme.spacingM
-        padding: Theme.spacingXL
+        width: 300
+        height: 210
+        padding: Theme.spacingL
         styleTokens: controls.styleTokens
 
         Row {
             anchors.fill: parent
-            spacing: Theme.spacingL
+            spacing: Theme.spacingM
 
             AngularVolumeKnob {
                 id: knob
                 anchors.verticalCenter: parent.verticalCenter
-                width: controls.knobWidth
+                width: controls.knobSize
                 height: width
                 value: controls.focusedTarget?.volume ?? 0
                 maximum: controls.focusedTarget?.maxVolume ?? 1
@@ -83,15 +96,15 @@ Item {
             }
 
             Column {
-                width: Math.max(0, parent.width - knob.width - Theme.spacingL)
+                width: Math.max(0, parent.width - knob.width - Theme.spacingM)
                 anchors.verticalCenter: parent.verticalCenter
-                spacing: Theme.spacingS
+                spacing: Theme.spacingXS
 
                 StyledText {
                     width: parent.width
                     text: controls.focusedTarget?.title
                         ?? controls.tr("audio.select_target", "Select an audio target")
-                    font.pixelSize: Theme.fontSizeLarge
+                    font.pixelSize: Theme.fontSizeMedium
                     font.weight: Font.Bold
                     color: controls.styleTokens ? controls.styleTokens.m3OnSurface : Theme.onSurface
                     elide: Text.ElideRight
@@ -127,10 +140,9 @@ Item {
     AudioPanel {
         id: appsPanel
         anchors.left: parent.left
-        anchors.top: knobPanel.bottom
-        anchors.topMargin: Theme.spacingL
-        width: Math.min(700, Math.max(480, parent.width * 0.46))
-        height: 160
+        anchors.bottom: parent.bottom
+        width: Math.min(720, Math.max(460, parent.width * 0.46))
+        height: 165
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 
@@ -171,9 +183,9 @@ Item {
         id: outputsPanel
         anchors.right: parent.right
         anchors.top: mediaCard.bottom
-        anchors.topMargin: Theme.spacingL
+        anchors.topMargin: Theme.spacingM
         width: controls.deviceWidth
-        height: 104
+        height: 96
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 
@@ -194,9 +206,9 @@ Item {
         id: inputsPanel
         anchors.right: parent.right
         anchors.top: outputsPanel.bottom
-        anchors.topMargin: Theme.spacingL
+        anchors.topMargin: Theme.spacingM
         width: controls.deviceWidth
-        height: 104
+        height: 96
         padding: Theme.spacingM
         styleTokens: controls.styleTokens
 

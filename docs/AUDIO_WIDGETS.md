@@ -31,19 +31,20 @@
 
 The composition follows the reference layout:
 
-- Two columns. Left: knob stage and application strip. Right: mini player,
-  outputs and inputs.
-- No in-screen header: the top bar already names the Sound tab, so the content
-  starts immediately.
-- The knob stage shows the absolute-angle knob, the focused target title, the
-  right-stick hint and the mute pill. LT/RT browse the focused zone.
-- The application strip is the default focus. Cards show app icon, volume,
-  name and a 4 px bar; the selected card gets a border and a tonal fill.
-- Outputs and inputs are device pills: the active device is filled with
-  `primary`/`onPrimary`, the pending selection is outlined.
-- Opening the mini player pushes `media-player` through `mediaExpandRequested`;
-  the screen owns the modal.
-- Fixed heights are authored at 1600×860 and `ScreenBase` scales them down.
+- Edge modules, centre clear: knob top-left (150 px), application strip
+  bottom-left, mini player top-right (480×112), outputs and inputs below it
+  (480×96). No in-screen header: the top bar already names the tab.
+- D-pad changes module through explicit `navUp`/`navDown`/`navLeft`/`navRight`
+  links between the four zones; spatial guessing is not relied on.
+- Inside a module LT/RT cycles its options: applications, output devices,
+  input devices, or the mini player tracks.
+- The knob stage shows the focused target, the right-stick hint and the mute
+  pill. The application strip is the default focus; cards show icon, volume,
+  name and a 4 px bar, with border/tonal fill on the selection.
+- Outputs and inputs use pills: active filled with `primary`/`onPrimary`,
+  pending LT/RT selection outlined.
+- Opening the mini player pushes `media-player` through `mediaExpandRequested`.
+- Fixed sizes are authored at 1600×860 and `ScreenBase` scales them down.
 - The media card adds a `sound-media` zone. While it or the media modal holds
   focus there is no audio target, so the knob stays disabled and the stick is
   ignored, matching the "authorized target" rule.

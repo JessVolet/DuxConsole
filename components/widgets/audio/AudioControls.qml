@@ -1,20 +1,15 @@
 pragma ComponentBehavior: Bound
-
 import QtQuick
+import QtQuick.Layouts
 import qs.Common
-import qs.Widgets
 import ".."
 import "../../primitives/buttons"
 import "../../primitives/text"
 
-// Sound composition built from the existing system: Home's MediaPlayerCard,
-// the shared audio lists for devices and a CarouselView app mixer.
 Item {
     id: controls
-
     property var audioService: null
     property var mediaService: null
-    property var lyricsAdapter: null
     property var inputManager: null
     property var layerManager: null
     property var navigationManager: null
@@ -24,48 +19,40 @@ Item {
     property var i18n: null
     property string layerName: "dashboard"
     property bool mediaTransformActive: false
-    property bool screenActive: true
 
     readonly property alias mediaCard: mediaCard
     signal mediaExpandRequested()
 
     readonly property var focusedTarget: layerManager?.activeZone === apps.focusZone ? apps.selectedTarget : layerManager?.activeZone === outputs.focusZone ? outputs.selectedTarget : layerManager?.activeZone === inputs.focusZone ? inputs.selectedTarget : null
+    readonly property var focusedWidget: layerManager?.activeZone === apps.focusZone ? apps : layerManager?.activeZone === outputs.focusZone ? outputs : layerManager?.activeZone === inputs.focusZone ? inputs : null
     readonly property var activeOutput: (audioService?.outputs ?? []).find(target => target.active) ?? null
     readonly property var activeInput: (audioService?.inputs ?? []).find(target => target.active) ?? null
+    readonly property real columnWidth: Math.max(300, width * 0.30)
+    readonly property real knobPanelHeight: 470
+    readonly property real devicePanelHeight: 242
+    readonly property real playerHeight: 132
     readonly property string summary: {
-        const parts = []
+        const parts = [];
         if (activeOutput)
-            parts.push(activeOutput.title + " " + Math.round(activeOutput.volume * 100) + "%")
+            parts.push(activeOutput.title + " " + Math.round(activeOutput.volume * 100) + "%");
         if (activeInput)
-            parts.push(activeInput.title + " " + Math.round(activeInput.volume * 100) + "%")
-        return parts.join(" · ")
+            parts.push(activeInput.title + " " + Math.round(activeInput.volume * 100) + "%");
+        return parts.join(" · ");
     }
 
     function tr(key, fallback) {
-        return i18n ? i18n.t(key, fallback) : fallback
+        return i18n ? i18n.t(key, fallback) : fallback;
     }
-
     function connectWidget(widget) {
-        widget.activationRequested.connect(key => audioService?.activate(key))
-        widget.optionsRequested.connect((key, source) => options.open(key, source))
+        widget.activationRequested.connect(key => audioService?.activate(key));
+        widget.optionsRequested.connect((key, source) => options.open(key, source));
     }
-
-    function linkZones() {
-        apps.focusZone.navUp = mediaCard.focusZone
-        apps.focusZone.navRight = outputs.focusZone
-        mediaCard.focusZone.navDown = outputs.focusZone
-        mediaCard.focusZone.navLeft = apps.focusZone
-        outputs.focusZone.navUp = mediaCard.focusZone
-        outputs.focusZone.navDown = inputs.focusZone
-        outputs.focusZone.navLeft = apps.focusZone
-        inputs.focusZone.navUp = outputs.focusZone
-        inputs.focusZone.navLeft = apps.focusZone
+    function browse(delta) {
+        controls.focusedWidget?.focusZone?.cycleSubItem(delta);
     }
-
     Component.onCompleted: {
-        for (const widget of [outputs, inputs])
-            connectWidget(widget)
-        linkZones()
+        for (const widget of [apps, outputs, inputs])
+            connectWidget(widget);
     }
 
     SectionTitle {
@@ -81,33 +68,39 @@ Item {
         styleTokens: controls.styleTokens
     }
 
-    Item {
-        id: content
+    GridLayout {
+        id: layout
         anchors.top: header.bottom
-        anchors.topMargin: Theme.spacingL
+        anchors.topMargin: Theme.spacingM
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         anchors.leftMargin: Theme.spacingXL
         anchors.rightMargin: Theme.spacingXL
+        columns: 3
+        columnSpacing: Theme.spacingXL
+        rowSpacing: Theme.spacingM
 
         AudioPanel {
             id: knobPanel
-            anchors.left: parent.left
-            anchors.top: parent.top
-            width: Math.min(460, parent.width * 0.34)
-            height: 300
+            Layout.row: 0
+            Layout.column: 0
+            Layout.fillWidth: true
+            Layout.preferredWidth: controls.columnWidth
+            Layout.preferredHeight: controls.knobPanelHeight
+            Layout.alignment: Qt.AlignTop
             padding: Theme.spacingXL
             styleTokens: controls.styleTokens
 
-            Row {
-                anchors.fill: parent
-                spacing: Theme.spacingL
+            Column {
+                anchors.top: parent.top
+                anchors.left: parent.left
+                anchors.right: parent.right
+                spacing: Theme.spacingM
 
                 AngularVolumeKnob {
                     id: knob
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(parent.height, 210)
+                    width: Math.min(300, controls.width * 0.20)
                     height: width
                     value: controls.focusedTarget?.volume ?? 0
                     maximum: controls.focusedTarget?.maxVolume ?? 1
@@ -122,62 +115,65 @@ Item {
                     onValueRequested: value => controls.audioService?.setVolume(targetKey, value)
                     onMuteToggleRequested: {
                         if (controls.focusedTarget)
-                            controls.audioService?.setMuted(targetKey, !controls.focusedTarget.muted)
+                            controls.audioService?.setMuted(targetKey, !controls.focusedTarget.muted);
                     }
                 }
 
-                Column {
-                    width: Math.max(0, parent.width - knob.width - Theme.spacingL)
-                    anchors.verticalCenter: parent.verticalCenter
+                SectionTitle {
+                    width: parent.width
+                    title: controls.focusedTarget?.title ?? controls.tr("audio.select_target", "Select an audio target")
+                    subtitle: controls.audioService?.error ? controls.tr("audio.operation_failed", "Audio operation failed") : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
+                    titleSize: Theme.fontSizeXLarge
+                    styleTokens: controls.styleTokens
+                }
+
+                Row {
                     spacing: Theme.spacingS
-
-                    StyledText {
-                        width: parent.width
-                        text: controls.focusedTarget?.title
-                            ?? controls.tr("audio.select_target", "Select an audio target")
-                        font.pixelSize: Theme.fontSizeXLarge
-                        font.weight: Font.Bold
-                        color: controls.styleTokens ? controls.styleTokens.m3OnSurface : Theme.onSurface
-                        elide: Text.ElideRight
-                        maximumLineCount: 2
-                        wrapMode: Text.Wrap
-                    }
-
-                    StyledText {
-                        width: parent.width
-                        text: controls.audioService?.error
-                            ? controls.tr("audio.operation_failed", "Audio operation failed")
-                            : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
-                        font.pixelSize: Theme.fontSizeSmall
-                        color: controls.styleTokens ? controls.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
-                        wrapMode: Text.Wrap
-                    }
 
                     ActionPill {
                         glyphAction: "I.PressStick.R"
                         iconsPadManager: controls.iconsPadManager
                         styleTokens: controls.styleTokens
-                        text: knob.muted
-                            ? controls.tr("audio.unmute", "Unmute")
-                            : controls.tr("audio.mute", "Mute")
+                        text: knob.muted ? controls.tr("audio.unmute", "Unmute") : controls.tr("audio.mute", "Mute")
                         enabled: knob.enabled
                         primary: true
                         onClicked: knob.mute()
+                    }
+
+                    ActionPill {
+                        glyphAction: "I.ActionOption.L"
+                        iconsPadManager: controls.iconsPadManager
+                        styleTokens: controls.styleTokens
+                        text: controls.tr("media.prev", "Previous")
+                        enabled: controls.focusedWidget !== null
+                        onClicked: controls.browse(-1)
+                    }
+
+                    ActionPill {
+                        glyphAction: "I.ActionOption.R"
+                        iconsPadManager: controls.iconsPadManager
+                        styleTokens: controls.styleTokens
+                        text: controls.tr("media.next", "Next")
+                        enabled: controls.focusedWidget !== null
+                        onClicked: controls.browse(1)
                     }
                 }
             }
         }
 
         AudioPanel {
-            id: appsPanel
-            anchors.left: parent.left
-            anchors.bottom: parent.bottom
-            width: parent.width * 0.72
-            height: 300
+            id: mixerPanel
+            Layout.row: 0
+            Layout.column: 2
+            Layout.fillWidth: false
+            Layout.preferredWidth: Math.round(controls.columnWidth * 0.6)
+            Layout.fillHeight: false
+            Layout.preferredHeight: Math.round(controls.knobPanelHeight * 0.6)
+            Layout.alignment: Qt.AlignRight | Qt.AlignTop
             padding: Theme.spacingL
             styleTokens: controls.styleTokens
 
-            AudioAppCarousel {
+            AppVolumeMixer {
                 id: apps
                 anchors.fill: parent
                 audioService: controls.audioService
@@ -187,40 +183,39 @@ Item {
                 styleTokens: controls.styleTokens
                 motionTokens: controls.motionTokens
                 i18n: controls.i18n
-                screenActive: controls.screenActive
                 defaultFocus: true
             }
         }
 
-        MediaPlayerCard {
+        AudioNowPlaying {
             id: mediaCard
-            anchors.right: parent.right
-            anchors.top: parent.top
-            width: 360
-            height: 104
+            Layout.row: 1
+            Layout.column: 0
+            Layout.fillWidth: true
+            Layout.preferredWidth: controls.columnWidth
+            Layout.preferredHeight: controls.playerHeight
+            Layout.alignment: Qt.AlignVCenter
             hiddenVisual: controls.mediaTransformActive
-            defaultFocus: false
             zoneId: "sound-media"
             layerName: controls.layerName
             mediaService: controls.mediaService
-            lyricsAdapter: controls.lyricsAdapter
             iconsPadManager: controls.iconsPadManager
             layerManager: controls.layerManager
             navigationManager: controls.navigationManager
             styleTokens: controls.styleTokens
             motionTokens: controls.motionTokens
             i18n: controls.i18n
-            screenActive: controls.screenActive
             onExpandRequested: controls.mediaExpandRequested()
         }
 
         AudioPanel {
             id: outputsPanel
-            anchors.right: parent.right
-            anchors.top: mediaCard.bottom
-            anchors.topMargin: Theme.spacingL
-            width: 360
-            height: 220
+            Layout.row: 1
+            Layout.column: 1
+            Layout.fillWidth: true
+            Layout.minimumWidth: 300
+            Layout.preferredWidth: controls.columnWidth
+            Layout.preferredHeight: controls.devicePanelHeight
             padding: Theme.spacingL
             styleTokens: controls.styleTokens
 
@@ -239,11 +234,12 @@ Item {
 
         AudioPanel {
             id: inputsPanel
-            anchors.right: parent.right
-            anchors.top: outputsPanel.bottom
-            anchors.topMargin: Theme.spacingL
-            width: 360
-            height: 220
+            Layout.row: 1
+            Layout.column: 2
+            Layout.fillWidth: true
+            Layout.minimumWidth: 300
+            Layout.preferredWidth: controls.columnWidth
+            Layout.preferredHeight: controls.devicePanelHeight
             padding: Theme.spacingL
             styleTokens: controls.styleTokens
 
@@ -277,14 +273,14 @@ Item {
         target: controls.inputManager
         function onTriggered(action, payload) {
             if (!knob.enabled)
-                return
+                return;
             if (action === controls.inputManager.config?.analog?.right?.action)
-                knob.handleStick(payload?.x, payload?.y)
+                knob.handleStick(payload?.x, payload?.y);
             else if (action === "I.PressStick.R")
-                knob.mute()
+                knob.mute();
         }
         function onAnalogReset() {
-            knob.resetInput()
+            knob.resetInput();
         }
     }
 }

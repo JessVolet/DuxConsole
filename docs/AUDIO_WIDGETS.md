@@ -2,9 +2,9 @@
 
 ## Public components
 
-- `AudioAppCarousel` / `AudioAppTile`: horizontal application carousel built
-  on the same `CarouselView` as Home. LT/RT cycles the selected app; the right
-  stick and R3 control its volume/mute. Selection never launches the app.
+- `AppVolumeMixer`: independent vertical application-volume widget, at most five
+  unique cards, selected center and up to two neighbors on each side. Selection
+  chooses a volume/mute target; it does not launch or activate an application.
 - `AudioOutputSelector`: independent output model and selection. LT/RT browse,
   A activates, Y opens options. Its heading names the selected device even when
   a different device is still active.
@@ -15,36 +15,49 @@
   volume owner, including MPRIS, without importing the audio adapter.
 - `AngularVolumeKnob`: reusable widget that composes the primitive with the
   angular input controller. Primitives never import core/interaction.
-- `AudioControls`: composition of one knob, the app carousel, Home's media
-  card and the two device lists, mounted by `screens/slides/AudioScreen.qml`
-  under the existing Sound tab. `AudioScreen` mounts `MediaPlayerModal` with
-  `ContainerTransform` anchored to the media card.
+- `AudioControls`: composition of the three widgets, one knob, the active
+  output/input summary, the application mixer, a now-playing card and the
+  action pills, mounted by `screens/slides/AudioScreen.qml` under the existing
+  Sound tab. `AudioScreen` also mounts the existing `MediaPlayerModal` with
+  `ContainerTransform`, anchored to that card.
 - `AudioPanel`: Material 3 tonal section surface (rounded, no normal outline)
   used as a background around the knob stage, mixer and device lists.
-- `MediaPlayerCard`: Home's media card, reused by Sound with `zoneId:
-  "sound-media"`. X expands the same `MediaPlayerModal`.
+- `AudioNowPlaying`: stretched now-playing card for the Sound tab, separate
+  from Home's `MediaPlayerCard` so each screen can change independently.
 - `AudioTargetList` / `AudioListItem`: one Material 3 list per zone. LT/RT
   cycle the selection, A activates devices, Y opens supported options; rows
   keep their identity through model updates via a stable ListModel.
 
 ## Sound tab layout
 
-The composition follows the Home language:
+The composition follows the reference layout without new behavior:
 
 - Header: screen title plus the active output and input names with their volume.
-- Left: the absolute-angle knob on top and the application carousel at the
-  bottom, the latter using the same `CarouselView`/`SlantedSurface` cards as
-  Home's window carousel.
-- Right: Home's `MediaPlayerCard` on top, followed by the output and input
-  lists. The player and both device panels share the same 360 px width.
-- The app carousel is the default focus. LT/RT cycles apps; the right stick and
-  R3 control the focused app's volume and mute.
-- D-pad links the modules explicitly: carousel ↔ media card ↔ outputs ↔ inputs.
-- Opening the media card pushes the existing `media-player` layer through
-  `mediaExpandRequested`; the screen owns that modal.
-- While the media card or its modal holds focus there is no audio target, so
-  the knob stays disabled and the stick is ignored.
-- Fixed sizes are authored at 1600×860; `ScreenBase` scales the composition.
+- Sections use `AudioPanel` tonal backgrounds with equal columns, so the knob,
+  mixer, now-playing card, outputs and inputs read as separate cards. Surfaces
+  and text colors come from the host Material 3 roles (`surfaceContainerLow`,
+  `secondaryContainer`, `onSurfaceVariant`, `primary`), not a second palette.
+- Fixed heights are authored at the 1600×860 design size; `ScreenBase` applies
+  a uniform viewport scale, so smaller outputs shrink the whole composition
+  instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.
+- Left stage: the absolute-angle knob with the selected target name inside the
+  circle, the target title with the knob hint, and Mute/Previous/Next pills.
+  Previous/Next are the mouse twin of LT/RT and call the focused carousel's
+  `cycleSubItem`; no second browsing state exists.
+- Right: the application mixer as a Material 3 list, still the default focus.
+  The selected row is a filled `secondaryContainer`; the list scrolls to reveal
+  it and keeps the selection when the model updates.
+- Bottom row: media card (left), output devices (center), input devices (right)
+  as Material 3 lists. Devices show the active/pinned state in the trailing
+  value instead of a separate carousel card.
+  Opening the card pushes the existing `media-player` layer through
+  `mediaExpandRequested`; the screen owns that modal so widgets never import
+  `screens/modals`.
+- The media card adds a `sound-media` zone. While it or the media modal holds
+  focus there is no audio target, so the knob stays disabled and the stick is
+  ignored, matching the "authorized target" rule.
+- Labels reuse existing catalog terms (`nav.sound`, `audio.*`, `media.prev/next`);
+  no translation catalog was edited.
 
 Each carousel publishes `selectedKey`, `selectedTarget` and `focusZone`.
 Requests are `volumeRequested(key, value)`, `muteRequested(key, muted)`,

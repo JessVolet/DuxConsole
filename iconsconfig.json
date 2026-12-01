@@ -624,6 +624,20 @@
     "audio_output": "audio-speakers-symbolic",
     "audio_input": "audio-input-microphone-symbolic",
     "fullscreen": "fullscreen",
-    "music_note": "music_note"
+    "music_note": "music_note",
+    "info": "info",
+    "success": "check_circle",
+    "warning": "warning",
+    "error": "error",
+    "loading": "hourglass_empty",
+    "empty": "inbox",
+    "stale": "sync",
+    "friends": "group",
+    "favorite": "favorite",
+    "play": "play_arrow",
+    "capture": "photo_camera",
+    "cloud_upload": "cloud_upload",
+    "cloud_done": "cloud_done",
+    "cloud_off": "cloud_off"
   }
 }

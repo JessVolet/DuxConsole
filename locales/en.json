@@ -36,7 +36,10 @@
     "back": "Back / Close",
     "expand": "Expand",
     "cycle": "Cycle item",
-    "navigate": "Navigate"
+    "navigate": "Navigate",
+    "options": "Options",
+    "quick_action": "Quick action",
+    "details": "Details"
   },
   "error": {
     "title": "DuxConsole — Load Error",

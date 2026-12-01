@@ -17,6 +17,9 @@ Item {
     property string layerName: "dashboard"
     property string iconKind: "app"
     property bool defaultFocus: false
+    // Few devices collapse the list to its rows; long models cap the viewport
+    // and scroll to the selected row instead of overflowing the panel.
+    property int maxVisibleRows: 3
     property var layerManager: null
     property var navigationManager: null
     property var styleTokens: null
@@ -28,12 +31,16 @@ Item {
     readonly property alias focusZone: zone
     readonly property int selectedIndex: model.findIndex(target => target.key === selectedKey)
     readonly property Item selectedItem: viewport.currentItem
+    readonly property int visibleRows: Math.min(maxVisibleRows, model.length)
+    // Matches AudioListItem.implicitHeight.
+    readonly property int rowHeight: 64
+    readonly property real rowsHeight: visibleRows > 0 ? visibleRows * rowHeight + (visibleRows - 1) * viewport.spacing : 0
 
     signal activationRequested(string key)
     signal optionsRequested(string key, Item source)
 
     implicitWidth: 400
-    implicitHeight: 240
+    implicitHeight: heading.implicitHeight + Theme.spacingS + rowsHeight
 
     function tr(key, fallback) {
         return i18n ? i18n.t(key, fallback) : fallback
@@ -102,6 +109,7 @@ Item {
         width: parent.width
         title: widget.title
         subtitle: widget.selectedTarget?.title ?? widget.tr("audio.empty", "No audio targets")
+        badgeText: widget.model.length > 0 ? String(widget.model.length) : ""
         titleSize: Theme.fontSizeLarge
         styleTokens: widget.styleTokens
     }

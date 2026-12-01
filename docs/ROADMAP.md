@@ -56,7 +56,7 @@
 ## FASE 5 — Widgets y Pantallas Reales
 
 Diseño de componentes del launcher y Capturas: [LAUNCHER_COMPONENTS.md](LAUNCHER_COMPONENTS.md). (`components/widgets/` + `screens/`)
-- [x] Independent AppVolumeMixer, AudioOutputSelector and AudioInputSelector over Material 3 lists; tonal panels, anchored device options, reusable VolumeKnob and assembled Sound screen (carousel removed).
+- [x] Sound screen in Home's layout language: shared MediaPlayerCard enlarged on the top-right rail, adaptive output/input device lists below it, app mixer as a bottom CarouselView and the knob stage on the left.
 - [x] Angular 270-degree knob controller with configurable deadzone/hysteresis, target rearming and R3 mute; frontend normalized-axis receiver.
 - [x] Right-stick axis production in the separate dconsole daemon (ABS_X/Y/RX/RY normalized, sent only while grabbed, released on disconnect/failure).
 - [x] Verify real stick control with a physical pad: axes reach the daemon only while grabbed, a second reader of the device receives nothing, app volume follows the stick and R3 mutes without changing volume. Physical hotplug/reconnect remains covered only by unit tests.

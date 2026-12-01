@@ -13,6 +13,7 @@ ScreenBase {
         anchors.fill: parent
         audioService: screen.audioService
         mediaService: screen.mediaService
+        lyricsAdapter: screen.lyricsAdapter
         inputManager: screen.inputManager
         layerManager: screen.layerManager
         navigationManager: screen.navigationManager
@@ -20,6 +21,7 @@ ScreenBase {
         styleTokens: screen.styleTokens
         motionTokens: screen.motionTokens
         i18n: screen.i18n
+        screenActive: screen.screenActive
         mediaTransformActive: mediaModal.transformActive
         onMediaExpandRequested: screen.layerManager?.push("media-player")
     }

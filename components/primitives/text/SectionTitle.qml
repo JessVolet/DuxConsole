@@ -20,7 +20,9 @@ Column {
 
         StyledText {
             anchors.verticalCenter: parent.verticalCenter
-            width: section.badgeText !== "" ? Math.min(implicitWidth, Math.max(0, section.width - badgeLabel.implicitWidth - Theme.spacingM)) : section.width
+            // Do not read this text's implicitWidth here: with elide enabled
+            // it feeds back into width and forms a binding loop.
+            width: Math.max(0, section.width - (section.badgeText !== "" ? badgeLabel.implicitWidth + Theme.spacingM : 0))
             text: section.title
             font.pixelSize: section.titleSize
             font.weight: Font.Bold

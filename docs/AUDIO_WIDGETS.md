@@ -2,9 +2,10 @@
 
 ## Public components
 
-- `AppVolumeMixer`: independent vertical application-volume widget, at most five
-  unique cards, selected center and up to two neighbors on each side. Selection
-  chooses a volume/mute target; it does not launch or activate an application.
+- `AppVolumeMixer`: independent horizontal application-volume carousel built on
+  the shared `CarouselView`, with `AudioAppTile` cards (icon, volume, mute and
+  a thin level bar). Selection chooses a volume/mute target; it does not launch
+  or activate an application. Clicking a tile selects that app directly.
 - `AudioOutputSelector`: independent output model and selection. LT/RT browse,
   A activates, Y opens options. Its heading names the selected device even when
   a different device is still active.
@@ -15,55 +16,60 @@
   volume owner, including MPRIS, without importing the audio adapter.
 - `AngularVolumeKnob`: reusable widget that composes the primitive with the
   angular input controller. Primitives never import core/interaction.
-- `AudioControls`: composition of the three widgets, one knob, the active
-  output/input summary, the application mixer, a now-playing card and the
-  action pills, mounted by `screens/slides/AudioScreen.qml` under the existing
-  Sound tab. `AudioScreen` also mounts the existing `MediaPlayerModal` with
+- `AudioControls`: composition in Home's layout language: hero header, the
+  shared `MediaPlayerCard` on the top-right rail, adaptive output/input lists
+  below it, the app mixer as a bottom carousel and the knob stage on the left.
+  It is mounted by `screens/slides/AudioScreen.qml` under the existing Sound
+  tab. `AudioScreen` also mounts the existing `MediaPlayerModal` with
   `ContainerTransform`, anchored to that card.
 - `AudioPanel`: Material 3 tonal section surface (rounded, no normal outline)
-  used as a background around the knob stage, mixer and device lists.
-- `AudioNowPlaying`: stretched now-playing card for the Sound tab, separate
-  from Home's `MediaPlayerCard` so each screen can change independently.
-- `AudioTargetList` / `AudioListItem`: one Material 3 list per zone. LT/RT
-  cycle the selection, A activates devices, Y opens supported options; rows
-  keep their identity through model updates via a stable ListModel.
+  used as a background around the knob stage and device lists.
+- `AudioTargetList` / `AudioListItem`: one Material 3 list per device zone.
+  LT/RT cycle the selection, A activates devices, Y opens supported options;
+  rows keep their identity through model updates via a stable ListModel.
+  `maxVisibleRows` bounds the viewport: few devices collapse the panel to its
+  content, long models scroll and reveal the selected row, and the heading
+  badge shows the total device count.
 
 ## Sound tab layout
 
-The composition follows the reference layout without new behavior:
+The composition mirrors Home's geometry and components:
 
-- Header: screen title plus the active output and input names with their volume.
-- Sections use `AudioPanel` tonal backgrounds with equal columns, so the knob,
-  mixer, now-playing card, outputs and inputs read as separate cards. Surfaces
-  and text colors come from the host Material 3 roles (`surfaceContainerLow`,
-  `secondaryContainer`, `onSurfaceVariant`, `primary`), not a second palette.
-- Fixed heights are authored at the 1600×860 design size; `ScreenBase` applies
+- Header: `SessionHero` with the screen title and the active output/input
+  names with their volumes, using the same scale factor as Home's hero.
+- Top-right rail: Home's shared `MediaPlayerCard` at 460×132 (larger than
+  Home's 360×104), with live lyrics and the blurred-art backdrop. Below it,
+  output and input device panels size to their content: one or two devices
+  produce a compact card, longer models cap at three visible rows with scroll,
+  selection reveal and a count badge.
+- Bottom-left: the application mixer as a horizontal `CarouselView`, where
+  Home places its window carousel. App tiles are `SlantedSurface` cards and
+  are directly clickable, so no separate Previous/Next pills are needed for
+  mouse browsing; the knob panel keeps only the Mute pill (R3 twin).
+- Left stage: the absolute-angle knob with the selected target name inside the
+  circle, the target title with the knob hint, and the Mute pill.
+- Fixed geometry is authored at the 1600×860 design size; `ScreenBase` applies
   a uniform viewport scale, so smaller outputs shrink the whole composition
   instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.
-- Left stage: the absolute-angle knob with the selected target name inside the
-  circle, the target title with the knob hint, and Mute/Previous/Next pills.
-  Previous/Next are the mouse twin of LT/RT and call the focused carousel's
-  `cycleSubItem`; no second browsing state exists.
-- Right: the application mixer as a Material 3 list, still the default focus.
-  The selected row is a filled `secondaryContainer`; the list scrolls to reveal
-  it and keeps the selection when the model updates.
-- Bottom row: media card (left), output devices (center), input devices (right)
-  as Material 3 lists. Devices show the active/pinned state in the trailing
-  value instead of a separate carousel card.
-  Opening the card pushes the existing `media-player` layer through
+- Zones are linked explicitly (`media → outputs → inputs → mixer` and back),
+  so D-pad movement follows the rail and the bottom carousel predictably.
+- Opening the player pushes the existing `media-player` layer through
   `mediaExpandRequested`; the screen owns that modal so widgets never import
   `screens/modals`.
 - The media card adds a `sound-media` zone. While it or the media modal holds
   focus there is no audio target, so the knob stays disabled and the stick is
   ignored, matching the "authorized target" rule.
-- Labels reuse existing catalog terms (`nav.sound`, `audio.*`, `media.prev/next`);
+- Labels reuse existing catalog terms (`nav.sound`, `audio.*`, `media.*`);
   no translation catalog was edited.
 
-Each carousel publishes `selectedKey`, `selectedTarget` and `focusZone`.
-Requests are `volumeRequested(key, value)`, `muteRequested(key, muted)`,
-`activationRequested(key)` and `optionsRequested(key, sourceItem)`.
-Standalone consumers connect these signals themselves; AudioControls provides
-that wiring. Use distinct zone IDs for multiple instances of the same widget.
+Each selector publishes `selectedKey`, `selectedTarget` and `focusZone`.
+Device requests are `volumeRequested(key, value)`, `muteRequested(key, muted)`,
+`activationRequested(key)` and `optionsRequested(key, sourceItem)`. The mixer
+keeps one selection authority: `selectedKey` mirrors the carousel index with
+guarded writes, so external selection, LT/RT cycling and model updates keep
+the public key, the visual index and the knob target in agreement. Standalone
+consumers connect these signals themselves; AudioControls provides that
+wiring. Use distinct zone IDs for multiple instances of the same widget.
 
 ## Backend and selection
 
@@ -89,9 +95,10 @@ pin sets are separate. DMS plugin state persists them as `audio.inputPins` and
 `audio.outputPins`. Missing pins are retained but never create fake devices.
 
 The generic CarouselView now supports `orientation: Qt.Vertical`; horizontal
-defaults and window-carousel consumers retain their previous geometry.
-AudioTargetCarousel maintains a ListModel and selection key across reactive
-updates, avoiding wholesale model replacement on each volume event.
+defaults and window-carousel consumers retain their previous geometry. The
+mixer reuses it horizontally and `AudioTargetList` maintains a ListModel and
+selection key across reactive updates, avoiding wholesale model replacement
+on each volume event.
 
 ## Device options
 
@@ -161,8 +168,10 @@ daemon is still started manually rather than by a user unit.
 
 QtTest covers knob endpoints/neutral/gap/rearming, app grouping, volume/mute
 isolation, selected versus active devices, persistence/order of multiple pins,
-0/1/2/5/6-card models, stale targets, options focus return and semantic stick/R3
-routing. Service and composition tests inject a fake backend and Theme.
+adaptive device lists and their reveal, mixer selection authority (external
+key, cycling, model updates and empty models), stale targets, options focus
+return and semantic stick/R3 routing. Service and composition tests inject a
+fake backend and Theme.
 
 ```sh
 scripts/run-tests.sh fast

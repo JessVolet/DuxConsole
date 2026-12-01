@@ -2,6 +2,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import "../../services"
+import "../../components/widgets"
 import "../../components/widgets/audio"
 import "../../core/interaction"
 
@@ -91,7 +92,7 @@ TestCase {
         navigationManager: navigation
         styleTokens: style
     }
-    AudioNowPlaying {
+    MediaPlayerCard {
         id: player
         width: 480
         height: 132

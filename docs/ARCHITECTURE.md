@@ -6,12 +6,13 @@
   mute, device activation and supported output options by current stable key.
 - `services/AudioDevicePreferences.qml` persists independent multiple input and
   output pins through injected DMS plugin state.
-- `components/widgets/audio/` contains independent AppVolumeMixer,
-  AudioOutputSelector and AudioInputSelector over the shared
-  AudioTargetList/AudioListItem Material 3 list presentation. AudioPanel
-  provides the tonal section surface and AudioNowPlaying is the Sound-specific
-  player card. AudioDeviceOptions owns reusable option content and anchored
-  presentation; AudioControls composes them with a knob.
+- `components/widgets/audio/` contains the CarouselView-based AppVolumeMixer
+  with AudioAppTile cards, plus independent AudioOutputSelector and
+  AudioInputSelector over the shared AudioTargetList/AudioListItem Material 3
+  list presentation with adaptive visible rows. AudioPanel provides the tonal
+  section surface and AudioDeviceOptions owns reusable option content and
+  anchored presentation. AudioControls composes them with a knob and Home's
+  shared MediaPlayerCard on the top-right rail.
 - `components/primitives/controls/VolumeKnob.qml` is a backend-free controlled
   primitive; `core/interaction/AngularKnobController.qml` and AngularKnobMath
   implement absolute 270-degree mapping, deadzone, hysteresis and rearming.

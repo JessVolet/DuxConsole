@@ -53,7 +53,9 @@
 - [ ] `services/SystemServices.qml`: wrapper limpio sobre `qs.Services` (`AudioService`, `BrightnessService`, `BluetoothService`, `NightModeService`, `PowerProfileWatcher`, `MprisController`).
 - [ ] `services/StartupCheck.qml`: validación de dependencias opcionales (`dconsole` daemon, InputPlumber, `gpu-screen-recorder`).
 
-## FASE 5 — Widgets y Pantallas Reales (`components/widgets/` + `screens/`)
+## FASE 5 — Widgets y Pantallas Reales
+
+Diseño de componentes del launcher y Capturas: [LAUNCHER_COMPONENTS.md](LAUNCHER_COMPONENTS.md). (`components/widgets/` + `screens/`)
 - [x] Independent AppVolumeMixer, AudioOutputSelector and AudioInputSelector over Material 3 lists; tonal panels, anchored device options, reusable VolumeKnob and assembled Sound screen (carousel removed).
 - [x] Angular 270-degree knob controller with configurable deadzone/hysteresis, target rearming and R3 mute; frontend normalized-axis receiver.
 - [x] Right-stick axis production in the separate dconsole daemon (ABS_X/Y/RX/RY normalized, sent only while grabbed, released on disconnect/failure).

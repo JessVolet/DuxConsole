@@ -624,27 +624,6 @@
     "audio_output": "audio-speakers-symbolic",
     "audio_input": "audio-input-microphone-symbolic",
     "fullscreen": "fullscreen",
-    "music_note": "music_note",
-    "info": "info",
-    "success": "check_circle",
-    "warning": "warning",
-    "error": "error",
-    "loading": "hourglass_empty",
-    "empty": "inbox",
-    "stale": "sync",
-    "friends": "group",
-    "favorite": "favorite",
-    "play": "play_arrow",
-    "capture": "photo_camera",
-    "cloud_upload": "cloud_upload",
-    "cloud_done": "cloud_done",
-    "cloud_off": "cloud_off",
-    "sound_output": "speaker",
-    "sound_input": "mic",
-    "media_prev": "skip_previous",
-    "media_next": "skip_next",
-    "media_play": "play_arrow",
-    "media_pause": "pause",
-    "apps": "apps"
+    "music_note": "music_note"
   }
 }

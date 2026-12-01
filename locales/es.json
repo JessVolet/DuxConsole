@@ -36,10 +36,7 @@
     "back": "Volver / Cerrar",
     "expand": "Expandir",
     "cycle": "Cambiar ítem",
-    "navigate": "Navegar",
-    "options": "Opciones",
-    "quick_action": "Acción rápida",
-    "details": "Detalles"
+    "navigate": "Navegar"
   },
   "error": {
     "title": "DuxConsole — Error de carga",

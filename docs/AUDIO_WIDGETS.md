@@ -2,14 +2,14 @@
 
 ## Public components
 
-- `AppVolumeMixer`: horizontal application strip composed of `AudioAppCard`
-  cards. LT/RT cycles the selected app; selection chooses a volume/mute target
-  and never launches or activates an application.
-- `AudioOutputSelector` / `AudioInputSelector`: thin wrappers over
-  `AudioDeviceSelector`; pills fill with the active device and outline the
-  pending LT/RT selection. A activates, Y opens supported options.
-- `AudioDevicePill` and `AudioAppCard`: the two leaf presentations of the Sound
-  screen. `TransportButton` renders the mini-player transport controls.
+- `AppVolumeMixer`: independent vertical application-volume widget, at most five
+  unique cards, selected center and up to two neighbors on each side. Selection
+  chooses a volume/mute target; it does not launch or activate an application.
+- `AudioOutputSelector`: independent output model and selection. LT/RT browse,
+  A activates, Y opens options. Its heading names the selected device even when
+  a different device is still active.
+- `AudioInputSelector`: independent input model, selection and pinning with the
+  same interaction contract. Input actions do not change output state.
 - `VolumeKnob`: controlled primitive for normalized volume/mute; no service
   imports. Circle, pointer and thick 270-degree arc. It can be connected to any
   volume owner, including MPRIS, without importing the audio adapter.
@@ -22,35 +22,37 @@
   `ContainerTransform`, anchored to that card.
 - `AudioPanel`: Material 3 tonal section surface (rounded, no normal outline)
   used as a background around the knob stage, mixer and device lists.
-- `AudioNowPlaying`: compact rounded now-playing card with cover, title,
-  transport, progress and X-to-expand; separate from Home's `MediaPlayerCard`.
-- `AudioTargetList` / `AudioListItem`: generic Material 3 list kept for future
-  list surfaces and covered by tests; the Sound screen no longer uses it.
+- `AudioNowPlaying`: stretched now-playing card for the Sound tab, separate
+  from Home's `MediaPlayerCard` so each screen can change independently.
+- `AudioTargetList` / `AudioListItem`: one Material 3 list per zone. LT/RT
+  cycle the selection, A activates devices, Y opens supported options; rows
+  keep their identity through model updates via a stable ListModel.
 
 ## Sound tab layout
 
-The composition follows the reference layout:
+The composition follows the reference layout without new behavior:
 
-- Edge modules, centre clear: knob top-left (180 px), application strip
-  bottom-left (820×190), mini player top-right (576×115) and outputs/inputs
-  stacked bottom-right (576×115). Only the player occupies the top edge; the
-  player and both device panels share the same width and height.
-- No in-screen header: the top bar already names the tab.
-- D-pad changes module through explicit `navUp`/`navDown`/`navLeft`/`navRight`
-  links between the four zones; spatial guessing is not relied on.
-- Inside a module LT/RT cycles its options: applications, output devices,
-  input devices, or the mini player tracks.
-- The knob stage shows the focused target, the right-stick hint and the mute
-  pill. The application strip is the default focus; cards show icon, volume,
-  name and a 4 px bar, with border/tonal fill on the selection.
-- Outputs and inputs use pills: active filled with `primary`/`onPrimary`,
-  pending LT/RT selection outlined. Each header shows the Y options glyph and
-  the full active device name; pill labels elide and use a shortened name.
-- When a device list exceeds three entries the pill row becomes a carousel:
-  it shows 2.8 pills with a peek, scrolls the selection into view and displays
-  a `current/total` counter in the header.
-- Opening the mini player pushes `media-player` through `mediaExpandRequested`.
-- Fixed sizes are authored at 1600×860 and `ScreenBase` scales them down.
+- Header: screen title plus the active output and input names with their volume.
+- Sections use `AudioPanel` tonal backgrounds with equal columns, so the knob,
+  mixer, now-playing card, outputs and inputs read as separate cards. Surfaces
+  and text colors come from the host Material 3 roles (`surfaceContainerLow`,
+  `secondaryContainer`, `onSurfaceVariant`, `primary`), not a second palette.
+- Fixed heights are authored at the 1600×860 design size; `ScreenBase` applies
+  a uniform viewport scale, so smaller outputs shrink the whole composition
+  instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.
+- Left stage: the absolute-angle knob with the selected target name inside the
+  circle, the target title with the knob hint, and Mute/Previous/Next pills.
+  Previous/Next are the mouse twin of LT/RT and call the focused carousel's
+  `cycleSubItem`; no second browsing state exists.
+- Right: the application mixer as a Material 3 list, still the default focus.
+  The selected row is a filled `secondaryContainer`; the list scrolls to reveal
+  it and keeps the selection when the model updates.
+- Bottom row: media card (left), output devices (center), input devices (right)
+  as Material 3 lists. Devices show the active/pinned state in the trailing
+  value instead of a separate carousel card.
+  Opening the card pushes the existing `media-player` layer through
+  `mediaExpandRequested`; the screen owns that modal so widgets never import
+  `screens/modals`.
 - The media card adds a `sound-media` zone. While it or the media modal holds
   focus there is no audio target, so the knob stays disabled and the stick is
   ignored, matching the "authorized target" rule.

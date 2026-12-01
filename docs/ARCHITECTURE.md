@@ -6,11 +6,12 @@
   mute, device activation and supported output options by current stable key.
 - `services/AudioDevicePreferences.qml` persists independent multiple input and
   output pins through injected DMS plugin state.
-- `components/widgets/audio/` composes the Sound screen: `AppVolumeMixer` is a
-  horizontal `AudioAppCard` strip, outputs/inputs use `AudioDeviceSelector`
-  pills, and `AudioNowPlaying` is the compact player. `AudioPanel` provides the
-  tonal surface, `AudioDeviceOptions` the anchored options and `AudioControls`
-  wires the knob, focus zones and right-stick routing.
+- `components/widgets/audio/` contains independent AppVolumeMixer,
+  AudioOutputSelector and AudioInputSelector over the shared
+  AudioTargetList/AudioListItem Material 3 list presentation. AudioPanel
+  provides the tonal section surface and AudioNowPlaying is the Sound-specific
+  player card. AudioDeviceOptions owns reusable option content and anchored
+  presentation; AudioControls composes them with a knob.
 - `components/primitives/controls/VolumeKnob.qml` is a backend-free controlled
   primitive; `core/interaction/AngularKnobController.qml` and AngularKnobMath
   implement absolute 270-degree mapping, deadzone, hysteresis and rearming.
@@ -149,22 +150,6 @@ flowchart TD
 ### `services/DconsoleBridge.qml`
 - **Problema**: Quickshell necesita hablar con el daemon Go `dconsole` (comandos, respuestas y eventos push) sin abrir un socket por servicio, y seguir funcionando con daemons legacy.
 - **Solución**: Único cliente `Quickshell.Io.Socket` de `$XDG_RUNTIME_DIR/dconsole.sock`, con reconexión cada `2000 ms` y `SplitParser` NDJSON. Envía envolturas v1 (`{v:1,id,type:"command",action,...}`) por `sendCommand(action, params, callback)`, correlaciona `response` por `id` con watchdog de timeout y republica `event(topic, data)`. Acepta `button`/`axis`/`status` y `ack` legacy y los normaliza como eventos. Envía el estado del overlay como `{v:1,id,type:"overlay",active}` (compatible con legacy). Enruta `controller.input` a `InputManager` por `inputconfig.analog` y reinicia el input ante `connected:false`/`grabbed:false`, de modo que soltar, desconectar o fallar la captura exige una posición neutra antes de rearmar.
-
-### Overlay component library (launcher y presencia)
-
-- `components/primitives/feedback/SkeletonBlock.qml`: placeholder con la
-  geometría final, pulso con `MotionTokens` y sin máscaras.
-- `components/primitives/media/MediaImage.qml`: arte con aspecto fijo, skeleton
-  y fallback textual; el caller resuelve la cadena hero → cover → icon.
-- `components/primitives/text/MetaLine.qml`: una línea de metadatos con elipsis.
-- `components/widgets/BadgeChip.qml`, `StatePanel.qml`, `GameCard.qml`,
-  `GameRail.qml` y `FriendRow.qml`: tarjeta, rail, estados y presencia de
-  amigos del overlay. `GameCard` pone el texto debajo del arte para no sangrar
-  sobre la forma inclinada.
-- `components/chrome/ToastHost.qml`: avisos efímeros sin robar foco.
-- `iconsconfig.ui` gana claves semánticas para estados, amigos y nube.
-- Los componentes de Biblioteca, Detalle y Capturas pertenecen al Hub y aún no
-  están implementados.
 
 ### `services/ControllerService.qml`
 - **Problema**: La UI necesita estado del mando (dispositivo activo, perfil, dispositivos, batería) y comandos de hardware (perfiles, remap, shortcuts, rumble, LED, power-off, autosleep) sin duplicar el protocolo en cada pantalla.

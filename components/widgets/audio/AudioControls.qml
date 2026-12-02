@@ -110,22 +110,25 @@ Item {
         AudioPanel {
             id: knobPanel
             anchors.left: parent.left
+            anchors.right: mediaCard.left
+            anchors.rightMargin: Theme.spacingXL
             anchors.top: header.bottom
             anchors.topMargin: Theme.spacingL
-            width: Math.min(430, pageLayout.width * 0.32)
-            height: 380
+            anchors.bottom: apps.top
+            anchors.bottomMargin: Theme.spacingL
             padding: Theme.spacingXL
             styleTokens: controls.styleTokens
 
-            Column {
-                anchors.top: parent.top
+            Row {
                 anchors.left: parent.left
-                anchors.right: parent.right
-                spacing: Theme.spacingM
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width
+                spacing: Theme.spacingXL
 
                 AngularVolumeKnob {
                     id: knob
-                    width: Math.min(190, parent.width)
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.min(240, knobPanel.height - knobPanel.padding * 2)
                     height: width
                     value: controls.focusedTarget?.volume ?? 0
                     maximum: controls.focusedTarget?.maxVolume ?? 1
@@ -144,22 +147,28 @@ Item {
                     }
                 }
 
-                SectionTitle {
-                    width: parent.width
-                    title: controls.focusedTarget?.title ?? controls.tr("audio.select_target", "Select an audio target")
-                    subtitle: controls.audioService?.error ? controls.tr("audio.operation_failed", "Audio operation failed") : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
-                    titleSize: Theme.fontSizeXLarge
-                    styleTokens: controls.styleTokens
-                }
+                Column {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, parent.width - knob.width - Theme.spacingXL)
+                    spacing: Theme.spacingM
 
-                ActionPill {
-                    glyphAction: "I.PressStick.R"
-                    iconsPadManager: controls.iconsPadManager
-                    styleTokens: controls.styleTokens
-                    text: knob.muted ? controls.tr("audio.unmute", "Unmute") : controls.tr("audio.mute", "Mute")
-                    enabled: knob.enabled
-                    primary: true
-                    onClicked: knob.mute()
+                    SectionTitle {
+                        width: parent.width
+                        title: controls.focusedTarget?.title ?? controls.tr("audio.select_target", "Select an audio target")
+                        subtitle: controls.audioService?.error ? controls.tr("audio.operation_failed", "Audio operation failed") : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
+                        titleSize: Theme.fontSizeXLarge
+                        styleTokens: controls.styleTokens
+                    }
+
+                    ActionPill {
+                        glyphAction: "I.PressStick.R"
+                        iconsPadManager: controls.iconsPadManager
+                        styleTokens: controls.styleTokens
+                        text: knob.muted ? controls.tr("audio.unmute", "Unmute") : controls.tr("audio.mute", "Mute")
+                        enabled: knob.enabled
+                        primary: true
+                        onClicked: knob.mute()
+                    }
                 }
             }
         }

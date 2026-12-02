@@ -233,7 +233,10 @@ Item {
 
     Loader {
         id: singleItem
-        anchors.centerIn: parent
+        // With alignLeft the single card sits where the path would start;
+        // the default centered layout keeps it in the middle.
+        x: carousel.alignLeft ? 16 * carousel.layoutScale : (carousel.width - width) / 2
+        anchors.verticalCenter: parent.verticalCenter
         width: carousel.resolvedSelectedWidth
         height: carousel.resolvedSelectedHeight
         visible: carousel.count === 1

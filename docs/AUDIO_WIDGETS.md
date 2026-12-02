@@ -45,9 +45,11 @@ The composition mirrors Home's geometry and components:
 - Bottom-left: the application mixer as a horizontal `CarouselView`, where
   Home places its window carousel. App tiles are `SlantedSurface` cards and
   are directly clickable, so no separate Previous/Next pills are needed for
-  mouse browsing; the knob panel keeps only the Mute pill (R3 twin).
-- Left stage: the absolute-angle knob with the selected target name inside the
-  circle, the target title with the knob hint, and the Mute pill.
+  mouse browsing; the knob panel keeps only the Mute pill (R3 twin). A single
+  app aligns left like the first path card instead of floating centered.
+- Left stage: the knob panel spans the whole left band between the header and
+  the mixer, so no empty center column remains. The absolute-angle knob sits
+  beside the target title, knob hint and Mute pill, vertically centered.
 - Fixed geometry is authored at the 1600×860 design size; `ScreenBase` applies
   a uniform viewport scale, so smaller outputs shrink the whole composition
   instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.

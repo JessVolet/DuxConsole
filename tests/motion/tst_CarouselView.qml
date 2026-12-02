@@ -36,6 +36,17 @@ TestCase {
         fuzzyCompare(center.y, view.height / 2, 1)
     }
 
+    function test_singleItemAlignsLeftWhenRequested() {
+        view.model = 1
+        view.alignLeft = true
+        tryVerify(() => view.selectedItem !== null)
+        const item = view.selectedItem
+        const center = item.mapToItem(view, item.width / 2, item.height / 2)
+        fuzzyCompare(center.x, view.leftStartX, 1)
+        fuzzyCompare(center.y, view.height / 2, 1)
+        view.alignLeft = false
+    }
+
     function test_counts() {
         for (const count of [0, 1, 2, 5, 6]) {
             view.model = count

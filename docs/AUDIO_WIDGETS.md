@@ -23,7 +23,7 @@
   tab. `AudioScreen` also mounts the existing `MediaPlayerModal` with
   `ContainerTransform`, anchored to that card.
 - `AudioPanel`: Material 3 tonal section surface (rounded, no normal outline)
-  used as a background around the knob stage and device lists.
+  used as a background around the device lists.
 - `AudioTargetList` / `AudioListItem`: one Material 3 list per device zone.
   LT/RT cycle the selection, A activates devices, Y opens supported options;
   rows keep their identity through model updates via a stable ListModel.
@@ -47,9 +47,10 @@ The composition mirrors Home's geometry and components:
   are directly clickable, so no separate Previous/Next pills are needed for
   mouse browsing; the knob panel keeps only the Mute pill (R3 twin). A single
   app aligns left like the first path card instead of floating centered.
-- Left stage: the knob panel spans the whole left band between the header and
-  the mixer, so no empty center column remains. The absolute-angle knob sits
-  beside the target title, knob hint and Mute pill, vertically centered.
+- Left stage: the knob and target text float directly on the stage, like
+  Home's hero — no tonal card, so there is no large empty panel. The
+  absolute-angle knob sits beside the target title, knob hint and Mute pill,
+  vertically centered between the header and the mixer.
 - Fixed geometry is authored at the 1600×860 design size; `ScreenBase` applies
   a uniform viewport scale, so smaller outputs shrink the whole composition
   instead of crowding it. `theme.scale` in `uiconfig.json` fine-tunes it.

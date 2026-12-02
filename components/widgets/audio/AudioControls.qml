@@ -107,8 +107,10 @@ Item {
             onExpandRequested: controls.mediaExpandRequested()
         }
 
-        AudioPanel {
-            id: knobPanel
+        // No tonal card here: like Home's hero, the knob and target text
+        // float on the left stage, so there is no large empty panel.
+        Item {
+            id: knobStage
             anchors.left: parent.left
             anchors.right: mediaCard.left
             anchors.rightMargin: Theme.spacingXL
@@ -116,8 +118,6 @@ Item {
             anchors.topMargin: Theme.spacingL
             anchors.bottom: apps.top
             anchors.bottomMargin: Theme.spacingL
-            padding: Theme.spacingXL
-            styleTokens: controls.styleTokens
 
             Row {
                 anchors.left: parent.left
@@ -128,7 +128,7 @@ Item {
                 AngularVolumeKnob {
                     id: knob
                     anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(240, knobPanel.height - knobPanel.padding * 2)
+                    width: Math.min(280, knobStage.height)
                     height: width
                     value: controls.focusedTarget?.volume ?? 0
                     maximum: controls.focusedTarget?.maxVolume ?? 1

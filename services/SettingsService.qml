@@ -19,10 +19,13 @@ Item {
     property var doctorChecks: []
     property bool doctorRunning: false
     property bool autosleepPaused: false
+    property bool restartRequired: false
+    property var restartFields: []
     property string lastError: ""
 
     property int _configSeq: 0
     property string _doctorBuffer: ""
+    property var _pendingPatch: null
 
     onLiveChanged: {
         if (live) {
@@ -39,10 +42,22 @@ Item {
 
     FileView {
         id: uiConfigFile
-        path: Qt.resolvedUrl("../uiconfig.json")
+        path: Qt.resolvedUrl("../uiconfig.json").toString().replace("file://", "")
         watchChanges: true
         onLoaded: service._parseUiConfig(text())
         onFileChanged: reload()
+    }
+
+    Timer {
+        id: patchDebounceTimer
+        interval: 250
+        repeat: false
+        onTriggered: {
+            const merged = service._pendingPatch
+            service._pendingPatch = null
+            if (merged)
+                service.patchDaemonConfig(merged)
+        }
     }
 
     Process {
@@ -92,6 +107,27 @@ Item {
         return true
     }
 
+    function _mergeObjects(target, source) {
+        const out = Object.assign({}, target || {})
+        for (const k in source) {
+            const v = source[k]
+            if (v && typeof v === "object" && !Array.isArray(v) && out[k] && typeof out[k] === "object" && !Array.isArray(out[k]))
+                out[k] = _mergeObjects(out[k], v)
+            else
+                out[k] = v
+        }
+        return out
+    }
+
+    function _applyRestartMeta(data) {
+        if (!data || typeof data !== "object")
+            return
+        if (data.restart_required !== undefined)
+            service.restartRequired = Boolean(data.restart_required)
+        if (Array.isArray(data.restart_fields))
+            service.restartFields = data.restart_fields
+    }
+
     function refresh() {
         if (!connected)
             return
@@ -104,8 +140,10 @@ Item {
                 return
             }
             service.lastError = ""
-            if (data && typeof data === "object")
+            if (data && typeof data === "object") {
                 service.daemonConfig = data
+                service._applyRestartMeta(data)
+            }
         })
         if (controllerService) {
             controllerService.listProfiles()
@@ -120,16 +158,28 @@ Item {
     }
 
     function patchDaemonConfig(patch) {
-        if (!connected || !patch || typeof patch !== "object")
+        if (!patch || typeof patch !== "object")
             return
-        bridge.sendCommand("config.set", patch, (ok, data, error) => {
+        service.daemonConfig = _mergeObjects(service.daemonConfig, patch)
+        if (!connected)
+            return
+        bridge.sendCommand("config.set", { config: patch }, (ok, data, error) => {
             if (!ok) {
                 service.lastError = error || "config_save_failed"
                 return
             }
             service.lastError = ""
+            service._applyRestartMeta(data)
             service.refresh()
         })
+    }
+
+    function patchDaemonConfigDebounced(patch) {
+        if (!patch || typeof patch !== "object")
+            return
+        service.daemonConfig = _mergeObjects(service.daemonConfig, patch)
+        service._pendingPatch = _mergeObjects(service._pendingPatch, patch)
+        patchDebounceTimer.restart()
     }
 
     function toggleAutosleep() {

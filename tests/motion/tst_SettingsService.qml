@@ -2,6 +2,9 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 import "../../core/interaction"
+import "../../core/motion"
+import "../../core/shell"
+import "../../screens/modals"
 import "../../services"
 
 TestCase {
@@ -15,46 +18,10 @@ TestCase {
     LayerManager { id: layers; navigationManager: nav }
     NavigationManager { id: nav; layerManager: layers; rootContainer: test }
 
-    QtObject {
-        id: style
-        property real skewAngle: -8
-        property color accentColor: "#fd9c97"
-        property color errorColor: "#B00020"
-        property color m3Surface: "#130c0c"
-        property color m3SurfaceLow: "#191111"
-        property color m3SurfaceContainer: "#201717"
-        property color m3SurfaceHigh: "#271d1d"
-        property color m3SurfaceHighest: "#2e2323"
-        property color m3OnSurface: "#f7e7e6"
-        property color m3OnSurfaceVariant: "#b6a8a7"
-        property color m3OutlineVariant: "#504645"
-        property color m3Primary: "#fd9c97"
-        property color m3OnPrimary: "#5f1f1e"
-        property color m3SecondaryContainer: "#6b3836"
-        property color m3OnSecondaryContainer: "#ffc1bd"
-        function m3Alpha(c, a) { return Qt.rgba(c.r, c.g, c.b, a) }
-        function surfaceColor(role) { return "#201717" }
-        function disabledSurfaceColor(role) { return "#191111" }
-        function onSurfaceColor(role) { return "#f7e7e6" }
-        function disabledOnSurfaceColor(role) { return "#b6a8a7" }
-        function borderColor(role) { return "#504645" }
-    }
+    StyleTokens { id: style }
+    MotionTokens { id: motion; animationsEnabled: false }
 
     QtObject {
-        id: motion
-        property bool animationsEnabled: false
-        property int durationFast: 0
-        property int durationNormal: 0
-        property int durationMorph: 0
-        property int fadeInDuration: 0
-        property int fadeOutDuration: 0
-        property int easingSnappy: Easing.Linear
-        property int easingSmooth: Easing.Linear
-        property int fadeInEasing: Easing.Linear
-        property int fadeOutEasing: Easing.Linear
-    }
-
-    Item {
         id: mockBridge
         property bool connected: true
         property var sent: []
@@ -62,38 +29,96 @@ TestCase {
 
         function sendCommand(action, params, callback) {
             sent.push({ action: action, params: params })
-            if (!callback)
-                return "req-1"
-            if (action === "config.get") {
+            if (action === "config.get" && callback) {
                 callback(true, {
-                    gamepad: { auto_sleep_minutes: 5 },
-                    capture: { quality: "high", fps: 60, codec: "h264", replay_sec: 30, audio: "default_output" },
+                    gamepad: { auto_sleep_minutes: 5, mouse_sensitivity: 15 },
+                    capture: { fps: 60, quality: "high", replay_sec: 30 },
                     supervisor: { game_mode_pause: true },
-                    discord: { enabled: false }
+                    restart_required: true,
+                    restart_fields: ["capture.codec"]
                 }, "")
-            } else if (action === "gamepad.autosleep.status") {
+            } else if (action === "config.set" && callback) {
+                callback(true, { ok: true, restart_required: false, restart_fields: [] }, "")
+            } else if (action === "gamepad.autosleep.status" && callback) {
                 callback(true, { paused: false }, "")
-            } else if (action === "gamepad.autosleep.pause") {
+            } else if (action === "gamepad.autosleep.pause" && callback) {
                 callback(true, { paused: true }, "")
-            } else {
+            } else if (callback) {
                 callback(true, {}, "")
             }
-            return "req-1"
         }
     }
 
-    ControllerService {
-        id: controller
-        bridge: mockBridge
+    QtObject {
+        id: mockController
+        property var profiles: ["none", "xbox360", "ps3"]
+        property var shortcuts: []
+        function listProfiles() {}
+        function listShortcuts() {}
+        function autosleep(action, cb) {
+            mockBridge.sendCommand("gamepad.autosleep." + action, {}, cb)
+        }
     }
 
     Component {
         id: serviceComp
         SettingsService {
             bridge: mockBridge
-            controllerService: controller
+            controllerService: mockController
             live: true
-            doctorChecks: [{ name: "evdev_read", ok: true, detail: "ok" }]
+        }
+    }
+
+    Component {
+        id: modalHostComp
+        Item {
+            width: 800
+            height: 600
+            property alias card1: z1
+            property alias card2: z2
+            property alias modal: sm
+            property string lastEvent: ""
+
+            FocusZone {
+                id: z1
+                zoneId: "card-1"
+                layerManager: layers
+                navigationManager: nav
+                defaultFocus: true
+                width: 100
+                height: 100
+                x: 20
+                y: 20
+            }
+            FocusZone {
+                id: z2
+                zoneId: "card-2"
+                layerManager: layers
+                navigationManager: nav
+                width: 100
+                height: 100
+                x: 160
+                y: 20
+            }
+
+            SettingsModal {
+                id: sm
+                sourceItem: z2
+                categoryId: "gamepad"
+                categoryTitle: "Gamepad"
+                layerManager: layers
+                navigationManager: nav
+                styleTokens: style
+                motionTokens: motion
+                items: [
+                    { id: "prof", rowType: "selector", label: "Profile", valueText: "xbox360", currentValue: "xbox360", options: ["none", "xbox360"] },
+                    { id: "sleep", rowType: "stepper", label: "Sleep", value: 10, min: 0, max: 60, step: 5, valueText: "10 min" },
+                    { id: "pause", rowType: "toggle", label: "Pause", checked: false }
+                ]
+                onSelectorStepped: (id, delta) => { lastEvent = "sel:" + id + ":" + delta }
+                onStepperChanged: (id, nextVal) => { lastEvent = "step:" + id + ":" + nextVal }
+                onToggleFlipped: (id, nextChecked) => { lastEvent = "tog:" + id + ":" + nextChecked }
+            }
         }
     }
 
@@ -104,13 +129,53 @@ TestCase {
 
         compare(service.daemonConfig.gamepad.auto_sleep_minutes, 5)
         compare(service.daemonConfig.capture.fps, 60)
+        compare(service.restartRequired, true)
+        compare(service.restartFields.length, 1)
 
         service.patchDaemonConfig({ capture: { fps: 120 } })
         const patchCall = mockBridge.sent.find(c => c.action === "config.set")
         verify(patchCall !== undefined)
-        compare(patchCall.params.capture.fps, 120)
+        compare(patchCall.params.config.capture.fps, 120)
 
         service.toggleAutosleep()
         compare(service.autosleepPaused, true)
+    }
+
+    function test_modal_list_diffing_navigation_and_focus_restore() {
+        layers.reset()
+        const host = createTemporaryObject(modalHostComp, test)
+        verify(host !== null)
+
+        nav.ensureFocus("dashboard")
+        nav.handleAction("I.Dpad.Right", null)
+        compare(layers.activeZone, host.card2)
+
+        layers.push("settings-modal")
+        tryVerify(() => layers.activeZone !== null)
+        verify(host.modal.isOpen)
+        compare(host.modal.currentIndex, 0)
+
+        // Left/Right adjusts active selector without leaving the modal
+        nav.handleAction("I.Dpad.Right", null)
+        compare(host.lastEvent, "sel:prof:1")
+
+        // Down moves to stepper, Right increments it
+        nav.handleAction("I.Dpad.Down", null)
+        compare(host.modal.currentIndex, 1)
+        nav.handleAction("I.Dpad.Right", null)
+        compare(host.lastEvent, "step:sleep:15")
+
+        // Updating items in place preserves currentIndex
+        host.modal.items = [
+            { id: "prof", rowType: "selector", label: "Profile", valueText: "xbox360", currentValue: "xbox360", options: ["none", "xbox360"] },
+            { id: "sleep", rowType: "stepper", label: "Sleep", value: 15, min: 0, max: 60, step: 5, valueText: "15 min" },
+            { id: "pause", rowType: "toggle", label: "Pause", checked: false }
+        ]
+        compare(host.modal.currentIndex, 1)
+
+        // Pop restores focus to card2
+        verify(layers.pop())
+        nav.ensureFocus("dashboard")
+        compare(layers.activeZone, host.card2)
     }
 }

@@ -161,6 +161,10 @@ Item {
         service._command("power_off", {}, callback)
     }
 
+    function release(callback) {
+        service._command("release", {}, callback)
+    }
+
     function setLed(code, on, callback) {
         service._command("set_led", { led_code: Number(code), led_on: on === true }, callback)
     }

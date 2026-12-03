@@ -1,6 +1,7 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
+import "../../components/widgets"
 import "../../core/interaction"
 import "../../services"
 
@@ -112,5 +113,32 @@ TestCase {
 
         service.toggleAutosleep()
         compare(service.autosleepPaused, true)
+    }
+
+    Component {
+        id: catsComp
+        SettingsCategoryList {
+            width: 300
+            height: 500
+            layerManager: layers
+            navigationManager: nav
+            styleTokens: style
+            motionTokens: motion
+            defaultFocus: true
+            categories: [
+                { id: "gamepad", label: "Gamepad", icon: "" },
+                { id: "captures", label: "Captures", icon: "" }
+            ]
+        }
+    }
+
+    function test_category_and_option_navigation() {
+        const cats = createTemporaryObject(catsComp, test)
+        verify(cats !== null)
+
+        nav.ensureFocus("dashboard")
+        compare(cats.selectedId, "gamepad")
+        nav.handleAction("I.Dpad.Down", null)
+        compare(cats.selectedId, "captures")
     }
 }

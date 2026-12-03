@@ -175,7 +175,7 @@ ScreenBase {
                 rowType: "action",
                 label: root.tr("settings.emergency_release", "Emergency release"),
                 subtitle: root.tr("settings.emergency_release_desc", "Drop EVIOCGRAB and virtual passthrough"),
-                actionLabel: root.tr("settings.execute", "Release"),
+                actionLabel: root.tr("settings.release", "Release"),
                 feedbackText: root.actionFeedbackId === "gp_release" ? root.actionFeedbackText : "",
                 enabled: Boolean(root.settingsService?.connected)
             }

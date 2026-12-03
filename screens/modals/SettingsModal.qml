@@ -31,7 +31,15 @@ Item {
 
     readonly property bool isOpen: layerManager ? layerManager.isLayerActive(layerName) : false
     readonly property bool transformActive: isOpen || transition.progress > 0
-    readonly property real targetWidth: Math.min(720, Math.max(360, modal.width - 48))
+    readonly property real targetWidth: Math.min(760, Math.max(380, modal.width - 64))
+    readonly property real targetHeight: Math.min(
+        Math.max(260, modal.height - 64),
+        headerCol.implicitHeight
+            + (restartBanner.visible ? restartBanner.implicitHeight + Theme.spacingM : 0)
+            + Math.min(460, Math.max(120, listModel.count * 72))
+            + Theme.spacingM * 2
+            + transition.contentPadding * 2
+    )
 
     property int currentIndex: 0
     property string _lastCategoryId: ""
@@ -189,6 +197,21 @@ Item {
         anchors.fill: parent
         enabled: modal.isOpen
         onClicked: modal.layerManager?.pop()
+
+        Rectangle {
+            anchors.fill: parent
+            radius: Theme.cornerRadius
+            color: modal.styleTokens ? modal.styleTokens.scrimColor(1.2) : Qt.rgba(0, 0, 0, 0.72)
+            opacity: modal.isOpen ? 1.0 : 0.0
+
+            Behavior on opacity {
+                enabled: modal.motionTokens ? modal.motionTokens.fadeInDuration > 0 : true
+                NumberAnimation {
+                    duration: modal.motionTokens ? modal.motionTokens.fadeInDuration : 160
+                    easing.type: Easing.OutCubic
+                }
+            }
+        }
     }
 
     ListModel {
@@ -202,16 +225,12 @@ Item {
         motionTokens: modal.motionTokens
         styleTokens: modal.styleTokens
         shape: "rounded"
-        expandedSize: Qt.size(
+        expandedSize: Qt.size(modal.targetWidth, modal.targetHeight)
+        explicitTargetRect: Qt.rect(
+            Math.max(24, (modal.width - modal.targetWidth) / 2),
+            Math.max(24, (modal.height - modal.targetHeight) / 2),
             modal.targetWidth,
-            Math.min(
-                Math.max(260, modal.height - 64),
-                headerCol.implicitHeight
-                    + (restartBanner.visible ? restartBanner.implicitHeight + Theme.spacingM : 0)
-                    + Math.min(460, Math.max(120, listModel.count * 72))
-                    + Theme.spacingM * 2
-                    + transition.contentPadding * 2
-            )
+            modal.targetHeight
         )
 
         Column {

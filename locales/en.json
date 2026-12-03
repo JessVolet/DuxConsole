@@ -246,6 +246,7 @@
     "none": "None",
     "run": "Run",
     "running": "Running…",
-    "execute": "Power off"
+    "execute": "Power off",
+    "release": "Release"
   }
 }

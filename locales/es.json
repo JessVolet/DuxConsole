@@ -246,6 +246,7 @@
     "none": "Ninguno",
     "run": "Ejecutar",
     "running": "Ejecutando…",
-    "execute": "Apagar"
+    "execute": "Apagar",
+    "release": "Liberar"
   }
 }

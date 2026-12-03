@@ -1,480 +1,589 @@
 pragma ComponentBehavior: Bound
+
 import QtQuick
 import qs.Common
 import "../../core/shell"
+import "../../components/primitives/text"
 import "../../components/widgets"
 
-// Settings screen: 5-category rail on the left (Gamepad, Captures, DuxConsole,
-// dconsole, Info) and scrollable options panel on the right.
+// Settings screen (Option B): top LT/RT category pill bar + single centered
+// virtualized form list with direct D-pad and pointer adjustment.
 ScreenBase {
     id: root
+
     screenId: "settings"
     title: root.tr("nav.settings", "Settings")
 
-    property string selectedCategory: "gamepad"
-
-    readonly property var daemonConfig: root.settingsService ? root.settingsService.daemonConfig : ({})
-    readonly property var uiConfig: root.settingsService ? root.settingsService.uiConfig : ({})
-    readonly property bool daemonConnected: root.settingsService ? root.settingsService.connected : false
-    readonly property var doctorChecks: root.settingsService ? root.settingsService.doctorChecks : []
-    readonly property bool doctorRunning: root.settingsService ? root.settingsService.doctorRunning : false
+    property int currentTabIndex: 0
 
     readonly property var categories: [
-        { id: "gamepad", icon: "capture_game", label: root.tr("settings.cat_gamepad", "Gamepad"), subtitle: root.tr("settings.sub_gamepad", "Virtual profile, sleep, shortcuts & haptics") },
-        { id: "captures", icon: "capture_screenshot", label: root.tr("settings.cat_captures", "Captures"), subtitle: root.tr("settings.sub_captures", "Recording quality, replay buffer & vault") },
-        { id: "duxconsole", icon: "settings", label: root.tr("settings.cat_duxconsole", "DuxConsole"), subtitle: root.tr("settings.sub_duxconsole", "Language, theme, animations & glyphs") },
-        { id: "dconsole", icon: "capture_replay", label: root.tr("settings.cat_dconsole", "dconsole"), subtitle: root.tr("settings.sub_dconsole", "Daemon health check & integrations") },
-        { id: "info", icon: "achievements", label: root.tr("settings.cat_info", "Information"), subtitle: root.tr("settings.sub_info", "Versions, hardware & paths") }
+        { id: "gamepad", label: root.tr("settings.cat_gamepad", "Gamepad") },
+        { id: "captures", label: root.tr("settings.cat_captures", "Captures") },
+        { id: "duxconsole", label: root.tr("settings.cat_duxconsole", "DuxConsole") },
+        { id: "dconsole", label: root.tr("settings.cat_dconsole", "dconsole") },
+        { id: "info", label: root.tr("settings.cat_info", "Information") }
     ]
 
-    readonly property var activeCategoryMeta: categories.find(c => c.id === selectedCategory) ?? categories[0]
+    readonly property string activeCategoryId: categories[currentTabIndex]?.id || "gamepad"
+    readonly property var uiCfg: root.settingsService?.uiConfig ?? ({})
+    readonly property var daemonCfg: root.settingsService?.daemonConfig ?? ({})
 
-    function _cycle(options, current, delta) {
-        if (!options || options.length === 0)
+    screenActionHints: [
+        { action: "I.ActionOption.L", labelKey: "hints.cycle", fallback: "Prev tab" },
+        { action: "I.ActionOption.R", labelKey: "hints.cycle", fallback: "Next tab" },
+        { action: "I.Dpad.Left", labelKey: "demo.controls_section", fallback: "Adjust" },
+        { action: "I.Accept", labelKey: "hints.accept", fallback: "Select" },
+        { action: "I.Refuse", labelKey: "hints.back", fallback: "Back / Close" }
+    ]
+
+    function _stepTab(delta) {
+        if (categories.length === 0)
+            return
+        currentTabIndex = (currentTabIndex + delta + categories.length) % categories.length
+        formList.requestZoneFocus()
+    }
+
+    function _cycleValue(options, current, delta) {
+        if (!Array.isArray(options) || options.length === 0)
             return current
         const idx = options.indexOf(current)
-        if (idx < 0)
-            return options[0]
-        return options[(idx + delta + options.length) % options.length]
+        const base = idx >= 0 ? idx : 0
+        return options[(base + delta + options.length) % options.length]
     }
 
-    function _formatShortcuts(list) {
-        if (!Array.isArray(list) || list.length === 0)
-            return root.tr("settings.none", "None")
-        return list.map(s => (s.button ?? "?") + "→" + (s.action ?? s.shortcut_action ?? "?")).join(", ")
-    }
+    function _buildGamepadItems() {
+        const ctrl = root.controllerService
+        const gp = root.daemonCfg.gamepad || {}
+        const padName = ctrl && ctrl.connected && ctrl.activeName
+            ? ctrl.activeName
+            : root.tr("settings.no_pad", "No active gamepad")
+        const batText = ctrl && ctrl.batteryValid
+            ? `${ctrl.batteryLevel}%`
+            : ""
+        const profiles = ctrl && Array.isArray(ctrl.profiles) ? ctrl.profiles : []
+        const activeProfile = ctrl?.activeProfile || root.tr("settings.none", "None")
+        const shortcuts = ctrl && Array.isArray(ctrl.shortcuts) ? ctrl.shortcuts : []
+        const activeShortcut = ctrl?.activeShortcut || root.tr("settings.none", "None")
+        const autosleepMins = Number(gp.auto_sleep_minutes ?? 10)
+        const paused = Boolean(root.settingsService?.autosleepPaused)
 
-    readonly property var activeItems: {
-        const gp = daemonConfig?.gamepad ?? ({})
-        const cap = daemonConfig?.capture ?? ({})
-        const sup = daemonConfig?.supervisor ?? ({})
-        const disc = daemonConfig?.discord ?? ({})
-        const creds = daemonConfig?.credentials ?? ({})
-        const ui = uiConfig ?? ({})
-        const anim = ui.animations ?? ({})
-        const th = ui.theme ?? ({})
-        const ic = ui.icons ?? ({})
-        const cs = root.controllerService
-
-        if (selectedCategory === "gamepad") {
-            const profList = (cs?.profiles?.length > 0) ? cs.profiles : ["xbox", "xbox360", "ds4", "generic", "desktop"]
-            const activeProf = cs?.profile || "xbox"
-            const sleepMin = Number(gp.auto_sleep_minutes ?? 1)
-            const paused = root.settingsService?.autosleepPaused === true
-            return [
-                {
-                    id: "gp-device",
-                    label: root.tr("settings.active_pad", "Active gamepad"),
-                    subtitle: cs?.devicePath || root.tr("settings.no_pad", "No active gamepad"),
-                    value: cs?.padConnected ? (cs.deviceName || cs.device) : root.tr("settings.disconnected", "Disconnected"),
-                    readOnly: true
-                },
-                {
-                    id: "gp-profile",
-                    label: root.tr("settings.virtual_profile", "Virtual profile"),
-                    subtitle: profList.join(" · "),
-                    value: activeProf,
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "gp-autosleep-min",
-                    label: root.tr("settings.autosleep_minutes", "Auto-sleep timeout"),
-                    subtitle: root.tr("settings.autosleep_desc", "Minutes of inactivity before disconnecting Bluetooth"),
-                    value: sleepMin <= 0 ? root.tr("settings.off", "Off") : (sleepMin + " min"),
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "gp-autosleep-pause",
-                    label: root.tr("settings.autosleep_pause", "Pause auto-sleep"),
-                    subtitle: root.tr("settings.autosleep_pause_desc", "Keep Bluetooth gamepad awake while paused"),
-                    value: paused ? root.tr("settings.on", "On") : root.tr("settings.off", "Off"),
-                    status: paused ? "ok" : "",
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "gp-shortcuts",
-                    label: root.tr("settings.guide_shortcuts", "Guide shortcuts"),
-                    subtitle: _formatShortcuts(cs?.shortcuts),
-                    value: String((cs?.shortcuts ?? []).length),
-                    readOnly: true
-                },
-                {
-                    id: "gp-rumble",
-                    label: root.tr("settings.test_rumble", "Test rumble"),
-                    subtitle: root.tr("settings.test_rumble_desc", "Send a short vibration pulse to the active gamepad"),
-                    value: root.tr("settings.run", "Run"),
-                    disabled: !root.daemonConnected || !cs?.padConnected
-                },
-                {
-                    id: "gp-poweroff",
-                    label: root.tr("settings.poweroff_pad", "Power off Bluetooth gamepad"),
-                    subtitle: root.tr("settings.poweroff_pad_desc", "Disconnect the active wireless gamepad"),
-                    value: root.tr("settings.execute", "Power off"),
-                    disabled: !root.daemonConnected || !cs?.padConnected
-                }
-            ]
-        }
-
-        if (selectedCategory === "captures") {
-            return [
-                {
-                    id: "cap-quality",
-                    label: root.tr("settings.cap_quality", "Recording quality"),
-                    subtitle: "medium · high · very_high · ultra",
-                    value: String(cap.quality ?? "high"),
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "cap-fps",
-                    label: root.tr("settings.cap_fps", "Frame rate"),
-                    subtitle: "30 · 60 · 120 FPS",
-                    value: String(cap.fps ?? 60) + " FPS",
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "cap-codec",
-                    label: root.tr("settings.cap_codec", "Video codec"),
-                    subtitle: "h264 · hevc · av1",
-                    value: String(cap.codec ?? "h264"),
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "cap-replay",
-                    label: root.tr("settings.cap_replay_sec", "Replay buffer duration"),
-                    subtitle: "15 · 30 · 60 · 120 s",
-                    value: String(cap.replay_sec ?? 30) + " s",
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "cap-audio",
-                    label: root.tr("settings.cap_audio", "Capture audio"),
-                    subtitle: "default_output · none",
-                    value: String(cap.audio ?? "default_output"),
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "cap-sync",
-                    label: root.tr("settings.vault_sync", "Reconcile Vault index"),
-                    subtitle: root.tr("settings.vault_sync_desc", "Index new captures and prune missing local files"),
-                    value: root.tr("settings.run", "Run"),
-                    disabled: !root.daemonConnected
-                }
-            ]
-        }
-
-        if (selectedCategory === "duxconsole") {
-            const animEnabled = anim.enabled !== false
-            return [
-                {
-                    id: "ui-lang",
-                    label: root.tr("settings.language", "Language"),
-                    subtitle: root.tr("settings.language_desc", "Applies immediately across DuxConsole"),
-                    value: String(ui.language ?? "es").toUpperCase(),
-                    cyclable: true
-                },
-                {
-                    id: "ui-anim-enabled",
-                    label: root.tr("settings.animations", "Animations"),
-                    subtitle: root.tr("settings.animations_desc", "Enable smooth transitions and container morphs"),
-                    value: animEnabled ? root.tr("settings.on", "On") : root.tr("settings.off", "Off"),
-                    status: animEnabled ? "ok" : "",
-                    cyclable: true
-                },
-                {
-                    id: "ui-anim-speed",
-                    label: root.tr("settings.anim_speed", "Animation speed"),
-                    subtitle: "0.5x · 0.75x · 1.0x · 1.25x · 1.5x · 2.0x",
-                    value: String(anim.speed ?? 1.0) + "x",
-                    cyclable: true
-                },
-                {
-                    id: "ui-accent",
-                    label: root.tr("settings.accent_source", "Accent color source"),
-                    subtitle: "primary · secondary · tertiary · custom",
-                    value: String(th.accentSource ?? "primary"),
-                    cyclable: true
-                },
-                {
-                    id: "ui-scrim",
-                    label: root.tr("settings.scrim_opacity", "Background dim (scrim)"),
-                    subtitle: "0.35 · 0.50 · 0.58 · 0.72 · 0.85",
-                    value: Math.round(Number(th.scrimOpacity ?? 0.58) * 100) + "%",
-                    cyclable: true
-                },
-                {
-                    id: "ui-card-opacity",
-                    label: root.tr("settings.card_opacity", "Card opacity"),
-                    subtitle: "0.65 · 0.78 · 0.86 · 0.95 · 1.0",
-                    value: Math.round(Number(th.cardOpacity ?? 0.86) * 100) + "%",
-                    cyclable: true
-                },
-                {
-                    id: "ui-scale",
-                    label: root.tr("settings.ui_scale", "Interface scale"),
-                    subtitle: "0.85x · 1.0x · 1.1x · 1.2x",
-                    value: String(th.scale ?? 1.0) + "x",
-                    cyclable: true
-                },
-                {
-                    id: "ui-icon-color",
-                    label: root.tr("settings.icon_color_mode", "Glyph color mode"),
-                    subtitle: "dms · colored · custom",
-                    value: String(ic.colorMode ?? "dms"),
-                    cyclable: true
-                },
-                {
-                    id: "ui-icon-style",
-                    label: root.tr("settings.icon_style", "Glyph style"),
-                    subtitle: "filled · outline",
-                    value: String(ic.style ?? "filled"),
-                    cyclable: true
-                }
-            ]
-        }
-
-        if (selectedCategory === "dconsole") {
-            const items = [
-                {
-                    id: "dc-doctor",
-                    label: root.tr("settings.run_doctor", "Run diagnostics (dconsole doctor)"),
-                    subtitle: root.tr("settings.run_doctor_desc", "Verify evdev, uinput, binaries and config"),
-                    value: root.doctorRunning ? root.tr("settings.running", "Running…") : root.tr("settings.run", "Run"),
-                    disabled: root.doctorRunning
-                },
-                {
-                    id: "dc-gamemode-pause",
-                    label: root.tr("settings.game_mode_pause", "Pause background work in Game Mode"),
-                    subtitle: "supervisor.game_mode_pause",
-                    value: sup.game_mode_pause === true ? root.tr("settings.on", "On") : root.tr("settings.off", "Off"),
-                    status: sup.game_mode_pause === true ? "ok" : "",
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                },
-                {
-                    id: "dc-discord",
-                    label: root.tr("settings.discord_rpc", "Discord Rich Presence"),
-                    subtitle: "discord.enabled",
-                    value: disc.enabled === true ? root.tr("settings.on", "On") : root.tr("settings.off", "Off"),
-                    status: disc.enabled === true ? "ok" : "",
-                    cyclable: true,
-                    disabled: !root.daemonConnected
-                }
-            ]
-            for (const check of root.doctorChecks) {
-                items.push({
-                    id: "doc-" + String(check.name ?? ""),
-                    label: "doctor · " + String(check.name ?? ""),
-                    subtitle: String(check.detail ?? ""),
-                    value: check.ok === true ? "OK" : "Error",
-                    status: check.ok === true ? "ok" : "error",
-                    readOnly: true
-                })
-            }
-            return items
-        }
-
-        // Info category
         return [
             {
-                id: "info-plugin",
-                label: "DuxConsole",
-                subtitle: root.tr("settings.info_plugin_desc", "Quickshell / DMS Gamepad Overlay"),
-                value: "duxConsole",
-                readOnly: true
+                id: "pad_status",
+                type: "info",
+                label: root.tr("settings.active_pad", "Active gamepad"),
+                valueText: batText !== "" ? `${padName} · ${batText}` : padName
             },
             {
-                id: "info-daemon",
-                label: root.tr("settings.info_daemon", "dconsole daemon"),
-                subtitle: String(daemonConfig.config_path ?? "~/.config/dconsole/config.json"),
-                value: root.daemonConnected ? root.tr("settings.connected", "Connected") : root.tr("settings.disconnected", "Disconnected"),
-                status: root.daemonConnected ? "ok" : "error",
-                readOnly: true
+                id: "virtual_profile",
+                type: "selector",
+                label: root.tr("settings.virtual_profile", "Virtual profile"),
+                valueText: activeProfile,
+                options: profiles,
+                enabled: profiles.length > 0
             },
             {
-                id: "info-pad",
-                label: root.tr("settings.info_pad", "Controller"),
-                subtitle: cs?.deviceName ? (cs.deviceName + " (" + (cs.profile || "xbox") + ")") : root.tr("settings.no_pad", "No active gamepad"),
-                value: cs?.padConnected ? (cs.deviceId || "OK") : "--",
-                readOnly: true
+                id: "autosleep_minutes",
+                type: "slider",
+                label: root.tr("settings.autosleep_minutes", "Auto-sleep timeout"),
+                subtitle: root.tr("settings.autosleep_desc", "Minutes of inactivity before disconnecting Bluetooth"),
+                value: autosleepMins,
+                min: 0,
+                max: 60,
+                step: 5,
+                valueText: `${autosleepMins} min`
             },
             {
-                id: "info-videos",
-                label: root.tr("settings.info_videos", "Videos folder"),
-                subtitle: String(cap.output_dir ?? "--"),
-                value: String(cap.mode ?? "portal"),
-                readOnly: true
+                id: "autosleep_pause",
+                type: "toggle",
+                label: root.tr("settings.autosleep_pause", "Pause auto-sleep"),
+                subtitle: root.tr("settings.autosleep_pause_desc", "Keep Bluetooth gamepad awake while paused"),
+                checked: paused
             },
             {
-                id: "info-shots",
-                label: root.tr("settings.info_shots", "Screenshots folder"),
-                subtitle: String(cap.screenshot_dir ?? "--"),
-                value: String(cap.screenshot_mode ?? "window"),
-                readOnly: true
+                id: "guide_shortcut",
+                type: "selector",
+                label: root.tr("settings.guide_shortcuts", "Guide shortcuts"),
+                valueText: activeShortcut,
+                options: shortcuts,
+                enabled: shortcuts.length > 0
             },
             {
-                id: "info-creds",
-                label: root.tr("settings.info_creds", "Connected accounts"),
-                subtitle: [
-                    creds.steam_has_api_key ? "Steam" : "",
-                    creds.ra_username ? ("RA: " + creds.ra_username) : "",
-                    creds.sgdb_has_api_key ? "SteamGridDB" : ""
-                ].filter(p => p !== "").join(" · ") || root.tr("settings.none", "None"),
-                value: "API",
-                readOnly: true
+                id: "test_rumble",
+                type: "action",
+                label: root.tr("settings.test_rumble", "Test rumble"),
+                subtitle: root.tr("settings.test_rumble_desc", "Send a short vibration pulse to the active gamepad"),
+                actionLabel: root.tr("settings.run", "Run"),
+                enabled: Boolean(ctrl && ctrl.connected)
+            },
+            {
+                id: "poweroff_pad",
+                type: "action",
+                label: root.tr("settings.poweroff_pad", "Power off Bluetooth gamepad"),
+                subtitle: root.tr("settings.poweroff_pad_desc", "Disconnect the active wireless gamepad"),
+                actionLabel: root.tr("settings.execute", "Power off"),
+                enabled: Boolean(ctrl && ctrl.connected)
             }
         ]
     }
 
-    function handleOption(item, delta) {
-        if (!item || !root.settingsService)
-            return
-        const id = item.id
-        const gp = daemonConfig?.gamepad ?? ({})
-        const cap = daemonConfig?.capture ?? ({})
-        const sup = daemonConfig?.supervisor ?? ({})
-        const disc = daemonConfig?.discord ?? ({})
+    function _buildCapturesItems() {
+        const cap = root.daemonCfg.capture || {}
+        const quality = String(cap.quality || "high")
+        const fps = Number(cap.fps ?? 60)
+        const codec = String(cap.codec || "h264")
+        const replaySec = Number(cap.replay_seconds ?? 30)
+        const capAudio = cap.capture_audio !== false
 
-        if (id === "gp-profile") {
-            const profList = (root.controllerService?.profiles?.length > 0) ? root.controllerService.profiles : ["xbox", "xbox360", "ds4", "generic", "desktop"]
-            const next = _cycle(profList, root.controllerService?.profile || "xbox", delta)
-            root.controllerService?.setProfile(next)
-        } else if (id === "gp-autosleep-min") {
-            const next = _cycle([0, 1, 5, 10, 15, 30], Number(gp.auto_sleep_minutes ?? 1), delta)
-            root.settingsService.patchDaemonConfig({ gamepad: { auto_sleep_minutes: next } })
-        } else if (id === "gp-autosleep-pause") {
-            root.settingsService.toggleAutosleep()
-        } else if (id === "gp-rumble") {
-            root.controllerService?.rumble()
-        } else if (id === "gp-poweroff") {
-            root.controllerService?.powerOff()
-        } else if (id === "cap-quality") {
-            const next = _cycle(["medium", "high", "very_high", "ultra"], String(cap.quality ?? "high"), delta)
-            root.settingsService.patchDaemonConfig({ capture: { quality: next } })
-        } else if (id === "cap-fps") {
-            const next = _cycle([30, 60, 120], Number(cap.fps ?? 60), delta)
-            root.settingsService.patchDaemonConfig({ capture: { fps: next } })
-        } else if (id === "cap-codec") {
-            const next = _cycle(["h264", "hevc", "av1"], String(cap.codec ?? "h264"), delta)
-            root.settingsService.patchDaemonConfig({ capture: { codec: next } })
-        } else if (id === "cap-replay") {
-            const next = _cycle([15, 30, 60, 120], Number(cap.replay_sec ?? 30), delta)
-            root.settingsService.patchDaemonConfig({ capture: { replay_sec: next } })
-        } else if (id === "cap-audio") {
-            const next = _cycle(["default_output", "none"], String(cap.audio ?? "default_output"), delta)
-            root.settingsService.patchDaemonConfig({ capture: { audio: next } })
-        } else if (id === "cap-sync") {
-            root.captureService?.syncVault()
-        } else if (id === "ui-lang") {
-            const next = _cycle(["es", "en", "auto"], String(uiConfig?.language ?? "es"), delta)
-            root.settingsService.updateUiConfig(cfg => { cfg.language = next })
-        } else if (id === "ui-anim-enabled") {
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.animations) cfg.animations = {}
-                cfg.animations.enabled = cfg.animations.enabled === false
+        return [
+            {
+                id: "cap_quality",
+                type: "selector",
+                label: root.tr("settings.cap_quality", "Recording quality"),
+                valueText: quality,
+                options: ["low", "medium", "high", "ultra"]
+            },
+            {
+                id: "cap_fps",
+                type: "selector",
+                label: root.tr("settings.cap_fps", "Frame rate"),
+                valueText: `${fps} FPS`,
+                options: [30, 60, 120]
+            },
+            {
+                id: "cap_codec",
+                type: "selector",
+                label: root.tr("settings.cap_codec", "Video codec"),
+                valueText: codec.toUpperCase(),
+                options: ["h264", "hevc", "av1"]
+            },
+            {
+                id: "cap_replay_sec",
+                type: "slider",
+                label: root.tr("settings.cap_replay_sec", "Replay buffer duration"),
+                value: replaySec,
+                min: 15,
+                max: 120,
+                step: 15,
+                valueText: `${replaySec} s`
+            },
+            {
+                id: "cap_audio",
+                type: "toggle",
+                label: root.tr("settings.cap_audio", "Capture audio"),
+                checked: capAudio
+            },
+            {
+                id: "vault_sync",
+                type: "action",
+                label: root.tr("settings.vault_sync", "Reconcile Vault"),
+                subtitle: root.tr("settings.vault_sync_desc", "Index new captures and prune missing files"),
+                actionLabel: root.tr("settings.run", "Run")
+            }
+        ]
+    }
+
+    function _buildDuxConsoleItems() {
+        const anim = root.uiCfg.animations || {}
+        const theme = root.uiCfg.theme || {}
+        const icons = root.uiCfg.icons || {}
+        const lang = String(root.uiCfg.language || "es")
+        const animEnabled = anim.enabled !== false
+        const animSpeed = Number(anim.speed ?? 1.0)
+        const accentSource = String(theme.accentSource || "primary")
+        const scrimOpacity = Number(theme.scrimOpacity ?? 0.58)
+        const cardOpacity = Number(theme.cardOpacity ?? 0.86)
+        const uiScale = Number(theme.scale ?? 1.0)
+        const iconColor = String(icons.colorMode || "dms")
+        const iconStyle = String(icons.style || "filled")
+
+        return [
+            {
+                id: "ui_lang",
+                type: "selector",
+                label: root.tr("settings.language", "Language"),
+                subtitle: root.tr("settings.language_desc", "Applies live across DuxConsole"),
+                valueText: lang.toUpperCase(),
+                options: ["es", "en"]
+            },
+            {
+                id: "ui_animations",
+                type: "toggle",
+                label: root.tr("settings.animations", "Animations"),
+                subtitle: root.tr("settings.animations_desc", "Enable smooth transitions and container morphs"),
+                checked: animEnabled
+            },
+            {
+                id: "ui_anim_speed",
+                type: "slider",
+                label: root.tr("settings.anim_speed", "Animation speed"),
+                value: animSpeed,
+                min: 0.5,
+                max: 2.0,
+                step: 0.25,
+                valueText: `${animSpeed.toFixed(2)}×`,
+                enabled: animEnabled
+            },
+            {
+                id: "ui_accent",
+                type: "selector",
+                label: root.tr("settings.accent_source", "Accent color source"),
+                valueText: accentSource,
+                options: ["primary", "secondary", "tertiary", "custom"]
+            },
+            {
+                id: "ui_scrim",
+                type: "slider",
+                label: root.tr("settings.scrim_opacity", "Background dim (scrim)"),
+                value: scrimOpacity,
+                min: 0.2,
+                max: 0.9,
+                step: 0.05,
+                valueText: `${Math.round(scrimOpacity * 100)}%`
+            },
+            {
+                id: "ui_card_opacity",
+                type: "slider",
+                label: root.tr("settings.card_opacity", "Card opacity"),
+                value: cardOpacity,
+                min: 0.4,
+                max: 1.0,
+                step: 0.05,
+                valueText: `${Math.round(cardOpacity * 100)}%`
+            },
+            {
+                id: "ui_scale",
+                type: "slider",
+                label: root.tr("settings.ui_scale", "Interface scale"),
+                value: uiScale,
+                min: 0.75,
+                max: 1.25,
+                step: 0.05,
+                valueText: `${Math.round(uiScale * 100)}%`
+            },
+            {
+                id: "ui_icon_color",
+                type: "selector",
+                label: root.tr("settings.icon_color_mode", "Glyph color mode"),
+                valueText: iconColor,
+                options: ["dms", "colored", "custom"]
+            },
+            {
+                id: "ui_icon_style",
+                type: "selector",
+                label: root.tr("settings.icon_style", "Glyph style"),
+                valueText: iconStyle,
+                options: ["filled", "outline"]
+            }
+        ]
+    }
+
+    function _buildDconsoleItems() {
+        const gm = root.daemonCfg.game_mode || {}
+        const integ = root.daemonCfg.integrations || {}
+        const running = Boolean(root.settingsService?.doctorRunning)
+        const checks = root.settingsService?.doctorChecks || []
+
+        const rows = [
+            {
+                id: "run_doctor",
+                type: "action",
+                label: root.tr("settings.run_doctor", "Run diagnostics (dconsole doctor)"),
+                subtitle: root.tr("settings.run_doctor_desc", "Verify evdev, uinput, binaries and config"),
+                actionLabel: running
+                    ? root.tr("settings.running", "Running…")
+                    : root.tr("settings.run", "Run"),
+                enabled: !running
+            },
+            {
+                id: "game_mode_pause",
+                type: "toggle",
+                label: root.tr("settings.game_mode_pause", "Pause background in Game Mode"),
+                checked: Boolean(gm.pause_background)
+            },
+            {
+                id: "discord_rpc",
+                type: "toggle",
+                label: root.tr("settings.discord_rpc", "Discord Rich Presence"),
+                checked: Boolean(integ.discord_rpc)
+            }
+        ]
+
+        for (let i = 0; i < checks.length; i++) {
+            const c = checks[i]
+            if (!c || typeof c !== "object")
+                continue
+            const ok = c.ok === true || c.status === "ok" || c.passed === true
+            rows.push({
+                id: `doctor_${i}_${c.name || c.id || "check"}`,
+                type: "info",
+                label: String(c.name || c.check || "Check"),
+                subtitle: String(c.detail || c.message || ""),
+                valueText: ok ? "OK" : String(c.status || "WARN"),
+                statusColor: ok
+                    ? (root.styleTokens ? root.styleTokens.m3Primary : Theme.primary)
+                    : (root.styleTokens ? root.styleTokens.m3Error : Theme.error)
             })
-        } else if (id === "ui-anim-speed") {
-            const next = _cycle([0.5, 0.75, 1.0, 1.25, 1.5, 2.0], Number(uiConfig?.animations?.speed ?? 1.0), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.animations) cfg.animations = {}
-                cfg.animations.speed = next
-            })
-        } else if (id === "ui-accent") {
-            const next = _cycle(["primary", "secondary", "tertiary", "custom"], String(uiConfig?.theme?.accentSource ?? "primary"), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.theme) cfg.theme = {}
-                cfg.theme.accentSource = next
-            })
-        } else if (id === "ui-scrim") {
-            const next = _cycle([0.35, 0.50, 0.58, 0.72, 0.85], Number(uiConfig?.theme?.scrimOpacity ?? 0.58), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.theme) cfg.theme = {}
-                cfg.theme.scrimOpacity = next
-            })
-        } else if (id === "ui-card-opacity") {
-            const next = _cycle([0.65, 0.78, 0.86, 0.95, 1.0], Number(uiConfig?.theme?.cardOpacity ?? 0.86), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.theme) cfg.theme = {}
-                cfg.theme.cardOpacity = next
-            })
-        } else if (id === "ui-scale") {
-            const next = _cycle([0.85, 1.0, 1.1, 1.2], Number(uiConfig?.theme?.scale ?? 1.0), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.theme) cfg.theme = {}
-                cfg.theme.scale = next
-            })
-        } else if (id === "ui-icon-color") {
-            const next = _cycle(["dms", "colored", "custom"], String(uiConfig?.icons?.colorMode ?? "dms"), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.icons) cfg.icons = {}
-                cfg.icons.colorMode = next
-            })
-        } else if (id === "ui-icon-style") {
-            const next = _cycle(["filled", "outline"], String(uiConfig?.icons?.style ?? "filled"), delta)
-            root.settingsService.updateUiConfig(cfg => {
-                if (!cfg.icons) cfg.icons = {}
-                cfg.icons.style = next
-            })
-        } else if (id === "dc-doctor") {
-            root.settingsService.runDoctor()
-        } else if (id === "dc-gamemode-pause") {
-            root.settingsService.patchDaemonConfig({ supervisor: { game_mode_pause: !(sup.game_mode_pause === true) } })
-        } else if (id === "dc-discord") {
-            root.settingsService.patchDaemonConfig({ discord: { enabled: !(disc.enabled === true) } })
+        }
+
+        return rows
+    }
+
+    function _buildInfoItems() {
+        const ctrl = root.controllerService
+        const cap = root.daemonCfg.capture || {}
+        const connected = Boolean(root.settingsService?.connected)
+        const padText = ctrl && ctrl.connected
+            ? `${ctrl.activeName || "Gamepad"}${ctrl.batteryValid ? ` · ${ctrl.batteryLevel}%` : ""}`
+            : root.tr("settings.disconnected", "Disconnected")
+        const accounts = Array.isArray(root.daemonCfg.accounts) ? root.daemonCfg.accounts.length : 0
+
+        return [
+            {
+                id: "info_plugin",
+                type: "info",
+                label: "DuxConsole",
+                subtitle: root.tr("settings.info_plugin_desc", "ControlFriendly overlay for Quickshell / DMS"),
+                valueText: "Quickshell / DMS"
+            },
+            {
+                id: "info_daemon",
+                type: "info",
+                label: root.tr("settings.info_daemon", "dconsole daemon"),
+                valueText: connected
+                    ? root.tr("settings.connected", "Connected")
+                    : root.tr("settings.disconnected", "Disconnected")
+            },
+            {
+                id: "info_pad",
+                type: "info",
+                label: root.tr("settings.info_pad", "Controller"),
+                valueText: padText
+            },
+            {
+                id: "info_videos",
+                type: "info",
+                label: root.tr("settings.info_videos", "Videos folder"),
+                valueText: String(cap.videos_dir || "~/Videos")
+            },
+            {
+                id: "info_shots",
+                type: "info",
+                label: root.tr("settings.info_shots", "Screenshots folder"),
+                valueText: String(cap.screenshots_dir || "~/Pictures/Screenshots")
+            },
+            {
+                id: "info_creds",
+                type: "info",
+                label: root.tr("settings.info_creds", "Connected accounts"),
+                valueText: String(accounts)
+            }
+        ]
+    }
+
+    readonly property var activeItems: {
+        switch (activeCategoryId) {
+        case "gamepad": return _buildGamepadItems()
+        case "captures": return _buildCapturesItems()
+        case "duxconsole": return _buildDuxConsoleItems()
+        case "dconsole": return _buildDconsoleItems()
+        case "info": return _buildInfoItems()
+        default: return []
         }
     }
 
-    Item {
-        id: pageLayout
-        anchors.fill: parent
-        anchors.leftMargin: root.width * 0.024
-        anchors.rightMargin: root.width * 0.024
+    function handleOptionTriggered(itemId, itemData) {
+        const svc = root.settingsService
+        const ctrl = root.controllerService
+        if (!svc)
+            return
 
-        SettingsCategoryList {
-            id: categoryList
-            anchors.left: parent.left
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.spacingM
-            width: Math.min(340, Math.max(240, parent.width * 0.24))
-            categories: root.categories
-            selectedId: root.selectedCategory
-            defaultFocus: true
-            layerManager: root.layerManager
-            navigationManager: root.navigationManager
-            iconsPadManager: root.iconsPadManager
+        switch (itemId) {
+        case "autosleep_pause":
+            svc.toggleAutosleep()
+            break
+        case "test_rumble":
+            if (ctrl)
+                ctrl.rumble(0.6, 0.4, 220)
+            break
+        case "poweroff_pad":
+            if (ctrl)
+                ctrl.poweroff()
+            break
+        case "cap_audio":
+            svc.patchDaemonConfig({ capture: { capture_audio: !(root.daemonCfg.capture?.capture_audio !== false) } })
+            break
+        case "vault_sync":
+            if (root.captureService)
+                root.captureService.syncVault()
+            break
+        case "ui_animations":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.animations) cfg.animations = {}
+                cfg.animations.enabled = !(cfg.animations.enabled !== false)
+            })
+            break
+        case "run_doctor":
+            svc.runDoctor()
+            break
+        case "game_mode_pause":
+            svc.patchDaemonConfig({ game_mode: { pause_background: !Boolean(root.daemonCfg.game_mode?.pause_background) } })
+            break
+        case "discord_rpc":
+            svc.patchDaemonConfig({ integrations: { discord_rpc: !Boolean(root.daemonCfg.integrations?.discord_rpc) } })
+            break
+        }
+    }
+
+    function handleSliderAdjusted(itemId, nextValue, itemData) {
+        const svc = root.settingsService
+        if (!svc)
+            return
+
+        switch (itemId) {
+        case "autosleep_minutes":
+            svc.patchDaemonConfig({ gamepad: { auto_sleep_minutes: Math.round(nextValue) } })
+            break
+        case "cap_replay_sec":
+            svc.patchDaemonConfig({ capture: { replay_seconds: Math.round(nextValue) } })
+            break
+        case "ui_anim_speed":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.animations) cfg.animations = {}
+                cfg.animations.speed = nextValue
+            })
+            break
+        case "ui_scrim":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.theme) cfg.theme = {}
+                cfg.theme.scrimOpacity = nextValue
+            })
+            break
+        case "ui_card_opacity":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.theme) cfg.theme = {}
+                cfg.theme.cardOpacity = nextValue
+            })
+            break
+        case "ui_scale":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.theme) cfg.theme = {}
+                cfg.theme.scale = nextValue
+            })
+            break
+        }
+    }
+
+    function handleSelectorStepped(itemId, delta, itemData) {
+        const svc = root.settingsService
+        const ctrl = root.controllerService
+        if (!svc)
+            return
+
+        const opts = itemData?.options || []
+        switch (itemId) {
+        case "virtual_profile":
+            if (ctrl && opts.length > 0)
+                ctrl.setProfile(_cycleValue(opts, ctrl.activeProfile, delta))
+            break
+        case "guide_shortcut":
+            if (ctrl && opts.length > 0)
+                ctrl.setShortcut(_cycleValue(opts, ctrl.activeShortcut, delta))
+            break
+        case "cap_quality":
+            svc.patchDaemonConfig({ capture: { quality: _cycleValue(opts, String(root.daemonCfg.capture?.quality || "high"), delta) } })
+            break
+        case "cap_fps":
+            svc.patchDaemonConfig({ capture: { fps: _cycleValue(opts, Number(root.daemonCfg.capture?.fps ?? 60), delta) } })
+            break
+        case "cap_codec":
+            svc.patchDaemonConfig({ capture: { codec: _cycleValue(opts, String(root.daemonCfg.capture?.codec || "h264"), delta) } })
+            break
+        case "ui_lang":
+            svc.updateUiConfig(cfg => {
+                cfg.language = _cycleValue(opts, String(cfg.language || "es"), delta)
+            })
+            break
+        case "ui_accent":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.theme) cfg.theme = {}
+                cfg.theme.accentSource = _cycleValue(opts, String(cfg.theme.accentSource || "primary"), delta)
+            })
+            break
+        case "ui_icon_color":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.icons) cfg.icons = {}
+                cfg.icons.colorMode = _cycleValue(opts, String(cfg.icons.colorMode || "dms"), delta)
+            })
+            break
+        case "ui_icon_style":
+            svc.updateUiConfig(cfg => {
+                if (!cfg.icons) cfg.icons = {}
+                cfg.icons.style = _cycleValue(opts, String(cfg.icons.style || "filled"), delta)
+            })
+            break
+        }
+    }
+
+    function handleScreenAction(action, payload) {
+        if (action === "I.ActionOption.L") {
+            _stepTab(-1)
+            return true
+        }
+        if (action === "I.ActionOption.R") {
+            _stepTab(1)
+            return true
+        }
+        if (action === "I.Dpad.Up" || action === "I.Dpad.Down"
+                || action === "I.Dpad.Left" || action === "I.Dpad.Right"
+                || action === "I.Accept") {
+            return formList.handleDpad(action)
+        }
+        return false
+    }
+
+    Column {
+        anchors.fill: parent
+        spacing: Theme.spacingL
+
+        DisplayTitle {
+            id: headerTitle
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: root.title
             styleTokens: root.styleTokens
-            motionTokens: root.motionTokens
-            i18n: root.i18n
-            onSelectedIdChanged: root.selectedCategory = selectedId
-            onEnterOptionsRequested: optionPanel.focusZone.requestZoneFocus()
         }
 
-        SettingsOptionPanel {
-            id: optionPanel
-            anchors.left: categoryList.right
-            anchors.leftMargin: Theme.spacingL
-            anchors.right: parent.right
-            anchors.top: parent.top
-            anchors.bottom: parent.bottom
-            anchors.bottomMargin: Theme.spacingM
-            categoryTitle: root.activeCategoryMeta?.label ?? ""
-            categorySubtitle: root.activeCategoryMeta?.subtitle ?? ""
-            items: root.activeItems
+        SettingsTabBar {
+            id: tabBar
+            anchors.horizontalCenter: parent.horizontalCenter
+            categories: root.categories
+            currentIndex: root.currentTabIndex
+            styleTokens: root.styleTokens
+            motionTokens: root.motionTokens
+            iconsPadManager: root.iconsPadManager
+            inert: formList.inert
+            onTabSelected: tabIndex => {
+                root.currentTabIndex = tabIndex
+                formList.requestZoneFocus()
+            }
+        }
+
+        SettingsFormList {
+            id: formList
+            width: Math.min(parent.width, 980)
+            height: Math.max(200, parent.height - headerTitle.height - tabBar.height - Theme.spacingL * 2)
+            anchors.horizontalCenter: parent.horizontalCenter
             layerManager: root.layerManager
             navigationManager: root.navigationManager
             styleTokens: root.styleTokens
             motionTokens: root.motionTokens
-            i18n: root.i18n
-            onBackToCategoriesRequested: categoryList.focusZone.requestZoneFocus()
-            onItemTriggered: (item, delta) => root.handleOption(item, delta)
+            iconsPadManager: root.iconsPadManager
+            defaultFocus: true
+            categoryId: root.activeCategoryId
+            items: root.activeItems
+            onOptionTriggered: (itemId, itemData) => root.handleOptionTriggered(itemId, itemData)
+            onSliderAdjusted: (itemId, nextValue, itemData) => root.handleSliderAdjusted(itemId, nextValue, itemData)
+            onSelectorStepped: (itemId, delta, itemData) => root.handleSelectorStepped(itemId, delta, itemData)
         }
     }
 }

@@ -48,8 +48,7 @@ Item {
         widget.optionsRequested.connect((key, source) => options.open(key, source));
     }
     function linkZones() {
-        mediaCard.focusZone.navDown = outputs.focusZone
-        outputs.focusZone.navUp = mediaCard.focusZone
+        outputs.focusZone.navUp = null
         outputs.focusZone.navDown = inputs.focusZone
         outputs.focusZone.navLeft = apps.focusZone
         inputs.focusZone.navUp = outputs.focusZone
@@ -74,7 +73,7 @@ Item {
             id: header
             anchors.left: parent.left
             anchors.top: parent.top
-            anchors.topMargin: pageLayout.height * 0.08
+            anchors.topMargin: 0
             width: Math.min(860, pageLayout.width - mediaCard.width - Theme.spacingXL)
             scaleFactor: controls.heroScale
             styleTokens: controls.styleTokens
@@ -89,9 +88,10 @@ Item {
             id: mediaCard
             anchors.right: parent.right
             anchors.top: parent.top
-            anchors.topMargin: header.anchors.topMargin
+            anchors.topMargin: 0
             width: Math.min(460, pageLayout.width * 0.34)
             height: 132
+            focusable: false
             hiddenVisual: controls.mediaTransformActive
             zoneId: "sound-media"
             layerName: controls.layerName
@@ -107,28 +107,28 @@ Item {
             onExpandRequested: controls.mediaExpandRequested()
         }
 
-        // No tonal card here: like Home's hero, the knob and target text
-        // float on the left stage, so there is no large empty panel.
+        // No tonal card here: the knob, target label and R3 mute pill stack
+        // vertically on the left stage above the app mixer.
         Item {
             id: knobStage
             anchors.left: parent.left
             anchors.right: mediaCard.left
             anchors.rightMargin: Theme.spacingXL
             anchors.top: header.bottom
-            anchors.topMargin: Theme.spacingL
+            anchors.topMargin: Theme.spacingM
             anchors.bottom: apps.top
-            anchors.bottomMargin: Theme.spacingL
+            anchors.bottomMargin: Theme.spacingM
 
-            Row {
+            Column {
                 anchors.left: parent.left
                 anchors.verticalCenter: parent.verticalCenter
-                width: parent.width
-                spacing: Theme.spacingXL
+                width: Math.min(420, parent.width)
+                spacing: Theme.spacingM
 
                 AngularVolumeKnob {
                     id: knob
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.min(280, knobStage.height)
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    width: Math.max(150, Math.min(250, knobStage.height - 110))
                     height: width
                     value: controls.focusedTarget?.volume ?? 0
                     maximum: controls.focusedTarget?.maxVolume ?? 1
@@ -147,28 +147,23 @@ Item {
                     }
                 }
 
-                Column {
-                    anchors.verticalCenter: parent.verticalCenter
-                    width: Math.max(0, parent.width - knob.width - Theme.spacingXL)
-                    spacing: Theme.spacingM
+                SectionTitle {
+                    width: parent.width
+                    title: controls.focusedTarget?.title ?? controls.tr("audio.select_target", "Select an audio target")
+                    subtitle: controls.audioService?.error ? controls.tr("audio.operation_failed", "Audio operation failed") : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
+                    titleSize: Theme.fontSizeLarge
+                    styleTokens: controls.styleTokens
+                }
 
-                    SectionTitle {
-                        width: parent.width
-                        title: controls.focusedTarget?.title ?? controls.tr("audio.select_target", "Select an audio target")
-                        subtitle: controls.audioService?.error ? controls.tr("audio.operation_failed", "Audio operation failed") : controls.tr("audio.knob_hint", "Right stick: volume · R3: mute")
-                        titleSize: Theme.fontSizeXLarge
-                        styleTokens: controls.styleTokens
-                    }
-
-                    ActionPill {
-                        glyphAction: "I.PressStick.R"
-                        iconsPadManager: controls.iconsPadManager
-                        styleTokens: controls.styleTokens
-                        text: knob.muted ? controls.tr("audio.unmute", "Unmute") : controls.tr("audio.mute", "Mute")
-                        enabled: knob.enabled
-                        primary: true
-                        onClicked: knob.mute()
-                    }
+                ActionPill {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    glyphAction: "I.PressStick.R"
+                    iconsPadManager: controls.iconsPadManager
+                    styleTokens: controls.styleTokens
+                    text: knob.muted ? controls.tr("audio.unmute", "Unmute") : controls.tr("audio.mute", "Mute")
+                    enabled: knob.enabled
+                    primary: true
+                    onClicked: knob.mute()
                 }
             }
         }
@@ -176,8 +171,8 @@ Item {
         AudioPanel {
             id: outputsPanel
             anchors.right: parent.right
-            anchors.top: mediaCard.bottom
-            anchors.topMargin: Theme.spacingL
+            anchors.bottom: inputsPanel.top
+            anchors.bottomMargin: Theme.spacingM
             width: mediaCard.width
             height: outputs.implicitHeight + outputsPanel.padding * 2
             padding: Theme.spacingM
@@ -199,8 +194,7 @@ Item {
         AudioPanel {
             id: inputsPanel
             anchors.right: parent.right
-            anchors.top: outputsPanel.bottom
-            anchors.topMargin: Theme.spacingM
+            anchors.bottom: parent.bottom
             width: mediaCard.width
             height: inputs.implicitHeight + inputsPanel.padding * 2
             padding: Theme.spacingM

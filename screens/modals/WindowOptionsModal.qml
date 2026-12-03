@@ -23,7 +23,7 @@ Item {
     readonly property bool transformActive: isOpen || transition.progress > 0
     readonly property real targetWidth: Math.min(Math.max(240, modal.width - 48), 440)
     readonly property real maxSurfaceHeight: Math.max(160, modal.height - 48)
-    readonly property real targetContentWidth: Math.max(120, targetWidth - transition.contentPadding * 2 - 48)
+    readonly property real targetContentWidth: Math.max(120, targetWidth - transition.contentPadding * 2 - Math.abs(Math.tan((styleTokens?.skewAngle ?? -8) * Math.PI / 180)) * 220 * 2)
 
     function ensureOptionsFocus() {
         if (isOpen && transition.contentReady)
@@ -82,7 +82,7 @@ Item {
         WindowActionsPanel {
             id: actionsPanel
             objectName: "window-actions-panel"
-            width: modal.targetContentWidth
+            width: parent ? parent.width : modal.targetContentWidth
             opacity: transition.contentOpacity
             windowManager: modal.windowManager
             layerManager: modal.layerManager

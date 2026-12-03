@@ -1,12 +1,14 @@
+pragma ComponentBehavior: Bound
 import QtQuick
-import QtMultimedia
-import QtQuick.Controls
 import qs.Common
 import qs.Widgets
 import qs.DCommon.Widgets as DCommon
-import "../primitives/meters"
 import "../primitives/surfaces"
+import "../primitives/text"
 
+// Large capture stage with the metadata overlay from the mockup: title,
+// game · date · kind and album/favorite. Used by the Captures screen and,
+// with interactive disabled, by the expanded modal.
 Item {
     id: preview
 
@@ -16,160 +18,80 @@ Item {
     property var iconsPadManager: null
     property var i18n: null
     property bool interactive: true
-    property bool focused: false
-    property bool expanded: false
-    property bool selected: false
-    signal activated()
-    readonly property bool video: entry?.kind === "video"
-    readonly property bool canPlay: video && (entry?.source ?? "") !== "" && clip.error === MediaPlayer.NoError
-    readonly property bool playing: clip.playbackState === MediaPlayer.PlayingState
-    readonly property color foreground: styleTokens?.onSurfaceColor("card") ?? Theme.surfaceText
-    readonly property string title: entry?.title ?? tr(entry?.titleKey, "")
 
-    Accessible.role: Accessible.Button
-    Accessible.name: title
-    Accessible.description: tr("mockup.capture.viewer", "Capture viewer")
-    Accessible.ignored: !interactive || !visible || expanded || !entry || video
-    Accessible.focused: focused && !Accessible.ignored
-    Accessible.onPressAction: {
-        if (!Accessible.ignored)
-            activated()
-    }
+    signal expandRequested()
+
+    readonly property string kind: entry?.kind ?? "screenshot"
 
     function tr(key, fallback) {
-        return i18n?.t(key, fallback) ?? fallback
+        return i18n ? i18n.t(key, fallback) : fallback
     }
 
-    function togglePlay() {
-        if (!expanded || !canPlay)
-            return
-        if (playing)
-            clip.pause()
-        else
-            clip.play()
-    }
-
-    function rewind() {
-        if (expanded && canPlay)
-            clip.position = 0
-    }
-
-    onVisibleChanged: {
-        if (!visible)
-            clip.stop()
-    }
-
-    MediaPlayer {
-        id: clip
-
-        source: preview.expanded && preview.visible && preview.video ? (preview.entry?.source ?? "") : ""
-        videoOutput: movie
+    function kindText(kind) {
+        return tr("captures.kind." + kind, kind)
     }
 
     SlantedImage {
+        id: artwork
         anchors.fill: parent
-        anchors.bottomMargin: preview.expanded && preview.canPlay ? controls.height + Theme.spacingS : 0
-        source: preview.entry?.artwork ?? ""
         skewAngle: 0
+        radius: 24
+        source: preview.entry?.previewArtwork ?? preview.entry?.artwork ?? ""
         showGradientOverlay: Boolean(preview.entry)
         styleTokens: preview.styleTokens
         motionTokens: preview.motionTokens
-        selected: preview.selected
-        focused: preview.focused
-        fallbackText: preview.entry ? preview.tr("mockup.capture.unavailable", "Preview unavailable") : preview.tr("mockup.capture.empty", "No captures yet")
+        fallbackText: preview.entry ? preview.tr("captures.unavailable", "Preview unavailable") : preview.tr("captures.empty", "No captures yet")
 
-        VideoOutput {
-            id: movie
-
-            anchors.fill: parent
-            fillMode: VideoOutput.PreserveAspectFit
-            visible: preview.expanded && preview.canPlay && clip.position > 0
+        DCommon.DIcon {
+            anchors.centerIn: parent
+            anchors.verticalCenterOffset: -30
+            visible: !artwork.hasImage && Boolean(preview.entry)
+            name: preview.iconsPadManager && typeof preview.iconsPadManager.resolveUiName === "function"
+                ? preview.iconsPadManager.resolveUiName(preview.kind === "recording" ? "capture_video" : preview.kind === "replay" ? "capture_replay" : "capture_screenshot")
+                : ""
+            size: 64
+            color: preview.styleTokens ? preview.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
         }
 
-        StyledText {
+        Column {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            anchors.margins: Theme.spacingM
-            visible: preview.title !== ""
-            text: preview.title
-            elide: Text.ElideRight
-            color: preview.foreground
-            font.weight: Font.Medium
-        }
+            anchors.margins: Theme.spacingXL
+            spacing: Theme.spacingXS
+            visible: Boolean(preview.entry)
 
-        RoundButton {
-            id: previewPlay
-            anchors.centerIn: parent
-            width: Math.min(64, parent.height * 0.22)
-            height: width
-            radius: width / 2
-            focusPolicy: Qt.NoFocus
-            visible: preview.video && !preview.playing && (!preview.expanded || preview.canPlay)
-            enabled: preview.interactive
-            Accessible.name: preview.tr("mockup.media.play", "Play")
-            Accessible.focused: preview.focused && !Accessible.ignored
-            Accessible.ignored: !visible || !enabled
-            onClicked: preview.activated()
-
-            background: Rectangle {
-                radius: previewPlay.radius
-                color: preview.styleTokens?.scrimColor(0.65) ?? Theme.surface
-                border.color: preview.foreground
-                border.width: (previewPlay.hovered || preview.focused) ? 4 : 3
+            DisplayTitle {
+                width: parent.width
+                text: preview.entry?.title ?? ""
+                elide: Text.ElideRight
+                styleTokens: preview.styleTokens
             }
 
-            contentItem: Item {
-                DCommon.DIcon {
-                    anchors.centerIn: parent
-                    name: "play_arrow"
-                    size: Math.round(previewPlay.width * 0.58)
-                    color: preview.foreground
-                }
+            StyledText {
+                width: parent.width
+                text: [preview.entry?.game ?? "", preview.entry?.when ?? "", preview.kindText(preview.kind)].filter(part => part !== "").join(" · ")
+                elide: Text.ElideRight
+                font.pixelSize: Theme.fontSizeMedium
+                color: preview.styleTokens ? preview.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant
+            }
+
+            StyledText {
+                width: parent.width
+                visible: text !== ""
+                text: [
+                    (preview.entry?.album ?? "") !== "" ? preview.tr("captures.album", "Album") + ": " + preview.entry.album : "",
+                    preview.entry?.favorite === true ? preview.tr("captures.favorite", "Favorite") : ""
+                ].filter(part => part !== "").join(" · ")
+                elide: Text.ElideRight
+                font.pixelSize: Theme.fontSizeSmall
+                color: preview.styleTokens ? preview.styleTokens.accentColor : Theme.primary
             }
         }
 
         TapHandler {
-            enabled: preview.interactive && Boolean(preview.entry) && !preview.expanded && !preview.video
-            onTapped: preview.activated()
-        }
-    }
-
-    Row {
-        id: controls
-
-        anchors.left: parent.left
-        anchors.right: parent.right
-        anchors.bottom: parent.bottom
-        spacing: Theme.spacingM
-        visible: preview.expanded && preview.canPlay
-
-        ControlStrip {
-            id: playButton
-
-            width: implicitWidth
-            styleTokens: preview.styleTokens
-            motionTokens: preview.motionTokens
-            iconsPadManager: preview.iconsPadManager
-            interactive: preview.interactive
-            focusedIndex: preview.focused ? 0 : -1
-            entries: [{ label: preview.playing ? preview.tr("mockup.media.pause", "Pause") : preview.tr("mockup.media.play", "Play"), glyph: "I.Accept" }]
-            onInvoked: preview.activated()
-        }
-
-        ValueMeter {
-            anchors.verticalCenter: parent.verticalCenter
-            width: Math.max(0, parent.width - playButton.width - parent.spacing)
-            styleTokens: preview.styleTokens
-            motionTokens: preview.motionTokens
-            maximum: clip.duration
-            value: clip.position
-            label: preview.tr("mockup.media.progress", "Playback progress")
-
-            TapHandler {
-                enabled: preview.interactive && clip.seekable
-                onTapped: event => clip.position = clip.duration * Math.max(0, Math.min(1, event.position.x / parent.width))
-            }
+            enabled: preview.interactive && Boolean(preview.entry)
+            onTapped: preview.expandRequested()
         }
     }
 }

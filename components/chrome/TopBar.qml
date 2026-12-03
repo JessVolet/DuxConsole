@@ -52,11 +52,6 @@ Item {
     readonly property real avatarSize: 76
     readonly property real brandBadgeSize: 76
     readonly property real brandIconSize: 56
-    readonly property color brandBadgeColor: Theme.isLightMode
-        ? (styleTokens ? styleTokens.m3SurfaceHighest : Theme.surfaceContainerHighest)
-        : (styleTokens ? styleTokens.m3SurfaceLow : Theme.surfaceContainerLow)
-    // The brand mark stays purple; only its tone follows the surface mode.
-    readonly property color brandLogoColor: Theme.isLightMode ? "#5B3FA8" : "#D0BCFF"
 
     readonly property string deviceBatteryText: {
         const dev = UPower.displayDevice
@@ -86,9 +81,9 @@ Item {
     // Bloque 1: Brand (izquierda) — cápsula independiente ajustada al contenido
     Rectangle {
         id: brandPill
-        anchors.left: parent.left
+        anchors.left: parent.left 
         anchors.verticalCenter: parent.verticalCenter
-        width: brandRow.implicitWidth + Theme.spacingL * 1.4
+        width: brandRow.implicitWidth + Theme.spacingL * 2.2
         height: 44
         radius: height / 2
         color: bar.pillBg
@@ -97,8 +92,7 @@ Item {
 
         RowLayout {
             id: brandRow
-            anchors.left: parent.left
-            anchors.verticalCenter: parent.verticalCenter
+            anchors.centerIn: parent
             spacing: Theme.spacingM
 
             // Círculo oscuro con logo + anillo circular de progreso Guide
@@ -107,7 +101,7 @@ Item {
                 implicitWidth: bar.brandBadgeSize
                 implicitHeight: bar.brandBadgeSize
                 radius: height / 2
-                color: bar.brandBadgeColor
+                color: "#14161D"
 
                 CircularProgressGlyph {
                     anchors.centerIn: parent
@@ -118,7 +112,6 @@ Item {
                     styleTokens: bar.styleTokens
                     motionTokens: bar.motionTokens
                     centerIcon: Qt.resolvedUrl("../../assets/dux-logo.svg")
-                    centerIconTintColor: bar.brandLogoColor
                 }
             }
 

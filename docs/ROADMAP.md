@@ -66,9 +66,10 @@ Diseño de componentes del launcher y Capturas: [LAUNCHER_COMPONENTS.md](LAUNCHE
 - [ ] Ruedas Orbitales (`screens/overlays/`): `OrbitalMenu.qml` (`SystemWheel` con acorde `I.Guide + I.ActionSlide.L`, `QuickWheel` con `I.Guide + I.ActionSlide.R`; el hold de Guía cierra el overlay).
 - [ ] Slides (`screens/slides/`):
   - [x] `HomeScreen.qml` (título/descripción de ventana seleccionada, carrusel `iconOnly` centrado abajo y `MediaPlayerCard` abajo a la derecha).
-  - [x] `CapturesScreen.qml`, `AchievementsScreen.qml` y `SettingsScreen.qml` (placeholders con el título de cada sección).
+  - [x] `CapturesScreen.qml` (galería en L con cursor fijo y selección ampliada, vista previa expandible, acciones de captura/grabación/replay 30s y opciones de favorito/álbum conectadas a `dconsole` vía `CaptureService`).
+  - [x] `AchievementsScreen.qml` (portada del juego con cambio de juego LT/RT, panel de detalle del logro seleccionado y grid virtualizado de iconos cacheados desde `dconsole` vía `AchievementService`).
+  - [x] `SettingsScreen.qml` (5 categorías: Mando, Capturas, DuxConsole con recarga en vivo de `uiconfig.json`, `dconsole` con `doctor` y configuración, e Información del sistema).
   - [x] `AudioScreen.qml` (dispositivos salida/entrada independientes con LT/RT y activación con A, mezclador vertical por app y perilla reutilizable).
-  - [ ] `CaptureScreen.qml` (captura de pantalla, grabación, replay 30s).
   - [ ] `LauncherScreen.qml` (biblioteca Steam + ROMs + estado ProtonDB/SteamDB).
   - [ ] `AchievementsScreen.qml` (logros Steam + RetroAchievements).
   - [ ] `SettingsScreen.qml` (idioma en vivo, velocidad/toggle de animaciones, perfiles de mando, remapeo).

@@ -624,6 +624,11 @@
     "audio_output": "audio-speakers-symbolic",
     "audio_input": "audio-input-microphone-symbolic",
     "fullscreen": "fullscreen",
-    "music_note": "music_note"
+    "music_note": "music_note",
+    "capture_screenshot": "screenshot_monitor",
+    "capture_video": "videocam",
+    "capture_replay": "replay",
+    "capture_favorite": "star",
+    "capture_game": "sports_esports"
   }
 }

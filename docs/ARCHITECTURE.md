@@ -285,6 +285,18 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 - Los iconos de UI vienen de `iconsconfig.ui`; las primitivas no importan
   `qs.DCommon`.
 
+### `services/CaptureService.qml` y flujo de Capturas (`CapturesScreen`)
+- **Problema**: La pantalla de Capturas necesita listar capturas y álbumes reales del vault, ejecutar acciones de captura/grabación/replay y mantener sincronizada la selección sin abrir un socket propio.
+- **Solución**: `services/CaptureService.qml` consume `DconsoleBridge` (`vault.list`, `vault.albums`, `capture.status`, `capture.screenshot`, `capture.start`/`stop`, `capture.replay`, `vault.set_favorite`, `vault.set_album`) y se refresca con `vault.indexed` solo cuando `live` está activo. `CapturesScreen.qml` ensambla `CapturePreview` (X expande con `CaptureExpandedModal`), `CaptureActions` (columna de acciones y estado), `CaptureGameArt` (carátula cuando hay juego asociado) y `CaptureLCarousel` (`CaptureTile` en L con cursor fijo en `cursorSlot`, elemento seleccionado más ancho y desplazamiento circular; Y abre `CaptureOptionsModal`).
+
+### `services/AchievementService.qml` y flujo de Logros (`AchievementsScreen`)
+- **Problema**: La pantalla de Logros necesita consultar juegos y logros reales de RetroAchievements desde `dconsole`, cachear carátulas y badges locales, y navegar decenas de logros sin sobrecargar la vista.
+- **Solución**: `services/AchievementService.qml` consume `DconsoleBridge` (`ra.games`, `ra.game_achievements`) cuando `live` está activo y cachea detalles e iconos (`badge_unlocked_path` / `badge_locked_path` / `image_box_art_local`). `AchievementsScreen.qml` ensambla `AchievementGameCard` (portada + cambio de juego), `AchievementInfoPanel` (detalle del logro seleccionado y progreso del juego) y `AchievementBadgeGrid` (`GridView` virtualizado con `AchievementBadgeTile`).
+
+### `services/SettingsService.qml` y flujo de Configuración (`SettingsScreen`)
+- **Problema**: La pantalla de Configuración necesita ajustar en vivo la UI de DuxConsole (`uiconfig.json`), la configuración del daemon `dconsole` (`config.get` / `config.set`), el perfil/suspensión/vibración del mando y ejecutar `dconsole doctor`.
+- **Solución**: `services/SettingsService.qml` lee/escribe `uiconfig.json` mediante `FileView` (disparando recarga en caliente en `I18n`, `StyleTokens` y `MotionTokens`), despacha `config.get`/`config.set` vía `DconsoleBridge`, delega acciones del mando/vault a `ControllerService` y `CaptureService`, y ejecuta `dconsole doctor --json` mediante `Process`. `SettingsScreen.qml` ensambla `SettingsCategoryList` (5 categorías a la izquierda) y `SettingsOptionPanel` (lista virtualizada a la derecha).
+
 ## Módulos no conectados al flujo activo
 
 Estos QML se conservan como prototipos o capacidades futuras; no se alcanzan
@@ -294,7 +306,7 @@ código muerto y no deben presentarse como parte del flujo vigente:
 - **Laboratorio/chrome**: `TestScreen2`, `ModalPanel`, `Toast`, `FocusCard`,
   `TestText`.
 - **Ventanas**: `WindowInfoCards` y sus tarjetas de detalle.
-- **Capturas y logros**: `Capture*`, `Achievement*`, `Collection*`,
+- **Logros y biblioteca**: `Achievement*`, `Collection*`,
   `LibraryHero`, `SocialStatusCard`, `DeviceStrip`, `CommandPreview`.
 - **Otros**: `OrbitWheel`.
 

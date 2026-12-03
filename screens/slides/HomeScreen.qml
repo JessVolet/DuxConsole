@@ -148,6 +148,19 @@ ScreenBase {
             }
         }
 
+        AchievementPinnedCard {
+            anchors.right: parent.right
+            anchors.top: parent.top
+            anchors.topMargin: heroColumn.anchors.topMargin
+            width: Math.min(360, parent.width * 0.30)
+            visible: !root.compactLayout && Boolean(root.achievementService?.pinnedAchievement)
+            pinnedAchievement: root.achievementService?.pinnedAchievement ?? null
+            iconsPadManager: root.iconsPadManager
+            styleTokens: root.styleTokens
+            motionTokens: root.motionTokens
+            i18n: root.i18n
+        }
+
         Column {
             id: carouselColumn
             anchors.left: parent.left

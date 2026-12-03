@@ -37,7 +37,44 @@ Item {
         return i18n ? i18n.t(key, fallback) : fallback
     }
 
+    ListModel {
+        id: listModel
+    }
+
+    function _syncListModel() {
+        const items = Array.isArray(widget.model) ? widget.model : []
+        const sameKeys = listModel.count === items.length
+            && items.every((item, i) => listModel.get(i).key === item.key)
+        if (sameKeys) {
+            for (let i = 0; i < items.length; i++) {
+                const item = items[i]
+                const row = listModel.get(i)
+                if (row.volume !== item.volume)
+                    listModel.setProperty(i, "volume", item.volume)
+                if (row.muted !== item.muted)
+                    listModel.setProperty(i, "muted", item.muted)
+                if (row.title !== item.title)
+                    listModel.setProperty(i, "title", item.title)
+                if (row.appId !== item.appId)
+                    listModel.setProperty(i, "appId", item.appId)
+            }
+            return
+        }
+        listModel.clear()
+        for (let i = 0; i < items.length; i++) {
+            const item = items[i]
+            listModel.append({
+                key: String(item.key ?? ""),
+                title: String(item.title ?? ""),
+                appId: String(item.appId ?? ""),
+                volume: Number(item.volume ?? 0),
+                muted: item.muted === true
+            })
+        }
+    }
+
     function sync() {
+        _syncListModel()
         if (!model.some(target => target.key === selectedKey))
             selectedKey = (model.find(target => target.active) ?? model[0])?.key ?? ""
         const index = model.findIndex(target => target.key === selectedKey)
@@ -83,7 +120,8 @@ Item {
         CarouselView {
             id: carousel
             anchors.fill: parent
-            model: widget.model
+            model: listModel
+            singleItemData: widget.model.length === 1 ? widget.model[0] : null
             currentIndex: Math.max(0, widget.selectedIndex)
             focused: zone.active
             motionTokens: widget.motionTokens

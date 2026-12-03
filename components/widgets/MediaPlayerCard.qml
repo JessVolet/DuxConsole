@@ -23,6 +23,7 @@ SlantedSurface {
     property string zoneId: "home-media"
     property bool defaultFocus: false
     property bool compact: false
+    property bool focusable: true
     property bool hiddenVisual: false
     property bool screenActive: true
     readonly property alias focusZone: mediaZone
@@ -79,6 +80,7 @@ SlantedSurface {
     FocusZone {
         id: mediaZone
         anchors.fill: parent
+        enabled: mediaCard.focusable
         zoneId: mediaCard.zoneId
         layerName: mediaCard.layerName
         layerManager: mediaCard.layerManager

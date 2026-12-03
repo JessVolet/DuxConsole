@@ -40,12 +40,14 @@ Row {
                 spacing: Theme.spacingS
 
                 InputGlyph {
+                    anchors.verticalCenter: parent.verticalCenter
                     iconsPadManager: hintsBar.iconsPadManager
                     styleTokens: hintsBar.styleTokens
                     action: hintCard.modelData.action ?? ""
                 }
 
                 StyledText {
+                    anchors.verticalCenter: parent.verticalCenter
                     text: hintsBar.i18n
                           ? hintsBar.i18n.t(hintCard.modelData.labelKey, hintCard.modelData.fallback ?? "")
                           : (hintCard.modelData.fallback ?? "")

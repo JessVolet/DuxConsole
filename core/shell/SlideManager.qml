@@ -20,6 +20,9 @@ Item {
     property var mediaService: null
     property var audioService: null
     property var lyricsAdapter: null
+    property var captureService: null
+    property var achievementService: null
+    property var settingsService: null
     property bool overlayActive: false
     property int currentIndex: 0
 
@@ -146,6 +149,12 @@ Item {
             item.audioService = manager.audioService
         if ("lyricsAdapter" in item)
             item.lyricsAdapter = manager.lyricsAdapter
+        if ("captureService" in item)
+            item.captureService = manager.captureService
+        if ("achievementService" in item)
+            item.achievementService = manager.achievementService
+        if ("settingsService" in item)
+            item.settingsService = manager.settingsService
         if ("registry" in item)
             item.registry = manager.registry
         if ("currentSlideIndex" in item)

@@ -7,6 +7,17 @@ ScreenBase {
     id: screen
     screenId: "sound"
     title: tr("nav.sound", "Sound")
+    screenActionHints: [
+        { action: "I.Action", labelKey: "media.expand", fallback: "Open player" }
+    ]
+
+    function handleScreenAction(action, payload) {
+        if (action === "I.Action") {
+            screen.layerManager?.push("media-player")
+            return true
+        }
+        return false
+    }
 
     AudioControls {
         id: audioControls

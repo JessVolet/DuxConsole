@@ -176,6 +176,7 @@ TestCase {
         navigation.ensureFocus("dashboard")
         tryVerify(() => controls.focusedTarget !== null)
         compare(controls.focusedTarget.kind, "app")
+        compare(controls.mediaCard.focusable, false)
         verify(backend.references > 0)
     }
 }

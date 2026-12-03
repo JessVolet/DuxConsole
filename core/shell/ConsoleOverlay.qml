@@ -121,6 +121,27 @@ PanelWindow {
         live: overlay.active && slideManager.currentScreenMeta?.id === "test2"
     }
 
+    CaptureService {
+        id: captureService
+        bridge: dconsoleBridge
+        live: overlay.active && slideManager.currentScreenMeta?.id === "captures"
+    }
+
+    AchievementService {
+        id: achievementService
+        bridge: dconsoleBridge
+        stateStore: overlay.pluginService
+        live: overlay.active && slideManager.currentScreenMeta?.id === "achievements"
+    }
+
+    SettingsService {
+        id: settingsService
+        bridge: dconsoleBridge
+        controllerService: controllerService
+        captureService: captureService
+        live: overlay.active && slideManager.currentScreenMeta?.id === "settings"
+    }
+
     InputManager {
         id: inputManager
         controllerService: controllerService
@@ -209,6 +230,9 @@ PanelWindow {
                 mediaService: mediaService
                 audioService: audioService
                 lyricsAdapter: lyricsAdapter
+                captureService: captureService
+                achievementService: achievementService
+                settingsService: settingsService
                 onCloseOverlayRequested: overlay.closeRequested()
             }
 

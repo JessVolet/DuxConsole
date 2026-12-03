@@ -414,15 +414,11 @@ FocusZone {
                             label: "‹"
                             styleTokens: zone.styleTokens
                             motionTokens: zone.motionTokens
-                            disabled: zone.inert || !rowCard.itemEnabled
-
-                            TapHandler {
-                                enabled: !zone.inert && rowCard.itemEnabled
-                                onTapped: {
-                                    zone.requestZoneFocus()
-                                    zone.currentIndex = rowCard.index
-                                    zone.selectorStepped(rowCard.itemId, -1, rowCard.rawItem)
-                                }
+                            enabled: !zone.inert && rowCard.itemEnabled
+                            onClicked: {
+                                zone.requestZoneFocus()
+                                zone.currentIndex = rowCard.index
+                                zone.selectorStepped(rowCard.itemId, -1, rowCard.rawItem)
                             }
                         }
 
@@ -435,15 +431,11 @@ FocusZone {
                             focused: rowCard.focused
                             styleTokens: zone.styleTokens
                             motionTokens: zone.motionTokens
-                            disabled: zone.inert || !rowCard.itemEnabled
-
-                            TapHandler {
-                                enabled: !zone.inert && rowCard.itemEnabled
-                                onTapped: {
-                                    zone.requestZoneFocus()
-                                    zone.currentIndex = rowCard.index
-                                    zone.optionOpened(rowCard.itemId, rowCard.rawItem, rowCard)
-                                }
+                            enabled: !zone.inert && rowCard.itemEnabled
+                            onClicked: {
+                                zone.requestZoneFocus()
+                                zone.currentIndex = rowCard.index
+                                zone.optionOpened(rowCard.itemId, rowCard.rawItem, rowCard)
                             }
 
                             TextMetrics {
@@ -462,15 +454,11 @@ FocusZone {
                             label: "›"
                             styleTokens: zone.styleTokens
                             motionTokens: zone.motionTokens
-                            disabled: zone.inert || !rowCard.itemEnabled
-
-                            TapHandler {
-                                enabled: !zone.inert && rowCard.itemEnabled
-                                onTapped: {
-                                    zone.requestZoneFocus()
-                                    zone.currentIndex = rowCard.index
-                                    zone.selectorStepped(rowCard.itemId, 1, rowCard.rawItem)
-                                }
+                            enabled: !zone.inert && rowCard.itemEnabled
+                            onClicked: {
+                                zone.requestZoneFocus()
+                                zone.currentIndex = rowCard.index
+                                zone.selectorStepped(rowCard.itemId, 1, rowCard.rawItem)
                             }
                         }
                     }
@@ -489,15 +477,11 @@ FocusZone {
                         label: rowCard.actionLabel !== "" ? rowCard.actionLabel : rowCard.valueText
                         styleTokens: zone.styleTokens
                         motionTokens: zone.motionTokens
-                        disabled: zone.inert || !rowCard.itemEnabled
-
-                        TapHandler {
-                            enabled: !zone.inert && rowCard.itemEnabled
-                            onTapped: {
-                                zone.requestZoneFocus()
-                                zone.currentIndex = rowCard.index
-                                zone.optionTriggered(rowCard.itemId, rowCard.rawItem)
-                            }
+                        enabled: !zone.inert && rowCard.itemEnabled
+                        onClicked: {
+                            zone.requestZoneFocus()
+                            zone.currentIndex = rowCard.index
+                            zone.optionTriggered(rowCard.itemId, rowCard.rawItem)
                         }
 
                         TextMetrics {

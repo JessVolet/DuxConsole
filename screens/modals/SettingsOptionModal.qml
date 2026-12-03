@@ -199,14 +199,10 @@ Item {
                             styleTokens: modal.styleTokens
                             motionTokens: modal.motionTokens
                             iconsPadManager: modal.iconsPadManager
-
-                            TapHandler {
-                                enabled: modal.isOpen
-                                onTapped: {
-                                    choiceZone.requestZoneFocus()
-                                    modal.choicePicked(modal.itemId, choiceZone.modelData)
-                                    modal.layerManager?.pop()
-                                }
+                            onClicked: {
+                                choiceZone.requestZoneFocus()
+                                modal.choicePicked(modal.itemId, choiceZone.modelData)
+                                modal.layerManager?.pop()
                             }
                         }
                     }
@@ -297,13 +293,9 @@ Item {
                             focused: minusZone.active
                             styleTokens: modal.styleTokens
                             motionTokens: modal.motionTokens
-
-                            TapHandler {
-                                enabled: modal.isOpen
-                                onTapped: {
-                                    minusZone.requestZoneFocus()
-                                    modal._stepSlider(-1)
-                                }
+                            onClicked: {
+                                minusZone.requestZoneFocus()
+                                modal._stepSlider(-1)
                             }
                         }
                     }
@@ -329,13 +321,9 @@ Item {
                             focused: plusZone.active
                             styleTokens: modal.styleTokens
                             motionTokens: modal.motionTokens
-
-                            TapHandler {
-                                enabled: modal.isOpen
-                                onTapped: {
-                                    plusZone.requestZoneFocus()
-                                    modal._stepSlider(1)
-                                }
+                            onClicked: {
+                                plusZone.requestZoneFocus()
+                                modal._stepSlider(1)
                             }
                         }
                     }
@@ -360,11 +348,7 @@ Item {
                             focused: doneZone.active
                             styleTokens: modal.styleTokens
                             motionTokens: modal.motionTokens
-
-                            TapHandler {
-                                enabled: modal.isOpen
-                                onTapped: modal.layerManager?.pop()
-                            }
+                            onClicked: modal.layerManager?.pop()
                         }
                     }
                 }

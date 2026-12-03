@@ -5,7 +5,6 @@ import qs.Common
 import "../../core/shell"
 import "../../components/primitives/text"
 import "../../components/widgets"
-import "../modals"
 
 // Settings screen (Option B): top LT/RT category pill bar + single centered
 // virtualized form list with direct D-pad and pointer adjustment.
@@ -55,17 +54,16 @@ ScreenBase {
     function _buildGamepadItems() {
         const ctrl = root.controllerService
         const gp = root.daemonCfg.gamepad || {}
-        const padConnected = Boolean(ctrl && ctrl.padConnected)
-        const padName = padConnected && ctrl.deviceName
-            ? ctrl.deviceName
+        const padName = ctrl && ctrl.connected && ctrl.activeName
+            ? ctrl.activeName
             : root.tr("settings.no_pad", "No active gamepad")
-        const batText = ctrl && ctrl.hasBattery
-            ? `${ctrl.batteryCapacity}%`
+        const batText = ctrl && ctrl.batteryValid
+            ? `${ctrl.batteryLevel}%`
             : ""
         const profiles = ctrl && Array.isArray(ctrl.profiles) ? ctrl.profiles : []
-        const activeProfile = ctrl?.profile || root.tr("settings.none", "None")
+        const activeProfile = ctrl?.activeProfile || root.tr("settings.none", "None")
         const shortcuts = ctrl && Array.isArray(ctrl.shortcuts) ? ctrl.shortcuts : []
-        const activeShortcut = shortcuts.length > 0 ? String(shortcuts[0]?.action || shortcuts[0] || root.tr("settings.none", "None")) : root.tr("settings.none", "None")
+        const activeShortcut = ctrl?.activeShortcut || root.tr("settings.none", "None")
         const autosleepMins = Number(gp.auto_sleep_minutes ?? 10)
         const paused = Boolean(root.settingsService?.autosleepPaused)
 
@@ -81,7 +79,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.virtual_profile", "Virtual profile"),
                 valueText: activeProfile,
-                currentValue: activeProfile,
                 options: profiles,
                 enabled: profiles.length > 0
             },
@@ -108,7 +105,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.guide_shortcuts", "Guide shortcuts"),
                 valueText: activeShortcut,
-                currentValue: activeShortcut,
                 options: shortcuts,
                 enabled: shortcuts.length > 0
             },
@@ -118,7 +114,7 @@ ScreenBase {
                 label: root.tr("settings.test_rumble", "Test rumble"),
                 subtitle: root.tr("settings.test_rumble_desc", "Send a short vibration pulse to the active gamepad"),
                 actionLabel: root.tr("settings.run", "Run"),
-                enabled: padConnected
+                enabled: Boolean(ctrl && ctrl.connected)
             },
             {
                 id: "poweroff_pad",
@@ -126,7 +122,7 @@ ScreenBase {
                 label: root.tr("settings.poweroff_pad", "Power off Bluetooth gamepad"),
                 subtitle: root.tr("settings.poweroff_pad_desc", "Disconnect the active wireless gamepad"),
                 actionLabel: root.tr("settings.execute", "Power off"),
-                enabled: padConnected
+                enabled: Boolean(ctrl && ctrl.connected)
             }
         ]
     }
@@ -145,7 +141,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.cap_quality", "Recording quality"),
                 valueText: quality,
-                currentValue: quality,
                 options: ["low", "medium", "high", "ultra"]
             },
             {
@@ -153,7 +148,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.cap_fps", "Frame rate"),
                 valueText: `${fps} FPS`,
-                currentValue: fps,
                 options: [30, 60, 120]
             },
             {
@@ -161,7 +155,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.cap_codec", "Video codec"),
                 valueText: codec.toUpperCase(),
-                currentValue: codec,
                 options: ["h264", "hevc", "av1"]
             },
             {
@@ -211,7 +204,6 @@ ScreenBase {
                 label: root.tr("settings.language", "Language"),
                 subtitle: root.tr("settings.language_desc", "Applies live across DuxConsole"),
                 valueText: lang.toUpperCase(),
-                currentValue: lang,
                 options: ["es", "en"]
             },
             {
@@ -237,7 +229,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.accent_source", "Accent color source"),
                 valueText: accentSource,
-                currentValue: accentSource,
                 options: ["primary", "secondary", "tertiary", "custom"]
             },
             {
@@ -275,7 +266,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.icon_color_mode", "Glyph color mode"),
                 valueText: iconColor,
-                currentValue: iconColor,
                 options: ["dms", "colored", "custom"]
             },
             {
@@ -283,7 +273,6 @@ ScreenBase {
                 type: "selector",
                 label: root.tr("settings.icon_style", "Glyph style"),
                 valueText: iconStyle,
-                currentValue: iconStyle,
                 options: ["filled", "outline"]
             }
         ]
@@ -344,8 +333,8 @@ ScreenBase {
         const ctrl = root.controllerService
         const cap = root.daemonCfg.capture || {}
         const connected = Boolean(root.settingsService?.connected)
-        const padText = ctrl && ctrl.padConnected
-            ? `${ctrl.deviceName || "Gamepad"}${ctrl.hasBattery ? ` · ${ctrl.batteryCapacity}%` : ""}`
+        const padText = ctrl && ctrl.connected
+            ? `${ctrl.activeName || "Gamepad"}${ctrl.batteryValid ? ` · ${ctrl.batteryLevel}%` : ""}`
             : root.tr("settings.disconnected", "Disconnected")
         const accounts = Array.isArray(root.daemonCfg.accounts) ? root.daemonCfg.accounts.length : 0
 
@@ -415,11 +404,11 @@ ScreenBase {
             break
         case "test_rumble":
             if (ctrl)
-                ctrl.rumble({ strong: 0.6, weak: 0.4, durationMs: 220 })
+                ctrl.rumble(0.6, 0.4, 220)
             break
         case "poweroff_pad":
             if (ctrl)
-                ctrl.powerOff()
+                ctrl.poweroff()
             break
         case "cap_audio":
             svc.patchDaemonConfig({ capture: { capture_audio: !(root.daemonCfg.capture?.capture_audio !== false) } })
@@ -485,50 +474,6 @@ ScreenBase {
         }
     }
 
-    function handleChoicePicked(itemId, chosenValue) {
-        const svc = root.settingsService
-        const ctrl = root.controllerService
-        if (!svc)
-            return
-
-        switch (itemId) {
-        case "virtual_profile":
-            if (ctrl)
-                ctrl.setProfile(String(chosenValue))
-            break
-        case "cap_quality":
-            svc.patchDaemonConfig({ capture: { quality: String(chosenValue) } })
-            break
-        case "cap_fps":
-            svc.patchDaemonConfig({ capture: { fps: Number(chosenValue) } })
-            break
-        case "cap_codec":
-            svc.patchDaemonConfig({ capture: { codec: String(chosenValue) } })
-            break
-        case "ui_lang":
-            svc.updateUiConfig(cfg => { cfg.language = String(chosenValue) })
-            break
-        case "ui_accent":
-            svc.updateUiConfig(cfg => {
-                if (!cfg.theme) cfg.theme = {}
-                cfg.theme.accentSource = String(chosenValue)
-            })
-            break
-        case "ui_icon_color":
-            svc.updateUiConfig(cfg => {
-                if (!cfg.icons) cfg.icons = {}
-                cfg.icons.colorMode = String(chosenValue)
-            })
-            break
-        case "ui_icon_style":
-            svc.updateUiConfig(cfg => {
-                if (!cfg.icons) cfg.icons = {}
-                cfg.icons.style = String(chosenValue)
-            })
-            break
-        }
-    }
-
     function handleSelectorStepped(itemId, delta, itemData) {
         const svc = root.settingsService
         const ctrl = root.controllerService
@@ -539,7 +484,11 @@ ScreenBase {
         switch (itemId) {
         case "virtual_profile":
             if (ctrl && opts.length > 0)
-                ctrl.setProfile(_cycleValue(opts, ctrl.profile, delta))
+                ctrl.setProfile(_cycleValue(opts, ctrl.activeProfile, delta))
+            break
+        case "guide_shortcut":
+            if (ctrl && opts.length > 0)
+                ctrl.setShortcut(_cycleValue(opts, ctrl.activeShortcut, delta))
             break
         case "cap_quality":
             svc.patchDaemonConfig({ capture: { quality: _cycleValue(opts, String(root.daemonCfg.capture?.quality || "high"), delta) } })
@@ -633,25 +582,8 @@ ScreenBase {
             categoryId: root.activeCategoryId
             items: root.activeItems
             onOptionTriggered: (itemId, itemData) => root.handleOptionTriggered(itemId, itemData)
-            onOptionOpened: (itemId, itemData, sourceRow) => {
-                optionModal.sourceItem = sourceRow
-                optionModal.itemData = itemData
-                root.layerManager?.push("settings-option", { returnFocus: formList })
-            }
             onSliderAdjusted: (itemId, nextValue, itemData) => root.handleSliderAdjusted(itemId, nextValue, itemData)
             onSelectorStepped: (itemId, delta, itemData) => root.handleSelectorStepped(itemId, delta, itemData)
         }
-    }
-
-    SettingsOptionModal {
-        id: optionModal
-        layerManager: root.layerManager
-        navigationManager: root.navigationManager
-        iconsPadManager: root.iconsPadManager
-        styleTokens: root.styleTokens
-        motionTokens: root.motionTokens
-        i18n: root.i18n
-        onChoicePicked: (itemId, chosenValue) => root.handleChoicePicked(itemId, chosenValue)
-        onSliderChanged: (itemId, nextValue) => root.handleSliderAdjusted(itemId, nextValue, optionModal.itemData)
     }
 }

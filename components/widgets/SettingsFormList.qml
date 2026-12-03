@@ -20,6 +20,7 @@ FocusZone {
     property var iconsPadManager: null
 
     signal optionTriggered(string itemId, var itemData)
+    signal optionOpened(string itemId, var itemData, Item sourceRow)
     signal sliderAdjusted(string itemId, real nextValue, var itemData)
     signal selectorStepped(string itemId, int delta, var itemData)
 
@@ -155,8 +156,8 @@ FocusZone {
                 optionTriggered(String(item.id || ""), item)
                 return true
             }
-            if (item.type === "selector") {
-                selectorStepped(String(item.id || ""), 1, item)
+            if (item.type === "selector" || item.type === "slider") {
+                optionOpened(String(item.id || ""), item, listView.currentItem)
                 return true
             }
             return true
@@ -246,6 +247,8 @@ FocusZone {
                     zone.currentIndex = rowCard.index
                     if (rowCard.itemType === "toggle" || rowCard.itemType === "action")
                         zone.optionTriggered(rowCard.itemId, rowCard.rawItem)
+                    else if (rowCard.itemType === "selector" || rowCard.itemType === "slider")
+                        zone.optionOpened(rowCard.itemId, rowCard.rawItem, rowCard)
                 }
             }
 
@@ -396,18 +399,21 @@ FocusZone {
                         }
                     }
 
-                    // 3) Selector stepper (< Value >)
+                    // 3) Selector value pill (opens mini menu on tap / A, or steps on < / >)
                     Row {
                         visible: rowCard.itemType === "selector"
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
                         spacing: Theme.spacingXS
 
-                        ActionPill {
+                        ActionButton {
                             width: 34
                             height: 34
-                            text: "‹"
+                            skewAngle: 0
+                            radius: height / 2
+                            label: "‹"
                             styleTokens: zone.styleTokens
+                            motionTokens: zone.motionTokens
                             enabled: !zone.inert && rowCard.itemEnabled
                             onClicked: {
                                 zone.requestZoneFocus()
@@ -416,16 +422,20 @@ FocusZone {
                             }
                         }
 
-                        ActionPill {
+                        ActionButton {
                             height: 34
                             width: Math.max(120, Math.min(200, selMetrics.width + Theme.spacingL * 2))
-                            text: rowCard.valueText
+                            skewAngle: 0
+                            radius: height / 2
+                            label: rowCard.valueText
+                            focused: rowCard.focused
                             styleTokens: zone.styleTokens
+                            motionTokens: zone.motionTokens
                             enabled: !zone.inert && rowCard.itemEnabled
                             onClicked: {
                                 zone.requestZoneFocus()
                                 zone.currentIndex = rowCard.index
-                                zone.selectorStepped(rowCard.itemId, 1, rowCard.rawItem)
+                                zone.optionOpened(rowCard.itemId, rowCard.rawItem, rowCard)
                             }
 
                             TextMetrics {
@@ -436,11 +446,14 @@ FocusZone {
                             }
                         }
 
-                        ActionPill {
+                        ActionButton {
                             width: 34
                             height: 34
-                            text: "›"
+                            skewAngle: 0
+                            radius: height / 2
+                            label: "›"
                             styleTokens: zone.styleTokens
+                            motionTokens: zone.motionTokens
                             enabled: !zone.inert && rowCard.itemEnabled
                             onClicked: {
                                 zone.requestZoneFocus()
@@ -451,18 +464,31 @@ FocusZone {
                     }
 
                     // 4) Action button
-                    ActionPill {
+                    ActionButton {
                         visible: rowCard.itemType === "action"
                         anchors.right: parent.right
                         anchors.verticalCenter: parent.verticalCenter
-                        primary: rowCard.focused
-                        text: rowCard.actionLabel !== "" ? rowCard.actionLabel : rowCard.valueText
+                        width: Math.max(110, actMetrics.width + Theme.spacingL * 2)
+                        height: 36
+                        skewAngle: 0
+                        radius: height / 2
+                        selected: rowCard.focused
+                        focused: rowCard.focused
+                        label: rowCard.actionLabel !== "" ? rowCard.actionLabel : rowCard.valueText
                         styleTokens: zone.styleTokens
+                        motionTokens: zone.motionTokens
                         enabled: !zone.inert && rowCard.itemEnabled
                         onClicked: {
                             zone.requestZoneFocus()
                             zone.currentIndex = rowCard.index
                             zone.optionTriggered(rowCard.itemId, rowCard.rawItem)
+                        }
+
+                        TextMetrics {
+                            id: actMetrics
+                            font.pixelSize: Theme.fontSizeSmall
+                            font.weight: Font.DemiBold
+                            text: rowCard.actionLabel !== "" ? rowCard.actionLabel : rowCard.valueText
                         }
                     }
 

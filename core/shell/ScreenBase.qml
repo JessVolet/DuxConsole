@@ -22,6 +22,7 @@ Item {
     property var captureService: null
     property var achievementService: null
     property var settingsService: null
+    property var libraryService: null
     property var registry: null
     property bool screenActive: false
     property int currentSlideIndex: 0

@@ -3,6 +3,7 @@ import QtQuick
 QtObject {
     readonly property var screens: [
         { id: "home", labelKey: "nav.home", icon: "home", source: "../../screens/slides/HomeScreen.qml" },
+        { id: "library", labelKey: "nav.library", icon: "sports_esports", source: "../../screens/library/LibraryScreen.qml", aliases: ["biblioteca", "games", "juegos"] },
         { id: "test2", labelKey: "nav.sound", icon: "volume_up", source: "../../screens/slides/AudioScreen.qml", aliases: ["sound", "audio"] },
         { id: "captures", labelKey: "nav.captures", icon: "screenshot_monitor", source: "../../screens/slides/CapturesScreen.qml", aliases: ["capturas", "capture"] },
         { id: "achievements", labelKey: "nav.achievements", icon: "emoji_events", source: "../../screens/slides/AchievementsScreen.qml", aliases: ["logros", "achievement"] },

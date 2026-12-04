@@ -23,6 +23,7 @@ Item {
     property var captureService: null
     property var achievementService: null
     property var settingsService: null
+    property var libraryService: null
     property bool overlayActive: false
     property int currentIndex: 0
 
@@ -155,6 +156,8 @@ Item {
             item.achievementService = manager.achievementService
         if ("settingsService" in item)
             item.settingsService = manager.settingsService
+        if ("libraryService" in item)
+            item.libraryService = manager.libraryService
         if ("registry" in item)
             item.registry = manager.registry
         if ("currentSlideIndex" in item)

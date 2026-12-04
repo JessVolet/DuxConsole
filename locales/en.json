@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Home",
+    "library": "Library",
     "lab": "Lab",
     "sound": "Sound",
     "captures": "Captures",
@@ -248,5 +249,29 @@
     "running": "Running…",
     "execute": "Power off",
     "release": "Release"
+  },
+  "library": {
+    "play": "Play",
+    "launching": "Launching…",
+    "playing": "Playing",
+    "favorite_add": "Favorite",
+    "favorite_remove": "Unfavorite",
+    "details": "Details & Profile",
+    "sync": "Sync library",
+    "syncing": "Syncing…",
+    "filter_recent": "Recent",
+    "filter_installed": "Installed",
+    "filter_favorites": "Favorites",
+    "filter_all": "All",
+    "installed": "Installed",
+    "not_installed": "Not installed",
+    "empty": "No games in this filter",
+    "empty_hint": "Sync your library or switch filters with LT / RT",
+    "detail_title": "Game details",
+    "profile_label": "Temporary gamepad profile",
+    "profile_default": "Default / None",
+    "ra_progress": "RetroAchievements progress",
+    "playtime": "Playtime",
+    "filter_hint": "Cycle filter"
   }
 }

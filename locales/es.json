@@ -1,6 +1,7 @@
 {
   "nav": {
     "home": "Inicio",
+    "library": "Biblioteca",
     "lab": "Laboratorio",
     "sound": "Sonido",
     "captures": "Capturas",
@@ -248,5 +249,29 @@
     "running": "Ejecutando…",
     "execute": "Apagar",
     "release": "Liberar"
+  },
+  "library": {
+    "play": "Jugar",
+    "launching": "Iniciando…",
+    "playing": "En ejecución",
+    "favorite_add": "Favorito",
+    "favorite_remove": "Quitar favorito",
+    "details": "Detalles y perfil",
+    "sync": "Sincronizar biblioteca",
+    "syncing": "Sincronizando…",
+    "filter_recent": "Recientes",
+    "filter_installed": "Instalados",
+    "filter_favorites": "Favoritos",
+    "filter_all": "Todos",
+    "installed": "Instalado",
+    "not_installed": "No instalado",
+    "empty": "No hay juegos en este filtro",
+    "empty_hint": "Sincroniza tu biblioteca o cambia de filtro con LT / RT",
+    "detail_title": "Detalles del juego",
+    "profile_label": "Perfil de mando temporal",
+    "profile_default": "Por defecto / Ninguno",
+    "ra_progress": "Logros RetroAchievements",
+    "playtime": "Tiempo jugado",
+    "filter_hint": "Cambiar filtro"
   }
 }

@@ -142,6 +142,13 @@ PanelWindow {
         live: overlay.active && slideManager.currentScreenMeta?.id === "settings"
     }
 
+    LibraryService {
+        id: libraryService
+        bridge: dconsoleBridge
+        live: overlay.active && slideManager.currentScreenMeta?.id === "library"
+        onLaunchSucceeded: overlay.closeRequested()
+    }
+
     InputManager {
         id: inputManager
         controllerService: controllerService
@@ -233,6 +240,7 @@ PanelWindow {
                 captureService: captureService
                 achievementService: achievementService
                 settingsService: settingsService
+                libraryService: libraryService
                 onCloseOverlayRequested: overlay.closeRequested()
             }
 

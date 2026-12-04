@@ -29,6 +29,8 @@ FocusZone {
     readonly property real posterWidth: 168
     readonly property real posterHeight: 244
     readonly property real spacing: Theme.spacingM
+    readonly property int animMs: motionTokens ? motionTokens.duration(200) : 200
+    readonly property int animCurve: motionTokens ? motionTokens.curveType("OutCubic") : Easing.OutCubic
 
     signal launchRequested(int gameId)
     signal syncRequested()
@@ -49,10 +51,8 @@ FocusZone {
         if (count <= 0)
             return
         const next = Math.max(0, Math.min(count - 1, currentIndex + delta))
-        if (next !== currentIndex) {
+        if (next !== currentIndex)
             currentIndex = next
-            posterList.positionViewAtIndex(currentIndex, ListView.Center)
-        }
     }
 
     function clampIndex() {
@@ -154,6 +154,12 @@ FocusZone {
         spacing: zone.spacing
         clip: true
         model: zone.gamesModel
+        currentIndex: zone.currentIndex
+        highlightFollowsCurrentItem: true
+        highlightMoveDuration: zone.animMs
+        preferredHighlightBegin: Math.max(0, (width - zone.posterWidth) / 2)
+        preferredHighlightEnd: Math.max(zone.posterWidth, (width + zone.posterWidth) / 2)
+        highlightRangeMode: ListView.ApplyRange
         boundsBehavior: Flickable.StopAtBounds
 
         delegate: StyledRect {
@@ -172,6 +178,7 @@ FocusZone {
             width: zone.posterWidth
             height: zone.posterHeight
             y: selected ? 0 : 8
+            scale: selected ? 1.0 : 0.95
             radius: 16
             clip: true
             color: zone.styleTokens ? zone.styleTokens.m3SurfaceContainer : Theme.surfaceContainer
@@ -181,6 +188,21 @@ FocusZone {
                     ? (zone.styleTokens ? zone.styleTokens.m3OnSurfaceVariant : Theme.onSurfaceVariant)
                     : (zone.styleTokens ? zone.styleTokens.m3OutlineVariant : Theme.outlineVariant))
             border.width: focused ? 3 : (selected ? 2 : 1)
+
+            Behavior on y {
+                enabled: zone.animMs > 0
+                NumberAnimation { duration: zone.animMs; easing.type: zone.animCurve }
+            }
+
+            Behavior on scale {
+                enabled: zone.animMs > 0
+                NumberAnimation { duration: zone.animMs; easing.type: zone.animCurve }
+            }
+
+            Behavior on border.color {
+                enabled: zone.animMs > 0
+                ColorAnimation { duration: zone.animMs; easing.type: zone.animCurve }
+            }
 
             Image {
                 id: coverImg
@@ -242,10 +264,8 @@ FocusZone {
                     zone.requestZoneFocus()
                     if (zone.currentIndex === posterTile.index && posterTile.isInstalled)
                         zone.launchRequested(posterTile.gameId)
-                    else {
+                    else
                         zone.currentIndex = posterTile.index
-                        posterList.positionViewAtIndex(posterTile.index, ListView.Center)
-                    }
                 }
             }
         }

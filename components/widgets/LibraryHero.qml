@@ -59,6 +59,24 @@ SlantedSurface {
     }
 
     readonly property int animMs: motionTokens ? motionTokens.duration(180) : 180
+    readonly property int animCurve: motionTokens ? motionTokens.curveType("OutCubic") : Easing.OutCubic
+
+    onGameIdChanged: {
+        if (animMs > 0 && artImage.status === Image.Ready) {
+            heroFade.stop()
+            heroFade.from = 0.25
+            heroFade.to = hero.usingCoverFallback ? 0.42 : 0.92
+            heroFade.start()
+        }
+    }
+
+    NumberAnimation {
+        id: heroFade
+        target: artImage
+        property: "opacity"
+        duration: hero.animMs
+        easing.type: hero.animCurve
+    }
 
     // Background art
     Image {
@@ -71,7 +89,7 @@ SlantedSurface {
 
         Behavior on opacity {
             enabled: hero.animMs > 0
-            NumberAnimation { duration: hero.animMs; easing.type: Easing.OutCubic }
+            NumberAnimation { duration: hero.animMs; easing.type: hero.animCurve }
         }
     }
 

@@ -68,12 +68,13 @@ FocusZone {
     actionHints: count > 0
         ? [
             { action: "I.Accept", labelKey: "library.play", fallback: "Play" },
-            { action: "I.ActionOption.L", labelKey: "library.filter_hint", fallback: "Cycle filter" },
+            { action: "I.ActionOption.L", labelKey: "hints.cycle", fallback: "Cycle game" },
+            { action: "I.Select", labelKey: "library.filter_hint", fallback: "Cycle filter" },
             { action: "I.Refuse", labelKey: "hints.back", fallback: "Close" }
         ]
         : [
             { action: "I.Accept", labelKey: "library.sync", fallback: "Sync library" },
-            { action: "I.ActionOption.L", labelKey: "library.filter_hint", fallback: "Cycle filter" }
+            { action: "I.Select", labelKey: "library.filter_hint", fallback: "Cycle filter" }
         ]
 
     onCountChanged: clampIndex()

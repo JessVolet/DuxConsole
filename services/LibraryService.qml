@@ -12,7 +12,7 @@ Item {
     property bool live: false
     readonly property bool connected: bridge ? bridge.connected : false
 
-    property string activeFilter: "recent" // "recent" | "installed" | "favorites" | "all"
+    property string activeFilter: "installed" // "installed" | "recent" | "favorites" | "all"
     property int limit: 100
     property int offset: 0
 

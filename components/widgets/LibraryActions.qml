@@ -35,6 +35,14 @@ FocusZone {
         return i18n ? i18n.t(key, fallback) : fallback
     }
 
+    function step(delta) {
+        const next = focusedIndex + delta
+        if (next < 0 || next > 3)
+            return false
+        focusedIndex = next
+        return true
+    }
+
     function _invoke(idx) {
         if (idx === 0 && canPlay)
             playRequested()
@@ -51,7 +59,8 @@ FocusZone {
     subItemCount: 0
     actionHints: [
         { action: "I.Accept", labelKey: "hints.accept", fallback: "Select" },
-        { action: "I.ActionOption.L", labelKey: "library.filter_hint", fallback: "Cycle filter" },
+        { action: "I.ActionOption.L", labelKey: "hints.cycle", fallback: "Cycle game" },
+        { action: "I.Select", labelKey: "library.filter_hint", fallback: "Cycle filter" },
         { action: "I.Refuse", labelKey: "hints.back", fallback: "Close" }
     ]
 

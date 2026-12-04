@@ -14,8 +14,8 @@ ScreenBase {
     screenId: "library"
     title: root.tr("nav.library", "Library")
 
-    readonly property var filters: ["recent", "installed", "favorites", "all"]
-    readonly property string activeFilter: root.libraryService ? root.libraryService.activeFilter : "recent"
+    readonly property var filters: ["installed", "recent", "favorites", "all"]
+    readonly property string activeFilter: root.libraryService ? root.libraryService.activeFilter : "installed"
     readonly property bool daemonConnected: root.libraryService ? root.libraryService.connected : false
     readonly property var selectedGame: carousel.selectedGame
 
@@ -41,13 +41,45 @@ ScreenBase {
     }
 
     function handleScreenAction(action, payload) {
+        if (action === "I.Select") {
+            _cycleFilter(1)
+            return true
+        }
         if (action === "I.ActionOption.L") {
-            _cycleFilter(-1)
+            carousel.step(-1)
             return true
         }
         if (action === "I.ActionOption.R") {
-            _cycleFilter(1)
+            carousel.step(1)
             return true
+        }
+        if (carousel.active) {
+            if (action === "I.Dpad.Left") {
+                carousel.step(-1)
+                return true
+            }
+            if (action === "I.Dpad.Right") {
+                carousel.step(1)
+                return true
+            }
+            if (action === "I.Dpad.Up") {
+                actionsPanel.requestZoneFocus()
+                return true
+            }
+        } else if (actionsPanel.active) {
+            if (action === "I.Dpad.Up") {
+                actionsPanel.step(-1)
+                return true
+            }
+            if (action === "I.Dpad.Down") {
+                if (!actionsPanel.step(1))
+                    carousel.requestZoneFocus()
+                return true
+            }
+            if (action === "I.Dpad.Left") {
+                carousel.requestZoneFocus()
+                return true
+            }
         }
         return false
     }
@@ -81,6 +113,7 @@ ScreenBase {
             anchors.right: parent.right
             anchors.verticalCenter: hero.verticalCenter
             width: Math.min(360, Math.max(260, parent.width * 0.28))
+            defaultFocus: true
             layerManager: root.layerManager
             navigationManager: root.navigationManager
             styleTokens: root.styleTokens
@@ -117,7 +150,6 @@ ScreenBase {
             anchors.left: parent.left
             anchors.right: parent.right
             anchors.bottom: parent.bottom
-            defaultFocus: true
             layerManager: root.layerManager
             navigationManager: root.navigationManager
             styleTokens: root.styleTokens

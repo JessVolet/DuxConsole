@@ -120,7 +120,7 @@ SlantedSurface {
                 visible: hero.iconsPadManager !== null
                 iconsPadManager: hero.iconsPadManager
                 styleTokens: hero.styleTokens
-                action: "I.ActionOption.L"
+                action: "I.Select"
                 iconSize: 18
                 badgeSize: 24
                 keyHeight: 22
@@ -132,17 +132,6 @@ SlantedSurface {
                 font.pixelSize: Theme.fontSizeSmall
                 font.weight: Font.DemiBold
                 color: "#F8FAFC"
-            }
-
-            InputGlyph {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: hero.iconsPadManager !== null
-                iconsPadManager: hero.iconsPadManager
-                styleTokens: hero.styleTokens
-                action: "I.ActionOption.R"
-                iconSize: 18
-                badgeSize: 24
-                keyHeight: 22
             }
         }
     }

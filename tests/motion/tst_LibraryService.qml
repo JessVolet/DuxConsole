@@ -141,12 +141,13 @@ TestCase {
         compare(service.count, 2)
         compare(service.gamesModel.get(0).playtimeSec, 7200)
 
-        // Filter params
+        // Filter params (default is "installed")
+        compare(service.activeFilter, "installed")
         mockBridge.sent = []
-        service.setFilter("installed")
-        const instCall = mockBridge.sent.find(c => c.action === "library.list")
-        verify(instCall !== undefined)
-        compare(instCall.params.installed_only, true)
+        service.setFilter("recent")
+        const recentCall = mockBridge.sent.find(c => c.action === "library.list")
+        verify(recentCall !== undefined)
+        compare(recentCall.params.preset, "recent")
 
         mockBridge.sent = []
         service.setFilter("favorites")

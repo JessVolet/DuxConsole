@@ -295,7 +295,7 @@ control at the safe bottom-right edge, with a localized accessible percentage.
 
 ### `services/SettingsService.qml` y flujo de Configuración (`SettingsScreen`)
 - **Problema**: La pantalla de Configuración necesita ajustar en vivo la UI de DuxConsole (`uiconfig.json`), la configuración del daemon `dconsole` (`config.get` / `config.set`), el perfil/suspensión/vibración del mando y ejecutar `dconsole doctor`.
-- **Solución**: `services/SettingsService.qml` lee/escribe `uiconfig.json` mediante `FileView` (disparando recarga en caliente en `I18n`, `StyleTokens` y `MotionTokens`), despacha `config.get`/`config.set` vía `DconsoleBridge`, delega acciones del mando/vault a `ControllerService` y `CaptureService`, y ejecuta `dconsole doctor --json` mediante `Process`. `SettingsScreen.qml` ensambla `SettingsCategoryList` (5 categorías a la izquierda) y `SettingsOptionPanel` (lista virtualizada a la derecha).
+- **Solución**: `services/SettingsService.qml` lee/escribe `uiconfig.json` mediante `FileView` (disparando recarga en caliente en `I18n`, `StyleTokens` y `MotionTokens`), despacha `config.get`/`config.set` vía `DconsoleBridge`, delega acciones del mando/vault a `ControllerService` y `CaptureService`, y ejecuta `dconsole doctor --json` mediante `Process`. `SettingsScreen.qml` muestra una cuadrícula 2×2 de categorías; cada tarjeta abre el modal reutilizable `SettingsModal`, que presenta las opciones de esa categoría.
 
 ## Módulos no conectados al flujo activo
 

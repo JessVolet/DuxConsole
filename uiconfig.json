@@ -1,10 +1,10 @@
 {
-  "language": "es",
+  "language": "en",
   "animations": {
     "containerTransformMs": 240,
     "containerTransformCurve": "OutCubic",
     "enabled": true,
-    "speed": 1,
+    "speed": 1.5,
     "fadeInMs": 180,
     "fadeOutMs": 140,
     "homeCarouselMs": 350,
@@ -45,8 +45,8 @@
     "customAccent": "#A855F7",
     "skewAngle": 0,
     "blurEnabled": true,
-    "scrimOpacity": 0.58,
-    "cardOpacity": 0.86,
+    "scrimOpacity": 0.5,
+    "cardOpacity": 1,
     "scale": 1
   },
   "icons": {
